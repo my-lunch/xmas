@@ -230,6 +230,33 @@
       animation: bobaFloat 2.9s ease-in-out infinite;
     }
 
+    /* 抽獎完成：超大精品聖誕禮物盒微浮光暈與星芒閃爍動畫 */
+    @keyframes giftBoxPulse {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 18px rgba(247, 231, 180, 0.35));
+      }
+      50% {
+        transform: translateY(-6px) scale(1.03);
+        filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 34px rgba(254, 240, 138, 0.78));
+      }
+    }
+    @keyframes giftSparkleFlash {
+      0%, 100% { opacity: 1; transform: scale(1.18) rotate(0deg); }
+      50% { opacity: 0.22; transform: scale(0.62) rotate(22deg); }
+    }
+    .luxury-gift-wrap {
+      animation: giftBoxPulse 2.4s ease-in-out infinite;
+    }
+    .gift-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: giftSparkleFlash 1.5s ease-in-out infinite;
+    }
+    .gift-sparkle-d1 { animation-delay: 0s; }
+    .gift-sparkle-d2 { animation-delay: -0.5s; }
+    .gift-sparkle-d3 { animation-delay: -1.0s; }
+
     /* 謝幕結尾香檳金微暖光暈 */
     .gala-text-glow {
       text-shadow: 0 0 26px rgba(247, 231, 180, 0.34), 0 2px 10px rgba(0, 0, 0, 0.45);
@@ -580,77 +607,146 @@
         </div>
         <div class="space-y-2">
           <h2 class="text-xl sm:text-2xl font-black text-[#fcfaf5] tracking-wide leading-relaxed">
-            🎁 請填寫收到的禮物內容
+            請填寫收到的禮物內容
           </h2>
           <p id="phase3LuxurySubtext" class="text-sm font-bold text-[#e8d28e] leading-relaxed">請登記收到的禮物</p>
         </div>
-        <button id="phase3LuxuryBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#f7e7b4] via-[#d4af37] to-[#c4962c] text-emerald-950 font-black text-base shadow-xl btn-press tracking-wide">
+        <button id="phase3LuxuryBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#fef08a] via-[#d4af37] to-[#b48a28] text-emerald-950 font-black text-base shadow-lg btn-press tracking-wide">
           立即填寫禮物內容
         </button>
       </div>
     </section>
 
-    <!-- ==================== 階段 1：動態不切字禮物提示牆 ==================== -->
+    <!-- ==================== 階段 1：全場禮物提示牆（動態新增、長文字不切字） ==================== -->
     <section id="phase1Section" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2 px-1">
-        <h3 class="text-sm font-black text-[#f7e7b4] tracking-wider">全場禮物提示牆</h3>
-        <span id="hintWallCountBadge" class="text-[10px] font-bold text-[#e8d28e]">已填寫 0 人 · 未填寫 0 人</span>
+        <h2 class="text-sm font-black text-[#f7e7b4] tracking-wider">全場禮物提示牆</h2>
+        <span id="hintWallCountBadge" class="text-[10px] font-bold text-emerald-200/80">已填寫 0 人 · 未填寫 0 人</span>
       </div>
-      <div id="hintsList" class="space-y-4"></div>
+      <div id="hintsList" class="space-y-3.5"></div>
     </section>
 
-    <!-- ==================== 階段 2：滿版響應式大樂透滾輪開獎機 ＋ 接力輪流抽 ==================== -->
+    <!-- ==================== 階段 2：大樂透滾輪開獎機 ＋ 接力輪流抽 ==================== -->
     <section id="phase2Section" class="hidden space-y-5">
-
-      <!-- 即時輪值看板（輪到自己時自動隱藏，避免與下方標題重複） -->
-      <div id="turnBannerBox" class="rounded-2xl px-5 py-4 text-center transition">
-        <p id="turnBannerMain" class="text-base sm:text-lg font-black tracking-wide leading-relaxed flex items-center justify-center flex-wrap gap-1.5"></p>
+      <!-- 精簡單排輪值狀態條 -->
+      <div id="turnBannerBox" class="rounded-2xl px-5 py-4 text-center bg-black/35 text-[#f7e7b4] shadow">
+        <p id="turnBannerMain" class="text-sm sm:text-base font-black flex items-center justify-center gap-2 flex-wrap leading-relaxed">等待成員完成報到轉盤…</p>
       </div>
 
-      <!-- 大樂透開獎主舞台 -->
       <div class="card-emerald-soft rounded-3xl p-5 sm:p-6 text-center space-y-5 relative overflow-hidden">
-        <div class="relative z-10 flex items-center justify-between px-1">
-          <span class="px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#f7e7b4] text-xs font-bold">🎱 聖誕大樂透開獎機</span>
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#f7e7b4] text-xs font-bold">🎱 聖誕大樂透開獎機</span>
           <span id="topRedrawStatusBadge" class="text-[10px] font-bold text-emerald-200/80">每人限重抽 1 次</span>
         </div>
 
-        <div id="lotteryHeaderBlock" class="relative z-10 space-y-1.5 pt-1">
-          <h2 id="lotteryMainHeading" class="text-2xl font-black text-[#f7e7b4] tracking-wide leading-snug">轉動滾輪抽出聖誕禮物</h2>
-          <p id="lotterySubHeading" class="text-[10px] text-emerald-200/75 leading-relaxed">已自動排除你自己送的禮物</p>
+        <!-- 輪值主副標 -->
+        <div id="lotteryHeaderBlock" class="space-y-1.5">
+          <h2 id="lotteryMainHeading" class="text-xl sm:text-2xl font-black text-[#f7e7b4] tracking-wide">現在輪到你抽禮物囉</h2>
+          <p id="lotterySubHeading" class="text-[10px] text-emerald-200/80 font-medium">已自動排除你自己送的禮物</p>
         </div>
 
-        <!-- 抽出的神祕禮物球提示卡（第一次固定雙按鈕，第二次僅確認按鈕） -->
-        <div id="lotteryDecisionBox" class="hidden relative z-10 space-y-5 px-1 pb-1">
-          <div class="card-pop mx-auto max-w-xs rounded-2xl bg-gradient-to-b from-[#fef9c3] via-[#fcfaf5] to-[#f3e8c8] ring-2 ring-[#d4af37] p-6 shadow-2xl space-y-3">
-            <p id="drawnHintText" class="text-2xl sm:text-3xl font-black text-stone-900 leading-relaxed py-2 whitespace-normal break-words"></p>
-            <div id="decisionSubPrompt" class="text-xs font-bold text-amber-800 leading-relaxed">要收下這份禮物，還是再抽一次？</div>
+        <!-- 滿版響應式大樂透滾輪畫布與啟動鈕 -->
+        <div id="lottoMachineStage" class="space-y-4">
+          <div id="lottoCanvasWrap" class="w-full max-w-[340px] mx-auto">
+            <canvas id="lottoCanvas" class="w-full h-auto block mx-auto"></canvas>
           </div>
-          <div id="decisionButtonsRow" class="grid grid-cols-2 gap-3.5">
-            <button id="redrawBtn" type="button" class="py-3.5 px-3 rounded-2xl bg-white/15 text-white font-black text-sm btn-press">🔄 再抽一次</button>
-            <button id="confirmTicketBtn" type="button" class="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white font-black text-base shadow-lg btn-press">✨ 就決定是它！</button>
+          <button id="drawTicketBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#fef08a] via-[#d4af37] to-[#b48a28] text-emerald-950 font-black text-base sm:text-lg shadow-xl btn-press tracking-wide">
+            🎱 抽出你的交換禮物
+          </button>
+        </div>
+
+        <!-- 抽出提示詞：決定收下或丟回重抽（第一次必出雙按鈕） -->
+        <div id="lotteryDecisionBox" class="hidden space-y-4 pt-1 card-pop">
+          <div class="rounded-2xl bg-gradient-to-b from-[#fefce8] to-[#fef3c7] ring-2 ring-[#d4af37] px-5 py-6 shadow-xl space-y-2.5">
+            <p id="drawnHintText" class="text-2xl sm:text-3xl font-black text-stone-900 whitespace-normal break-words leading-relaxed"></p>
+            <p id="decisionSubPrompt" class="text-xs font-bold text-amber-900/85">要收下這份禮物，還是再抽一次？</p>
+          </div>
+          <div id="decisionButtonsRow" class="grid grid-cols-2 gap-3">
+            <button id="redrawBtn" type="button" class="py-3.5 px-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-sm btn-press shadow">🔄 再抽一次</button>
+            <button id="confirmTicketBtn" type="button" class="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white font-black text-sm shadow-lg btn-press">✨ 就決定是它！</button>
           </div>
         </div>
 
-        <!-- 滿寬響應式大樂透滾輪開獎機 Canvas -->
-        <div id="lottoMachineStage" class="relative z-10 space-y-5">
-          <div id="lottoCanvasWrap" class="w-full max-w-[400px] mx-auto aspect-[360/335] flex items-center justify-center">
-            <canvas id="lottoCanvas" class="w-full h-full block"></canvas>
-          </div>
-
-          <div class="px-1">
-            <button id="drawTicketBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#f7e7b4] via-[#d4af37] to-[#b48a28] text-emerald-950 text-lg font-black shadow-xl btn-press tracking-wide">
-              🎱 抽出你的交換禮物
-            </button>
-          </div>
-        </div>
-
-        <!-- 抽獎完成（無鞭炮符號、無重複接力行，統一紅寶石圓球呈現抽中編號） -->
-        <div id="lotteryResultBox" class="hidden relative z-10 space-y-5 py-5 card-pop">
+        <!-- 抽獎完成（超大閃爍紅金奢華禮物盒，抽中編號精緻鑲嵌於禮盒正面） -->
+        <div id="lotteryResultBox" class="hidden relative z-10 space-y-5 py-4 card-pop">
           <p class="text-base font-black text-[#f7e7b4] tracking-wider leading-relaxed">抽獎完成！請領取你的聖誕禮物</p>
-          <div class="space-y-2.5">
+          <div class="space-y-2">
             <span class="text-xs font-bold text-[#f7e7b4]/85 block tracking-widest">抽中禮物編號</span>
-            <div class="w-28 h-28 mx-auto rounded-full bg-gradient-to-b from-[#dc2626] to-[#991b1b] ring-2 ring-[#f7e7b4] flex items-center justify-center shadow-2xl">
-              <span id="finalWonNumber" class="text-4xl font-black tracking-wider text-white"></span>
+
+            <div class="relative w-48 h-48 sm:w-52 sm:h-52 mx-auto flex items-center justify-center select-none">
+              <svg class="luxury-gift-wrap w-full h-full" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="giftHalo" cx="50%" cy="54%" r="48%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"/>
+                    <stop offset="60%" stop-color="#d4af37" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="giftBoxBody" x1="110" y1="88" x2="110" y2="196" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#c92424"/>
+                    <stop offset="55%" stop-color="#991b1b"/>
+                    <stop offset="100%" stop-color="#5c0d0d"/>
+                  </linearGradient>
+                  <linearGradient id="giftBoxLid" x1="110" y1="60" x2="110" y2="94" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#dc2626"/>
+                    <stop offset="100%" stop-color="#8b1515"/>
+                  </linearGradient>
+                  <linearGradient id="giftGoldRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fffbeb"/>
+                    <stop offset="35%" stop-color="#fde047"/>
+                    <stop offset="70%" stop-color="#d4af37"/>
+                    <stop offset="100%" stop-color="#926b14"/>
+                  </linearGradient>
+                  <linearGradient id="giftBowGrad" x1="110" y1="24" x2="110" y2="66" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="48%" stop-color="#facc15"/>
+                    <stop offset="100%" stop-color="#a16207"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- 背後柔和金光光暈 -->
+                <circle cx="110" cy="122" r="92" fill="url(#giftHalo)"/>
+
+                <!-- 底部柔和投影 -->
+                <ellipse cx="110" cy="200" rx="68" ry="10" fill="rgba(0,0,0,0.42)"/>
+
+                <!-- 華麗立體金絲帶蝴蝶結 -->
+                <path d="M108 62C88 26 52 30 56 54C59 69 86 67 108 64Z" fill="url(#giftBowGrad)" stroke="#fffbeb" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M112 62C132 26 168 30 164 54C161 69 134 67 112 64Z" fill="url(#giftBowGrad)" stroke="#fffbeb" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M105 62C86 44 68 46 69 55C70 62 88 63 105 62Z" fill="#a16207" opacity="0.45"/>
+                <path d="M115 62C134 44 152 46 151 55C150 62 132 63 115 62Z" fill="#a16207" opacity="0.45"/>
+                <rect x="99" y="51" width="22" height="16" rx="6" fill="url(#giftGoldRibbon)" stroke="#fffbeb" stroke-width="1.2"/>
+
+                <!-- 禮盒本體 -->
+                <rect x="44" y="88" width="132" height="106" rx="14" fill="url(#giftBoxBody)" stroke="#e8c766" stroke-width="2"/>
+                <!-- 盒蓋下方陰影 -->
+                <rect x="45" y="90" width="130" height="11" fill="rgba(20, 4, 4, 0.38)"/>
+                <!-- 禮盒垂直金色緞帶 -->
+                <rect x="97" y="88" width="26" height="106" fill="url(#giftGoldRibbon)"/>
+                <!-- 禮盒水平金色緞帶 -->
+                <rect x="44" y="131" width="132" height="20" fill="url(#giftGoldRibbon)"/>
+
+                <!-- 禮盒蓋子 -->
+                <rect x="36" y="62" width="148" height="32" rx="10" fill="url(#giftBoxLid)" stroke="#f7e7b4" stroke-width="2"/>
+                <!-- 蓋子金色緞帶 -->
+                <rect x="96" y="62" width="28" height="32" fill="url(#giftGoldRibbon)"/>
+                <!-- 蓋子高光反光線 -->
+                <line x1="48" y1="70" x2="88" y2="70" stroke="rgba(255,255,255,0.38)" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- 四周閃爍星芒 -->
+                <path class="gift-sparkle gift-sparkle-d1" d="M30 42L33 50L41 53L33 56L30 64L27 56L19 53L27 50L30 42Z" fill="#fef08a"/>
+                <path class="gift-sparkle gift-sparkle-d2" d="M190 38L193.5 47.5L203 51L193.5 54.5L190 64L186.5 54.5L177 51L186.5 47.5L190 38Z" fill="#ffffff"/>
+                <path class="gift-sparkle gift-sparkle-d3" d="M196 144L198.5 150.5L205 153L198.5 155.5L196 162L193.5 155.5L187 153L193.5 150.5L196 144Z" fill="#fde047"/>
+                <path class="gift-sparkle gift-sparkle-d2" d="M24 152L26.5 158L32.5 160.5L26.5 163L24 169L21.5 163L15.5 160.5L21.5 158L24 152Z" fill="#fef9c3"/>
+                <circle class="gift-sparkle gift-sparkle-d1" cx="62" cy="28" r="3" fill="#fde68a"/>
+                <circle class="gift-sparkle gift-sparkle-d3" cx="158" cy="26" r="2.8" fill="#ffffff"/>
+              </svg>
+
+              <!-- 鑲嵌在禮盒正面中央的精品燙金號碼銘牌 -->
+              <div class="absolute inset-x-0 top-[63%] -translate-y-1/2 flex items-center justify-center pointer-events-none">
+                <div class="px-5 py-1.5 rounded-2xl bg-emerald-950/92 ring-2 ring-[#f7e7b4] shadow-[0_8px_22px_rgba(0,0,0,0.6)]">
+                  <span id="finalWonNumber" class="text-3xl sm:text-4xl font-black tracking-wider text-[#fef08a] drop-shadow"></span>
+                </div>
+              </div>
             </div>
           </div>
           <p id="finalWonHint" class="text-base font-bold text-emerald-100/95 whitespace-normal break-words leading-relaxed px-2"></p>
