@@ -741,10 +741,10 @@
                 <circle class="gift-sparkle gift-sparkle-d3" cx="158" cy="26" r="2.8" fill="#ffffff"/>
               </svg>
 
-              <!-- 鑲嵌在禮盒正面中央的精品燙金號碼銘牌（實心深綠底＋高對比純白數字） -->
+              <!-- 鑲嵌在禮盒正面中央的無框小紅球號碼 -->
               <div class="absolute inset-x-0 top-[63%] -translate-y-1/2 flex items-center justify-center pointer-events-none">
-                <div class="px-5 py-1.5 rounded-2xl bg-[#991b1b] ring-2 ring-[#f7e7b4] shadow-[0_8px_22px_rgba(0,0,0,0.75)]">
-                  <span id="finalWonNumber" class="text-3xl sm:text-4xl font-black tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"></span>
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center bg-gradient-to-b from-[#dc2626] to-[#991b1b] shadow-[0_6px_16px_rgba(0,0,0,0.65)]">
+                  <span id="finalWonNumber" class="text-xl sm:text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"></span>
                 </div>
               </div>
             </div>
@@ -2735,7 +2735,7 @@
         decisionBox.classList.add("hidden");
         machineStage.classList.add("hidden");
         resultBox.classList.remove("hidden");
-        document.getElementById("finalWonNumber").innerHTML = fmtNum(me.wonSlotId, "text-base");
+        document.getElementById("finalWonNumber").innerHTML = fmtNum(me.wonSlotId, "text-xs");
         document.getElementById("finalWonHint").textContent = `提示：「${state.slots[me.wonSlotId].hint || '神祕禮物'}」`;
       } else if (isMyTurn && tempCandidateSlotId && state.slots[tempCandidateSlotId]) {
         headerBlock.classList.add("hidden");
