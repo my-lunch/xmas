@@ -1041,7 +1041,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==================== 1. Firebase 專案設定 ====================
     const USER_FIREBASE_CONFIG = {
@@ -1671,45 +1671,47 @@
 
       resizeSnow();
       createFlakes();
+
       window.addEventListener("resize", () => {
         resizeSnow();
         createFlakes();
       });
 
-      function animateSnow() {
+      function drawSnow() {
         ctx.clearRect(0, 0, w, h);
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
-          f.phase += 0.008;
           f.y += f.vy;
+          f.phase += 0.008;
           f.x += Math.sin(f.phase) * f.driftAmp;
 
-          if (f.y > h + 6) {
-            f.y = -6;
+          if (f.y > h + f.r) {
+            f.y = -f.r;
             f.x = Math.random() * w;
           }
-          if (f.x > w + 6) f.x = -6;
-          if (f.x < -6) f.x = w + 6;
+          if (f.x < -10) f.x = w + 10;
+          if (f.x > w + 10) f.x = -10;
 
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
           ctx.fill();
         }
-        requestAnimationFrame(animateSnow);
+        requestAnimationFrame(drawSnow);
       }
-      requestAnimationFrame(animateSnow);
+
+      requestAnimationFrame(drawSnow);
     })();
 
     // 輪到你抽獎置中提醒彈窗
-    function triggerYourTurnAlert(userName = "") {
+    function triggerYourTurnAlert(name = "") {
       SoundFX.playTurnNotify();
       try {
         if (navigator.vibrate) navigator.vibrate([180, 90, 220]);
       } catch (e) {}
       const titleEl = document.getElementById("yourTurnTitle");
       if (titleEl) {
-        titleEl.textContent = userName ? `輪到 ${userName} 抽禮物囉！` : "輪到你抽禮物囉！";
+        titleEl.textContent = name ? `輪到 ${name} 抽禮物囉！` : "輪到你抽禮物囉！";
       }
       document.getElementById("yourTurnModal").classList.remove("hidden");
     }
@@ -1722,22 +1724,67 @@
       if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    // ==================== 4. 裝置專屬身分 ID（跨重新整理記憶同一帳號） ====================
+    // ==================== 4. 裝置專屬身分 ID（localStorage + Cookie + Firebase UID 三重鎖定防重複建帳號） ====================
     const DEVICE_KEY = "xmas_2026_device_id";
+    const BOUND_KEY = "xmas_2026_bound_account";
+
+    function readCookie(name) {
+      try {
+        const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/([.$?*|{}()[\]\\/+^])/g, "\\$1") + "=([^;]*)"));
+        return match ? decodeURIComponent(match[1]) : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function writeCookie(name, value, days = 30) {
+      try {
+        const expires = new Date(Date.now() + days * 86400000).toUTCString();
+        document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+      } catch (e) {}
+    }
+
+    function saveBoundAccount(record) {
+      try {
+        const raw = JSON.stringify(record);
+        localStorage.setItem(BOUND_KEY, raw);
+        writeCookie(BOUND_KEY, raw, 30);
+      } catch (e) {}
+    }
+
+    function readBoundAccount() {
+      try {
+        const raw = localStorage.getItem(BOUND_KEY) || readCookie(BOUND_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearBoundAccount() {
+      try {
+        localStorage.removeItem(BOUND_KEY);
+        writeCookie(BOUND_KEY, "", -1);
+      } catch (e) {}
+    }
+
     let deviceId = "";
     try {
-      deviceId = localStorage.getItem(DEVICE_KEY) || "";
+      deviceId = localStorage.getItem(DEVICE_KEY) || readCookie(DEVICE_KEY) || "";
       if (!deviceId) {
         deviceId = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        localStorage.setItem(DEVICE_KEY, deviceId);
       }
+      localStorage.setItem(DEVICE_KEY, deviceId);
+      writeCookie(DEVICE_KEY, deviceId, 30);
     } catch (e) {
-      deviceId = "u_" + Math.random().toString(36).slice(2, 10);
+      deviceId = readCookie(DEVICE_KEY) || ("u_" + Math.random().toString(36).slice(2, 10));
+      writeCookie(DEVICE_KEY, deviceId, 30);
     }
 
     function setDeviceId(newId) {
       deviceId = newId;
       try { localStorage.setItem(DEVICE_KEY, newId); } catch (e) {}
+      writeCookie(DEVICE_KEY, newId, 30);
     }
 
     // ==================== 5. 資料庫狀態與初始資料結構 ====================
@@ -1761,6 +1808,7 @@
     }
 
     let state = {
+      sessionId: "",
       slotCount: DEFAULT_SLOTS,
       phase: 1,
       revealed: false,
@@ -1772,6 +1820,12 @@
 
     let db = null;
     let roomRef = null;
+    let presenceRef = null;
+    let currentAuthUid = "";
+    let presenceMap = {};
+    let serverClockOffsetMs = 0;
+    let hasCalibratedServerClock = false;
+    let hasAutoRejoinedToast = false;
     let isCloudOnline = false;
     let hasReceivedInitialData = false;
     let isHostUnlocked = false;
@@ -1879,6 +1933,70 @@
     document.getElementById("syncInfoOkBtn").addEventListener("click", closeSyncInfo);
 
     // ==================== 7. Firebase 初始化與 Transaction 原子更新 ====================
+    function enterMainAppView(autoRejoinUser = null) {
+      document.getElementById("gateErrorMsg").classList.add("hidden");
+      document.getElementById("gateScreen").classList.add("hidden");
+      document.getElementById("mainHeader").classList.remove("hidden");
+      document.getElementById("mainContent").classList.remove("hidden");
+      document.getElementById("hiddenHostFooter").classList.remove("hidden");
+      if (autoRejoinUser && !hasAutoRejoinedToast) {
+        hasAutoRejoinedToast = true;
+        showToast(`👋 歡迎回來，已自動帶回帳號：${autoRejoinUser.name}（${autoRejoinUser.ownSlotId} 號）`);
+      }
+      syncMyPresence(true, true);
+    }
+
+    // 檢查此裝置是否已註冊過帳號（透過 deviceId / 本地鎖定紀錄 / Firebase 匿名 UID），防止重複建立多個不同名字帳號
+    function reconcileBoundAccount() {
+      const users = state.users || {};
+
+      // 1. 先檢查目前的 deviceId 是否已綁定
+      if (users[deviceId] && users[deviceId].ownSlotId) {
+        saveBoundAccount({
+          sessionId: state.sessionId || "",
+          deviceId,
+          ownSlotId: users[deviceId].ownSlotId,
+          name: users[deviceId].name || ""
+        });
+        return users[deviceId];
+      }
+
+      // 2. 檢查本地儲存的同場次綁定紀錄（防止 Cookie/localStorage 單邊遺失）
+      const bound = readBoundAccount();
+      if (bound && bound.deviceId && users[bound.deviceId] && users[bound.deviceId].ownSlotId) {
+        if (!state.sessionId || !bound.sessionId || bound.sessionId === state.sessionId) {
+          const oldId = deviceId;
+          setDeviceId(bound.deviceId);
+          markDeviceOffline(oldId);
+          return users[bound.deviceId];
+        }
+      }
+
+      // 3. 檢查瀏覽器 IndexedDB 中的 Firebase 匿名 UID（即使手動清掉 localStorage 仍能辨識為同一裝置）
+      if (currentAuthUid) {
+        const matchedEntry = Object.entries(users).find(([, u]) => u && u.ownSlotId && u.authUid === currentAuthUid);
+        if (matchedEntry) {
+          const [matchedUid, matchedUser] = matchedEntry;
+          const oldId = deviceId;
+          setDeviceId(matchedUid);
+          markDeviceOffline(oldId);
+          saveBoundAccount({
+            sessionId: state.sessionId || "",
+            deviceId: matchedUid,
+            ownSlotId: matchedUser.ownSlotId,
+            name: matchedUser.name || ""
+          });
+          return matchedUser;
+        }
+      }
+
+      // 若主持人已重置房間（場次變更），清除舊場次的本地綁定紀錄
+      if (bound && state.sessionId && bound.sessionId && bound.sessionId !== state.sessionId) {
+        clearBoundAccount();
+      }
+      return null;
+    }
+
     async function initFirebaseSync() {
       setTimeout(() => {
         if (!hasReceivedInitialData) {
@@ -1893,9 +2011,30 @@
         const app = initializeApp(USER_FIREBASE_CONFIG);
         const auth = getAuth(app);
         db = getFirestore(app);
-        await signInAnonymously(auth);
+        const cred = await signInAnonymously(auth);
+        currentAuthUid = cred && cred.user ? cred.user.uid : "";
 
         roomRef = doc(db, "xmas_party_2026", "main_room");
+        presenceRef = doc(db, "xmas_party_2026", "presence_board");
+
+        // 獨立監聽全場即時在線名單（使用伺服器時間校準，不同手機時差也能準確看到所有在線的人）
+        onSnapshot(presenceRef, { includeMetadataChanges: true }, (pSnap) => {
+          presenceMap = pSnap.exists() ? (pSnap.data() || {}) : {};
+          const myEntry = presenceMap[deviceId];
+          if (
+            pSnap.metadata &&
+            !pSnap.metadata.hasPendingWrites &&
+            myEntry &&
+            myEntry.lastSeen &&
+            typeof myEntry.lastSeen.toMillis === "function"
+          ) {
+            serverClockOffsetMs = myEntry.lastSeen.toMillis() - Date.now();
+            hasCalibratedServerClock = true;
+          }
+          renderOnlinePresence();
+        }, (err) => {
+          console.error("在線名單監聽錯誤:", err);
+        });
 
         onSnapshot(roomRef, { includeMetadataChanges: true }, async (snap) => {
           const fromCacheOffline = snap.metadata && snap.metadata.fromCache && !navigator.onLine;
@@ -1903,6 +2042,7 @@
 
           if (!snap.exists()) {
             const initData = {
+              sessionId: "s_" + Date.now().toString(36),
               slotCount: DEFAULT_SLOTS,
               phase: 1,
               revealed: false,
@@ -1928,6 +2068,7 @@
             const prevRevealed = state.revealed;
 
             state = {
+              sessionId: d.sessionId || "",
               slotCount: count,
               phase: Number(d.phase) || 1,
               revealed: !!d.revealed,
@@ -1947,9 +2088,20 @@
             }
           }
 
+          const boundUser = reconcileBoundAccount();
+          // 若同裝置已領過號碼且重新整理/重開網頁，自動帶回原帳號畫面，避免重複登入建立新名字
+          if (boundUser && !isGateEntered()) {
+            enterMainAppView(boundUser);
+          }
+
           hasReceivedInitialData = true;
           updateCloudLockUI();
           renderAll();
+
+          // 雲端一連線完成且已進入頁面，立刻廣播自己在線上
+          if (isCloudOnline && isGateEntered() && document.visibilityState === "visible") {
+            syncMyPresence(true, false);
+          }
         }, (err) => {
           console.error("Firestore 監聽錯誤:", err);
           hasReceivedInitialData = true;
@@ -1981,6 +2133,7 @@
             });
           }
           const data = {
+            sessionId: raw.sessionId || ("s_" + Date.now().toString(36)),
             slotCount: count,
             phase: Number(raw.phase) || 1,
             revealed: !!raw.revealed,
@@ -2002,33 +2155,66 @@
       }
     }
 
-    // ==================== 即時在線狀態偵測（跳離螢幕 / 切換視窗即顯示不在線上） ====================
+    // ==================== 即時在線狀態偵測（所有在線裝置即時互見，跳離螢幕立即顯示離線） ====================
     let lastPresenceSentAt = 0;
-    let lastPresenceOnlineState = null;
+    let lastPresenceKey = "";
 
     function isGateEntered() {
       const gate = document.getElementById("gateScreen");
       return Boolean(gate && gate.classList.contains("hidden"));
     }
 
+    async function markDeviceOffline(targetUid) {
+      if (!targetUid || targetUid === deviceId) return;
+      if (presenceMap[targetUid]) {
+        presenceMap[targetUid] = { ...presenceMap[targetUid], online: false };
+      }
+      if (!isCloudOnline || !db || !presenceRef) return;
+      try {
+        await setDoc(presenceRef, {
+          [targetUid]: { online: false, lastSeen: serverTimestamp() }
+        }, { merge: true });
+      } catch (e) {}
+    }
+
     async function syncMyPresence(isOnline, force = false) {
       if (!isGateEntered()) return;
       const now = Date.now();
-      state.presence[deviceId] = { online: isOnline, lastSeen: now };
+      const me = state.users[deviceId] || null;
+      const myName = me && me.name ? me.name.trim() : "";
+      const mySlotId = me && me.ownSlotId ? me.ownSlotId : "";
+      const key = `${isOnline ? 1 : 0}_${myName}_${mySlotId}`;
+
+      presenceMap[deviceId] = {
+        online: isOnline,
+        name: myName,
+        slotId: mySlotId,
+        lastSeen: { toMillis: () => now + serverClockOffsetMs }
+      };
       renderOnlinePresence();
 
-      if (!isCloudOnline || !db || !roomRef) return;
-      if (!force && lastPresenceOnlineState === isOnline && (now - lastPresenceSentAt) < 9000) return;
+      if (!isCloudOnline || !db || !presenceRef) return;
+      if (!force && lastPresenceKey === key && (now - lastPresenceSentAt) < 9000) return;
 
       lastPresenceSentAt = now;
-      lastPresenceOnlineState = isOnline;
+      lastPresenceKey = key;
       try {
-        await setDoc(roomRef, {
-          presence: {
-            [deviceId]: { online: isOnline, lastSeen: now }
+        await setDoc(presenceRef, {
+          [deviceId]: {
+            online: isOnline,
+            name: myName,
+            slotId: mySlotId,
+            lastSeen: serverTimestamp()
           }
         }, { merge: true });
       } catch (e) {}
+    }
+
+    function getEntryServerMs(entry) {
+      if (!entry || !entry.lastSeen) return null;
+      if (typeof entry.lastSeen.toMillis === "function") return entry.lastSeen.toMillis();
+      if (typeof entry.lastSeen === "number") return entry.lastSeen;
+      return null;
     }
 
     function renderOnlinePresence() {
@@ -2037,11 +2223,22 @@
       const listEl = document.getElementById("onlineNamesList");
       if (!countEl || !listEl) return;
 
-      const now = Date.now();
-      const onlineUids = new Set();
+      // 使用伺服器校準時間判斷離線逾時（40 秒無心跳即判定離線），避免不同手機時間誤差導致看不到別人
+      let maxServerMs = 0;
+      Object.values(presenceMap || {}).forEach(p => {
+        const ms = getEntryServerMs(p);
+        if (ms && ms > maxServerMs) maxServerMs = ms;
+      });
+      const estimatedServerNow = hasCalibratedServerClock
+        ? (Date.now() + serverClockOffsetMs)
+        : Math.max(Date.now(), maxServerMs);
 
-      Object.entries(state.presence || {}).forEach(([uid, p]) => {
-        if (p && p.online === true && (now - (Number(p.lastSeen) || 0)) < 32000) {
+      const onlineUids = new Set();
+      Object.entries(presenceMap || {}).forEach(([uid, p]) => {
+        if (!p || p.online !== true) return;
+        const ms = getEntryServerMs(p);
+        // ms === null 代表剛送出尚未寫回伺服器時間的新紀錄，視為在線
+        if (ms === null || (estimatedServerNow - ms) < 40000) {
           onlineUids.add(uid);
         }
       });
@@ -2057,11 +2254,16 @@
 
       onlineUids.forEach(uid => {
         const u = state.users[uid];
-        if (u && u.name && u.name.trim()) {
+        const p = presenceMap[uid];
+        const displayName = (u && u.name && u.name.trim()) ? u.name.trim() : ((p && p.name && p.name.trim()) ? p.name.trim() : "");
+        const slotId = (u && u.ownSlotId) ? u.ownSlotId : ((p && p.slotId) ? p.slotId : "99");
+
+        if (displayName) {
           namedOnline.push({
             uid,
-            name: u.name.trim(),
-            slotId: u.ownSlotId || "99"
+            name: displayName,
+            slotId,
+            isMe: uid === deviceId
           });
         } else {
           unnamedOnlineCount++;
@@ -2079,9 +2281,12 @@
       }
 
       const items = namedOnline.map(item => `
-        <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-white/5 text-emerald-50 font-bold">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
-          <span class="truncate">${escapeHtml(item.name)}</span>
+        <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-white/5 text-emerald-50 font-bold">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
+            <span class="truncate">${escapeHtml(item.name)}</span>
+          </div>
+          ${item.isMe ? `<span class="text-[10px] text-[#fde047] font-bold shrink-0">你</span>` : ""}
         </div>
       `);
 
@@ -2089,7 +2294,7 @@
         items.push(`
           <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-white/5 text-emerald-100/65 text-[11px] font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/50 shrink-0"></span>
-            <span>+${unnamedOnlineCount} 位未領號</span>
+            <span>尚未領號（${unnamedOnlineCount} 人）</span>
           </div>
         `);
       }
@@ -2105,6 +2310,7 @@
       }
     });
     window.addEventListener("pagehide", () => syncMyPresence(false, true));
+    window.addEventListener("beforeunload", () => syncMyPresence(false, true));
     window.addEventListener("pageshow", () => {
       if (document.visibilityState === "visible") syncMyPresence(true, true);
     });
@@ -2112,10 +2318,10 @@
       if (isGateEntered() && document.visibilityState === "visible") {
         syncMyPresence(true, false);
       }
-    }, 12000);
+    }, 10000);
     setInterval(() => {
       if (hasReceivedInitialData) renderOnlinePresence();
-    }, 5000);
+    }, 4000);
 
     // ==================== 8. 入場門禁邏輯 ====================
     document.getElementById("gateEnterBtn").addEventListener("click", () => {
@@ -2123,12 +2329,8 @@
       const val = document.getElementById("gatePwdInput").value.trim();
       if (val === ENTRY_PWD) {
         SoundFX.playWelcome();
-        document.getElementById("gateErrorMsg").classList.add("hidden");
-        document.getElementById("gateScreen").classList.add("hidden");
-        document.getElementById("mainHeader").classList.remove("hidden");
-        document.getElementById("mainContent").classList.remove("hidden");
-        document.getElementById("hiddenHostFooter").classList.remove("hidden");
-        syncMyPresence(true, true);
+        const boundUser = reconcileBoundAccount();
+        enterMainAppView(boundUser);
         renderAll();
       } else {
         SoundFX.playErrorBoop();
@@ -2257,6 +2459,15 @@
         return;
       }
 
+      // 額外防呆：檢查是否同裝置（Firebase UID 或本地鎖定）已建立過帳號，嚴禁改名重創帳號
+      const alreadyBound = reconcileBoundAccount();
+      if (alreadyBound && alreadyBound.ownSlotId) {
+        SoundFX.playWarningBoop();
+        showToast(`此裝置已註冊為「${alreadyBound.name}」（${alreadyBound.ownSlotId} 號），不可重複建立新名字！`);
+        renderAll();
+        return;
+      }
+
       const existingEntry = Object.entries(state.users).find(([uid, u]) =>
         uid !== deviceId && u && u.name && u.name.trim().toLowerCase() === rawName.toLowerCase() && u.ownSlotId
       );
@@ -2265,8 +2476,26 @@
         SoundFX.playWarningBoop();
         showConfirm(
           `名單中已有「${existingUser.name}」（${existingUser.ownSlotId} 號）！\n如果是你本人換裝置開啟，請點「找回我的號碼」直接接回原帳號。`,
-          () => {
+          async () => {
+            const oldId = deviceId;
             setDeviceId(existingUid);
+            markDeviceOffline(oldId);
+            saveBoundAccount({
+              sessionId: state.sessionId || "",
+              deviceId: existingUid,
+              ownSlotId: existingUser.ownSlotId,
+              name: existingUser.name
+            });
+            if (currentAuthUid) {
+              await mutateRoom((data) => {
+                if (data.users[existingUid]) {
+                  data.users[existingUid].authUid = currentAuthUid;
+                  return true;
+                }
+                return false;
+              });
+            }
+            syncMyPresence(true, true);
             SoundFX.playCrispConfirm();
             showToast(`已為你找回 ${existingUser.ownSlotId} 號！`);
             renderAll();
@@ -2310,10 +2539,21 @@
         wheelContainer.classList.add("wheel-hold-win");
 
         let assignedId = "";
+        let blockedExistingUid = "";
+        let blockedExistingUser = null;
+
         const ok = await mutateRoom((data) => {
           if (data.users[deviceId] && data.users[deviceId].ownSlotId) {
             assignedId = data.users[deviceId].ownSlotId;
             return false;
+          }
+          if (currentAuthUid) {
+            const dupEntry = Object.entries(data.users).find(([, u]) => u && u.ownSlotId && u.authUid === currentAuthUid);
+            if (dupEntry) {
+              blockedExistingUid = dupEntry[0];
+              blockedExistingUser = dupEntry[1];
+              return false;
+            }
           }
           let chosen = data.slots[targetSlot.id];
           if (!chosen || chosen.ownerDeviceId) {
@@ -2328,7 +2568,8 @@
             ownSlotId: chosen.id,
             wonSlotId: "",
             redrawUsed: false,
-            votedSlotId: ""
+            votedSlotId: "",
+            authUid: currentAuthUid || ""
           };
           if (data.phase === 2 && !data.currentTurnDeviceId) {
             data.currentTurnDeviceId = deviceId;
@@ -2338,12 +2579,34 @@
         });
 
         if (ok && assignedId) {
+          saveBoundAccount({
+            sessionId: state.sessionId || "",
+            deviceId,
+            ownSlotId: assignedId,
+            name: rawName
+          });
+          syncMyPresence(true, true);
           showToast(`🎉 恭喜抽中 ${assignedId} 號！`);
           setTimeout(() => {
             wheelContainer.classList.remove("wheel-hold-win");
             isWheelSpinning = false;
             openHintModal(assignedId, true);
           }, 1800);
+        } else if (blockedExistingUid && blockedExistingUser) {
+          wheelContainer.classList.remove("wheel-hold-win");
+          isWheelSpinning = false;
+          const oldId = deviceId;
+          setDeviceId(blockedExistingUid);
+          markDeviceOffline(oldId);
+          saveBoundAccount({
+            sessionId: state.sessionId || "",
+            deviceId: blockedExistingUid,
+            ownSlotId: blockedExistingUser.ownSlotId,
+            name: blockedExistingUser.name
+          });
+          syncMyPresence(true, true);
+          showToast(`此裝置已註冊為「${blockedExistingUser.name}」（${blockedExistingUser.ownSlotId} 號），已為你自動帶回！`);
+          renderAll();
         } else {
           wheelContainer.classList.remove("wheel-hold-win");
           isWheelSpinning = false;
@@ -3838,17 +4101,33 @@
         "確定要重置全場所有測試資料嗎？\n（所有號碼、成員、抽獎與投票紀錄將全部清空）",
         async () => {
           const count = Number(document.getElementById("slotCountInput").value) || DEFAULT_SLOTS;
+          const nextSessionId = "s_" + Date.now().toString(36);
           const ok = await mutateRoom((data) => {
+            data.sessionId = nextSessionId;
             data.slotCount = count;
             data.phase = 1;
             data.revealed = false;
             data.currentTurnDeviceId = "";
             data.slots = createInitialSlots(count);
             data.users = {};
-            data.presence = data.presence || {};
+            data.presence = {};
             return true;
           });
           if (ok) {
+            clearBoundAccount();
+            hasAutoRejoinedToast = false;
+            if (presenceRef) {
+              try {
+                await setDoc(presenceRef, {
+                  [deviceId]: {
+                    online: true,
+                    name: "",
+                    slotId: "",
+                    lastSeen: serverTimestamp()
+                  }
+                });
+              } catch (e) {}
+            }
             isLottoRolling = false;
             isLottoDropping = false;
             SoundFX.stopContinuousLottoRoll();
