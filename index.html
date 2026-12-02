@@ -79,10 +79,10 @@
       animation: treeHaloGlow 3.2s ease-in-out infinite;
     }
 
-    /* 聖誕樹紅、黃、白裝飾球微閃與微動效果 */
+    /* 聖誕樹紅、黃、白裝飾球各自獨立閃亮與微動效果 */
     @keyframes ornamentTwinkle {
-      0%, 100% { opacity: 1; transform: scale(1.16); filter: drop-shadow(0 0 4px currentColor); }
-      50% { opacity: 0.48; transform: scale(0.84); filter: drop-shadow(0 0 0px transparent); }
+      0%, 100% { opacity: 1; transform: scale(1.18); filter: drop-shadow(0 0 5px currentColor); }
+      48% { opacity: 0.28; transform: scale(0.8); filter: drop-shadow(0 0 0px transparent); }
     }
     @keyframes starSparkle {
       0%, 100% { opacity: 1; transform: scale(1.06); }
@@ -93,9 +93,15 @@
       transform-origin: center;
       animation: ornamentTwinkle 1.6s ease-in-out infinite;
     }
-    .ornament-d1 { animation-delay: 0s; }
-    .ornament-d2 { animation-delay: -0.55s; }
-    .ornament-d3 { animation-delay: -1.1s; }
+    .ornament-d1 { animation-duration: 1.35s; animation-delay: -0.15s; }
+    .ornament-d2 { animation-duration: 2.05s; animation-delay: -1.10s; }
+    .ornament-d3 { animation-duration: 1.65s; animation-delay: -0.65s; }
+    .ornament-d4 { animation-duration: 2.25s; animation-delay: -1.75s; }
+    .ornament-d5 { animation-duration: 1.45s; animation-delay: -0.90s; }
+    .ornament-d6 { animation-duration: 1.90s; animation-delay: -0.35s; }
+    .ornament-d7 { animation-duration: 2.15s; animation-delay: -1.45s; }
+    .ornament-d8 { animation-duration: 1.55s; animation-delay: -0.50s; }
+    .ornament-d9 { animation-duration: 1.80s; animation-delay: -1.25s; }
     .tree-star-top {
       transform-box: fill-box;
       transform-origin: center;
@@ -395,7 +401,7 @@
   <!-- ==================== 1. 入場密碼門禁畫面 ==================== -->
   <div id="gateScreen" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[radial-gradient(circle_at_top,#174633_0%,#04120c_100%)]">
     <div class="card-ivory w-full max-w-sm rounded-3xl p-7 sm:p-8 text-center space-y-6 ring-1 ring-[#d4af37]/50 gold-glow">
-      <!-- 小巧精緻、無框發光、紅黃白球會閃會動的美式聖誕樹 SVG -->
+      <!-- 小巧精緻、無框發光、紅黃白球各自獨立閃爍的美式聖誕樹 SVG -->
       <div class="flex justify-center pt-1">
         <svg class="tree-glam-svg w-16 h-16 sm:w-[72px] sm:h-[72px]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕樹">
           <defs>
@@ -434,16 +440,16 @@
           <path d="M47 44Q60 51 73 44" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>
           <path d="M39 66Q60 75 81 65" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
           <path d="M31 87Q60 97 89 86" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
-          <!-- 紅、黃、白交錯閃爍微動裝飾球 -->
+          <!-- 紅、黃、白 9 顆各自獨立閃爍微動裝飾球 -->
           <circle class="ornament-ball ornament-d1" style="color:#ef4444" cx="54" cy="42" r="3" fill="#ef4444"/>
           <circle class="ornament-ball ornament-d2" style="color:#ffffff" cx="66" cy="45" r="2.7" fill="#ffffff"/>
           <circle class="ornament-ball ornament-d3" style="color:#facc15" cx="48" cy="64" r="3.1" fill="#facc15"/>
-          <circle class="ornament-ball ornament-d1" style="color:#ef4444" cx="61" cy="67" r="3.2" fill="#dc2626"/>
-          <circle class="ornament-ball ornament-d2" style="color:#ffffff" cx="74" cy="63" r="2.8" fill="#ffffff"/>
-          <circle class="ornament-ball ornament-d2" style="color:#ef4444" cx="42" cy="86" r="3.3" fill="#ef4444"/>
-          <circle class="ornament-ball ornament-d3" style="color:#ffffff" cx="55" cy="90" r="3" fill="#ffffff"/>
-          <circle class="ornament-ball ornament-d1" style="color:#facc15" cx="69" cy="88" r="3.3" fill="#facc15"/>
-          <circle class="ornament-ball ornament-d3" style="color:#ef4444" cx="81" cy="90" r="2.9" fill="#dc2626"/>
+          <circle class="ornament-ball ornament-d4" style="color:#ef4444" cx="61" cy="67" r="3.2" fill="#dc2626"/>
+          <circle class="ornament-ball ornament-d5" style="color:#ffffff" cx="74" cy="63" r="2.8" fill="#ffffff"/>
+          <circle class="ornament-ball ornament-d6" style="color:#ef4444" cx="42" cy="86" r="3.3" fill="#ef4444"/>
+          <circle class="ornament-ball ornament-d7" style="color:#ffffff" cx="55" cy="90" r="3" fill="#ffffff"/>
+          <circle class="ornament-ball ornament-d8" style="color:#facc15" cx="69" cy="88" r="3.3" fill="#facc15"/>
+          <circle class="ornament-ball ornament-d9" style="color:#ef4444" cx="81" cy="90" r="2.9" fill="#dc2626"/>
           <!-- 頂部閃耀五角星 -->
           <path class="tree-star-top" d="M60 8L62.8 14.6L70 15.2L64.5 19.9L66.2 26.9L60 23.1L53.8 26.9L55.5 19.9L50 15.2L57.2 14.6L60 8Z" fill="url(#goldStar)" stroke="#fffbeb" stroke-width="0.9" stroke-linejoin="round"/>
         </svg>
@@ -505,12 +511,12 @@
             <circle class="ornament-ball ornament-d1" style="color:#ef4444" cx="54" cy="42" r="3.1" fill="#ef4444"/>
             <circle class="ornament-ball ornament-d2" style="color:#ffffff" cx="66" cy="45" r="2.7" fill="#ffffff"/>
             <circle class="ornament-ball ornament-d3" style="color:#facc15" cx="48" cy="64" r="3.2" fill="#facc15"/>
-            <circle class="ornament-ball ornament-d1" style="color:#ef4444" cx="61" cy="67" r="3.3" fill="#dc2626"/>
-            <circle class="ornament-ball ornament-d2" style="color:#ffffff" cx="74" cy="63" r="2.9" fill="#ffffff"/>
-            <circle class="ornament-ball ornament-d2" style="color:#ef4444" cx="42" cy="86" r="3.4" fill="#ef4444"/>
-            <circle class="ornament-ball ornament-d3" style="color:#ffffff" cx="55" cy="90" r="3.1" fill="#ffffff"/>
-            <circle class="ornament-ball ornament-d1" style="color:#facc15" cx="69" cy="88" r="3.4" fill="#facc15"/>
-            <circle class="ornament-ball ornament-d3" style="color:#ef4444" cx="81" cy="90" r="3" fill="#dc2626"/>
+            <circle class="ornament-ball ornament-d4" style="color:#ef4444" cx="61" cy="67" r="3.3" fill="#dc2626"/>
+            <circle class="ornament-ball ornament-d5" style="color:#ffffff" cx="74" cy="63" r="2.9" fill="#ffffff"/>
+            <circle class="ornament-ball ornament-d6" style="color:#ef4444" cx="42" cy="86" r="3.4" fill="#ef4444"/>
+            <circle class="ornament-ball ornament-d7" style="color:#ffffff" cx="55" cy="90" r="3.1" fill="#ffffff"/>
+            <circle class="ornament-ball ornament-d8" style="color:#facc15" cx="69" cy="88" r="3.4" fill="#facc15"/>
+            <circle class="ornament-ball ornament-d9" style="color:#ef4444" cx="81" cy="90" r="3" fill="#dc2626"/>
             <path class="tree-star-top" d="M60 8L62.8 14.6L70 15.2L64.5 19.9L66.2 26.9L60 23.1L53.8 26.9L55.5 19.9L50 15.2L57.2 14.6L60 8Z" fill="url(#hdrGoldStar)" stroke="#fffbeb" stroke-width="0.9" stroke-linejoin="round"/>
           </svg>
 
@@ -2562,10 +2568,25 @@
       lottoAnimFrame = requestAnimationFrame(spinTick);
     }
 
-    function getEligibleGiftPool(myOwnId, excludeSlotId = null) {
-      const allUndrawn = Object.values(state.slots)
-        .filter(s => !s.drawn && s.id !== myOwnId)
+    function getEligibleGiftPool(myOwnId, excludeSlotId = null, sourceData = state) {
+      const slotsArr = Object.values(sourceData.slots || {});
+      const usersEntries = Object.entries(sourceData.users || {}).filter(([, u]) => u && u.ownSlotId);
+
+      // 只抽實際有成員報到的禮物（排除未報到空號與自己送的禮物）
+      const allUndrawn = slotsArr
+        .filter(s => s.ownerDeviceId && !s.drawn && s.id !== myOwnId)
         .sort((a, b) => a.id.localeCompare(b.id));
+
+      // 最後 2 人防死局保護：場上只剩 2 位未抽獎者時，若另一位禮物還在池內則優先配對，避免最後一人只剩自己的禮物
+      const remainingUndrawnUsers = usersEntries.filter(([, u]) => !u.wonSlotId);
+      if (remainingUndrawnUsers.length === 2) {
+        const otherEntry = remainingUndrawnUsers.find(([, u]) => u.ownSlotId !== myOwnId);
+        if (otherEntry) {
+          const forcedSlot = allUndrawn.find(s => s.id === otherEntry[1].ownSlotId);
+          if (forcedSlot) return [forcedSlot];
+        }
+      }
+
       if (excludeSlotId && allUndrawn.length > 1) {
         return allUndrawn.filter(s => s.id !== excludeSlotId);
       }
@@ -2689,12 +2710,10 @@
         if (!me || !me.ownSlotId || me.wonSlotId) return false;
 
         let chosen = data.slots[targetId];
-        if (!chosen || chosen.drawn || chosen.id === me.ownSlotId) {
-          const fallback = Object.values(data.slots)
-            .filter(s => !s.drawn && s.id !== me.ownSlotId)
-            .sort((a, b) => a.id.localeCompare(b.id));
-          if (fallback.length === 0) return false;
-          chosen = fallback[Math.floor(Math.random() * fallback.length)];
+        const safePool = getEligibleGiftPool(me.ownSlotId, null, data);
+        if (!chosen || !chosen.ownerDeviceId || chosen.drawn || chosen.id === me.ownSlotId || !safePool.some(s => s.id === chosen.id)) {
+          if (safePool.length === 0) return false;
+          chosen = safePool[Math.floor(Math.random() * safePool.length)];
         }
 
         chosen.drawn = true;
@@ -2908,14 +2927,17 @@
       listEl.innerHTML = joinedSlots.map(s => {
         const hasHint = Boolean(s.hint && s.hint.trim());
         const isMine = s.ownerDeviceId === deviceId;
+        const personIcon = isMine
+          ? `<span class="inline-flex items-center text-emerald-900" title="我"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c0-4.14 3.36-7 7.5-7s7.5 2.86 7.5 7a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5z"/></svg></span>`
+          : "";
         return `
           <div class="card-ivory rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3.5 ${isMine ? 'ring-2 ring-[#d4af37]' : ''}">
             <div class="flex items-start gap-3 min-w-0 flex-1">
               <span class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-[#fde047] text-emerald-950 font-black text-sm shrink-0 shadow-sm mt-0.5">${fmtNum(s.id)}</span>
               <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-black text-emerald-950">${escapeHtml(s.giver || '神秘成員')}</span>
-                  ${isMine ? '<span class="px-2 py-0.5 rounded-full bg-emerald-900 text-[#f7e7b4] text-[10px] font-bold">我</span>' : ''}
+                  ${personIcon}
                 </div>
                 <p class="text-sm sm:text-base font-bold ${hasHint ? 'text-stone-800' : 'text-stone-400 italic'} whitespace-normal break-words leading-relaxed">
                   ${hasHint ? `「${escapeHtml(s.hint)}」` : '尚未填寫禮物提示…'}
