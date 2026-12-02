@@ -395,6 +395,9 @@
 </head>
 <body class="flex flex-col min-h-screen">
 
+  <!-- ==================== 最底層緩慢飄雪白點背景 ==================== -->
+  <canvas id="snowBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
   <!-- ==================== 頂部浮動通知 Toast ==================== -->
   <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-sm px-5 py-3.5 rounded-2xl bg-emerald-950/95 text-[#f7e7b4] text-sm font-bold text-center leading-relaxed shadow-2xl ring-1 ring-[#d4af37]/45 toast-anim"></div>
 
@@ -536,13 +539,25 @@
         </div>
       </div>
 
-      <!-- 第二列：精簡霧面資訊條（階段、雲端燈號、即時人數、當階段進度與細緻金條） -->
+      <!-- 第二列：精簡霧面資訊條（階段、線上人數下拉選單、即時人數、當階段進度與細緻金條） -->
       <div class="bg-black/30 rounded-xl px-3.5 py-2.5 space-y-2">
         <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs leading-relaxed">
           <span id="phaseBadge" class="font-bold text-[#f7e7b4] truncate min-w-0">階段 1｜轉盤抽號與寫提示</span>
-          <button id="syncStatusPill" type="button" class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/20 text-amber-200 whitespace-nowrap transition">
-            🟡 連線中
-          </button>
+          <div class="relative shrink-0">
+            <button id="onlineDropdownBtn" type="button" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-emerald-200 hover:text-white whitespace-nowrap transition focus:outline-none py-0.5">
+              <span id="onlineStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span id="onlineCountLabel">線上 0 人</span>
+              <span id="onlineDropdownArrow" class="text-[9px] text-emerald-200/75 transition-transform duration-200">▼</span>
+            </button>
+            <!-- 線上成員下拉式選單 -->
+            <div id="onlineDropdownMenu" class="hidden absolute right-0 top-full mt-2 w-48 max-h-60 overflow-y-auto rounded-2xl bg-[#0a261b]/95 backdrop-blur-md ring-1 ring-[#d4af37]/45 shadow-2xl p-2.5 z-50 space-y-1.5">
+              <div class="flex items-center justify-between px-1.5 pb-1.5 border-b border-white/10">
+                <span class="text-[10px] font-bold text-[#f7e7b4] tracking-wider">目前在線成員</span>
+                <span id="onlineMenuCount" class="text-[10px] font-bold text-emerald-300">0 人</span>
+              </div>
+              <div id="onlineNamesList" class="space-y-1 text-xs"></div>
+            </div>
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-2 text-[10px] leading-relaxed">
@@ -563,7 +578,7 @@
   </header>
 
   <!-- ==================== 3. 主辦人專屬主控台（由最底部極淡小字輸入 0000007 開啟） ==================== -->
-  <section id="hostPanel" class="hidden max-w-lg w-full mx-auto px-4 pt-5">
+  <section id="hostPanel" class="hidden relative z-10 max-w-lg w-full mx-auto px-4 pt-5">
     <div class="card-emerald-soft rounded-3xl p-5 sm:p-6 ring-1 ring-[#d4af37]/45 space-y-4">
       <div class="flex items-center justify-between">
         <span class="text-sm font-black text-[#f7e7b4] tracking-wide">👑 主辦人主控台</span>
@@ -617,7 +632,7 @@
   </section>
 
   <!-- ==================== 4. 主要內容區（寬鬆留白 space-y-7） ==================== -->
-  <main id="mainContent" class="hidden flex-1 max-w-lg w-full mx-auto px-4 sm:px-5 pt-6 space-y-7">
+  <main id="mainContent" class="hidden relative z-10 flex-1 max-w-lg w-full mx-auto px-4 sm:px-5 pt-6 space-y-7">
 
     <!-- 雲端初次載入中畫面（資料同步完成前顯示，避免出現空白無數字的轉盤） -->
     <section id="initialLoadingCard" class="card-emerald-soft rounded-3xl p-10 text-center space-y-4">
@@ -767,7 +782,7 @@
 
         <!-- 抽獎完成（超大閃爍紅金奢華大禮物盒，正中央無框小紅球） -->
         <div id="lotteryResultBox" class="hidden relative z-10 space-y-4 py-4 card-pop">
-          <p class="text-base font-black text-[#f7e7b4] tracking-wider leading-relaxed">抽獎完成！請領取你的聖誕禮物</p>
+          <p id="lotteryResultGreeting" class="text-base font-black text-[#f7e7b4] tracking-wider leading-relaxed">抽獎完成！請領取你的聖誕禮物</p>
           <div class="space-y-1">
             <span class="text-xs font-bold text-[#f7e7b4]/85 block tracking-widest">抽中禮物編號</span>
 
@@ -914,7 +929,7 @@
   </main>
 
   <!-- ==================== 5. 網頁最最底部隱藏式主控台入口（超寬裕下推留白，極小淡字防誤觸） ==================== -->
-  <footer id="hiddenHostFooter" class="hidden mt-auto">
+  <footer id="hiddenHostFooter" class="hidden relative z-10 mt-auto">
     <div class="mt-28 pt-14 pb-8 text-center">
       <button id="hostFooterTrigger" type="button" class="text-[7px] tracking-[0.3em] text-emerald-100/[0.12] hover:text-emerald-100/35 transition px-2 py-1 select-none">
         2026 番薯聖誕企劃
@@ -929,7 +944,7 @@
     <div class="card-ivory w-full max-w-xs rounded-3xl p-6 sm:p-7 text-center space-y-5 ring-2 ring-[#d4af37] gold-glow card-pop">
       <div class="text-5xl"><span class="bell-ring">🔔</span></div>
       <div class="space-y-2">
-        <h3 class="text-xl font-black text-emerald-950">輪到你抽禮物囉！</h3>
+        <h3 id="yourTurnTitle" class="text-xl font-black text-emerald-950">輪到你抽禮物囉！</h3>
         <p class="text-sm font-bold text-stone-600 leading-relaxed">現在換你上場啦，<br/>快來轉動大樂透開獎機吧！</p>
       </div>
       <button id="yourTurnGoBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#14532d] to-[#0f3d21] text-[#f7e7b4] font-black text-base shadow-lg btn-press">
@@ -1619,12 +1634,83 @@
       return `<span class="inline-flex items-center justify-center leading-none tabular-nums">${id}</span>`;
     }
 
+    function fmtHighlightName(name) {
+      return `<span class="text-white underline decoration-[#fde047]/70 underline-offset-4 font-black">${escapeHtml(name)}</span>`;
+    }
+
+    // 最底層超緩慢飄雪白點動畫
+    (function initGentleSnowBackground() {
+      const canvas = document.getElementById("snowBgCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0;
+      let h = 0;
+      let flakes = [];
+
+      function resizeSnow() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createFlakes() {
+        const count = Math.min(48, Math.max(26, Math.floor((w * h) / 18000)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.1 + Math.random() * 2.1,
+          vy: 0.16 + Math.random() * 0.28,
+          driftAmp: 0.15 + Math.random() * 0.25,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.22 + Math.random() * 0.36
+        }));
+      }
+
+      resizeSnow();
+      createFlakes();
+      window.addEventListener("resize", () => {
+        resizeSnow();
+        createFlakes();
+      });
+
+      function animateSnow() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += 0.008;
+          f.y += f.vy;
+          f.x += Math.sin(f.phase) * f.driftAmp;
+
+          if (f.y > h + 6) {
+            f.y = -6;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 6) f.x = -6;
+          if (f.x < -6) f.x = w + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+      requestAnimationFrame(animateSnow);
+    })();
+
     // 輪到你抽獎置中提醒彈窗
-    function triggerYourTurnAlert() {
+    function triggerYourTurnAlert(userName = "") {
       SoundFX.playTurnNotify();
       try {
         if (navigator.vibrate) navigator.vibrate([180, 90, 220]);
       } catch (e) {}
+      const titleEl = document.getElementById("yourTurnTitle");
+      if (titleEl) {
+        titleEl.textContent = userName ? `輪到 ${userName} 抽禮物囉！` : "輪到你抽禮物囉！";
+      }
       document.getElementById("yourTurnModal").classList.remove("hidden");
     }
 
@@ -1680,7 +1766,8 @@
       revealed: false,
       currentTurnDeviceId: "",
       slots: createInitialSlots(DEFAULT_SLOTS),
-      users: {}
+      users: {},
+      presence: {}
     };
 
     let db = null;
@@ -1700,23 +1787,20 @@
 
     // ==================== 6. 雲端連線狀態與自動鎖定控制 ====================
     function updateCloudLockUI() {
-      const pill = document.getElementById("syncStatusPill");
+      const dot = document.getElementById("onlineStatusDot");
       const offlineBanner = document.getElementById("offlineLockBanner");
 
       if (!hasReceivedInitialData) {
-        pill.className = "shrink-0 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/20 text-amber-200 whitespace-nowrap transition";
-        pill.textContent = "🟡 連線中";
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
         offlineBanner.classList.add("hidden");
         return;
       }
 
       if (isCloudOnline) {
-        pill.className = "shrink-0 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/20 text-emerald-200 whitespace-nowrap transition";
-        pill.textContent = "🟢 雲端同步";
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.85)]";
         offlineBanner.classList.add("hidden");
       } else {
-        pill.className = "shrink-0 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-red-500/25 text-red-200 whitespace-nowrap transition";
-        pill.textContent = "🔴 雲端斷線（已鎖定）";
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-red-400 shrink-0";
         offlineBanner.classList.remove("hidden");
       }
 
@@ -1761,18 +1845,35 @@
       renderAll();
     });
 
-    // 雲端連線診斷視窗
-    document.getElementById("syncStatusPill").addEventListener("click", () => {
-      SoundFX.unlock();
-      SoundFX.playBubbleOpen();
-      document.getElementById("syncInfoTitle").textContent = isCloudOnline ? "🟢 雲端即時同步正常" : "🔴 雲端連線中斷";
-      document.getElementById("syncInfoBody").innerHTML = `
-        <p><strong>專案資料庫：</strong>${escapeHtml(USER_FIREBASE_CONFIG.projectId)}</p>
-        <p><strong>連線狀態：</strong>${isCloudOnline ? "已連線至 Firebase Firestore，全場手機資料即時同步中。" : "目前無法連上雲端資料庫，為避免資料不同步，已自動鎖定抽籤、重抽、投票與開票功能，恢復連線後將自動解鎖。"}</p>
-        <p class="text-[11px] text-stone-500">本機裝置識別碼：${escapeHtml(deviceId)}</p>
-      `;
-      document.getElementById("syncInfoModal").classList.remove("hidden");
-    });
+    // 頁首「線上 X 人」下拉式選單開關
+    const onlineDropdownBtn = document.getElementById("onlineDropdownBtn");
+    const onlineDropdownMenu = document.getElementById("onlineDropdownMenu");
+    const onlineDropdownArrow = document.getElementById("onlineDropdownArrow");
+
+    if (onlineDropdownBtn && onlineDropdownMenu) {
+      onlineDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+        const willOpen = onlineDropdownMenu.classList.contains("hidden");
+        onlineDropdownMenu.classList.toggle("hidden");
+        if (onlineDropdownArrow) {
+          onlineDropdownArrow.style.transform = willOpen ? "rotate(180deg)" : "rotate(0deg)";
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !onlineDropdownMenu.classList.contains("hidden") &&
+          !onlineDropdownMenu.contains(e.target) &&
+          !onlineDropdownBtn.contains(e.target)
+        ) {
+          onlineDropdownMenu.classList.add("hidden");
+          if (onlineDropdownArrow) onlineDropdownArrow.style.transform = "rotate(0deg)";
+        }
+      });
+    }
+
     const closeSyncInfo = () => document.getElementById("syncInfoModal").classList.add("hidden");
     document.getElementById("syncInfoCloseBtn").addEventListener("click", closeSyncInfo);
     document.getElementById("syncInfoOkBtn").addEventListener("click", closeSyncInfo);
@@ -1807,7 +1908,8 @@
               revealed: false,
               currentTurnDeviceId: "",
               slots: createInitialSlots(DEFAULT_SLOTS),
-              users: {}
+              users: {},
+              presence: {}
             };
             try {
               await setDoc(roomRef, initData);
@@ -1831,7 +1933,8 @@
               revealed: !!d.revealed,
               currentTurnDeviceId: d.currentTurnDeviceId || "",
               slots: mergedSlots,
-              users: d.users || {}
+              users: d.users || {},
+              presence: d.presence || {}
             };
 
             if (hasReceivedInitialData && !document.getElementById("mainContent").classList.contains("hidden")) {
@@ -1883,7 +1986,8 @@
             revealed: !!raw.revealed,
             currentTurnDeviceId: raw.currentTurnDeviceId || "",
             slots: baseSlots,
-            users: JSON.parse(JSON.stringify(raw.users || {}))
+            users: JSON.parse(JSON.stringify(raw.users || {})),
+            presence: raw.presence || {}
           };
           const ok = updaterFn(data);
           if (ok === false) return;
@@ -1898,6 +2002,121 @@
       }
     }
 
+    // ==================== 即時在線狀態偵測（跳離螢幕 / 切換視窗即顯示不在線上） ====================
+    let lastPresenceSentAt = 0;
+    let lastPresenceOnlineState = null;
+
+    function isGateEntered() {
+      const gate = document.getElementById("gateScreen");
+      return Boolean(gate && gate.classList.contains("hidden"));
+    }
+
+    async function syncMyPresence(isOnline, force = false) {
+      if (!isGateEntered()) return;
+      const now = Date.now();
+      state.presence[deviceId] = { online: isOnline, lastSeen: now };
+      renderOnlinePresence();
+
+      if (!isCloudOnline || !db || !roomRef) return;
+      if (!force && lastPresenceOnlineState === isOnline && (now - lastPresenceSentAt) < 9000) return;
+
+      lastPresenceSentAt = now;
+      lastPresenceOnlineState = isOnline;
+      try {
+        await setDoc(roomRef, {
+          presence: {
+            [deviceId]: { online: isOnline, lastSeen: now }
+          }
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    function renderOnlinePresence() {
+      const countEl = document.getElementById("onlineCountLabel");
+      const menuCountEl = document.getElementById("onlineMenuCount");
+      const listEl = document.getElementById("onlineNamesList");
+      if (!countEl || !listEl) return;
+
+      const now = Date.now();
+      const onlineUids = new Set();
+
+      Object.entries(state.presence || {}).forEach(([uid, p]) => {
+        if (p && p.online === true && (now - (Number(p.lastSeen) || 0)) < 32000) {
+          onlineUids.add(uid);
+        }
+      });
+
+      if (isGateEntered() && document.visibilityState === "visible") {
+        onlineUids.add(deviceId);
+      } else if (document.visibilityState === "hidden") {
+        onlineUids.delete(deviceId);
+      }
+
+      const namedOnline = [];
+      let unnamedOnlineCount = 0;
+
+      onlineUids.forEach(uid => {
+        const u = state.users[uid];
+        if (u && u.name && u.name.trim()) {
+          namedOnline.push({
+            uid,
+            name: u.name.trim(),
+            slotId: u.ownSlotId || "99"
+          });
+        } else {
+          unnamedOnlineCount++;
+        }
+      });
+
+      namedOnline.sort((a, b) => a.slotId.localeCompare(b.slotId));
+      const totalOnline = namedOnline.length + unnamedOnlineCount;
+      countEl.textContent = `線上 ${totalOnline} 人`;
+      if (menuCountEl) menuCountEl.textContent = `${totalOnline} 人`;
+
+      if (totalOnline === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-emerald-100/50 text-center py-2">目前無人線上</p>`;
+        return;
+      }
+
+      const items = namedOnline.map(item => `
+        <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-white/5 text-emerald-50 font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
+          <span class="truncate">${escapeHtml(item.name)}</span>
+        </div>
+      `);
+
+      if (unnamedOnlineCount > 0) {
+        items.push(`
+          <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-white/5 text-emerald-100/65 text-[11px] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/50 shrink-0"></span>
+            <span>+${unnamedOnlineCount} 位未領號</span>
+          </div>
+        `);
+      }
+
+      listEl.innerHTML = items.join("");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        syncMyPresence(false, true);
+      } else if (document.visibilityState === "visible") {
+        syncMyPresence(true, true);
+      }
+    });
+    window.addEventListener("pagehide", () => syncMyPresence(false, true));
+    window.addEventListener("pageshow", () => {
+      if (document.visibilityState === "visible") syncMyPresence(true, true);
+    });
+    setInterval(() => {
+      if (isGateEntered() && document.visibilityState === "visible") {
+        syncMyPresence(true, false);
+      }
+    }, 12000);
+    setInterval(() => {
+      if (hasReceivedInitialData) renderOnlinePresence();
+    }, 5000);
+
     // ==================== 8. 入場門禁邏輯 ====================
     document.getElementById("gateEnterBtn").addEventListener("click", () => {
       SoundFX.unlock();
@@ -1909,6 +2128,7 @@
         document.getElementById("mainHeader").classList.remove("hidden");
         document.getElementById("mainContent").classList.remove("hidden");
         document.getElementById("hiddenHostFooter").classList.remove("hidden");
+        syncMyPresence(true, true);
         renderAll();
       } else {
         SoundFX.playErrorBoop();
@@ -2783,6 +3003,7 @@
       };
       document.getElementById("phaseBadge").textContent = phaseNames[state.phase] || phaseNames[1];
       document.getElementById("joinedCounterText").textContent = `已加入 ${allUsersArr.length} / ${totalTarget} 人`;
+      renderOnlinePresence();
 
       let progDone = 0;
       let progLabel = "";
@@ -2894,7 +3115,7 @@
           p3Box.classList.remove("hidden");
           const wonSlot = state.slots[me.wonSlotId];
           const hasFilled = Boolean(wonSlot && wonSlot.gift && wonSlot.gift.trim());
-          document.getElementById("phase3LuxurySubtext").innerHTML = `你抽中了 <span class="w-7 h-7 rounded-full inline-flex items-center justify-center bg-gradient-to-b from-[#dc2626] to-[#991b1b] text-white text-xs font-black align-middle mx-0.5">${fmtNum(me.wonSlotId)}</span> 號・點擊下方完成開箱登記`;
+          document.getElementById("phase3LuxurySubtext").innerHTML = `${fmtHighlightName(me.name)} 抽中了 <span class="w-7 h-7 rounded-full inline-flex items-center justify-center bg-gradient-to-b from-[#dc2626] to-[#991b1b] text-white text-xs font-black align-middle mx-0.5">${fmtNum(me.wonSlotId)}</span> 號・點擊下方完成開箱登記`;
           document.getElementById("phase3LuxuryBtn").textContent = hasFilled ? "修改收到的禮物內容" : "立即填寫禮物內容";
         }
         cardsGrid.classList.remove("hidden");
@@ -2965,13 +3186,32 @@
 
       let turnUid = state.currentTurnDeviceId;
       let turnUser = turnUid ? state.users[turnUid] : null;
+      const drawnCount = allSlots.filter(s => s.drawn).length;
 
-      // 若目前尚無有效輪值者（例如剛切換進階段 2），自動由號碼最前面的未抽獎成員（如 01 號）當第一位
-      if ((!turnUser || !turnUser.ownSlotId || turnUser.wonSlotId) && undrawnUsers.length > 0) {
-        turnUid = undrawnUsers[0][0];
-        turnUser = undrawnUsers[0][1];
+      // 優先由抽中 01 號的人開始抽；若 01 號未有人領取或已抽過，則依號碼順序交棒給下一位未抽獎成員
+      const firstSlotOwnerUid = (state.slots["01"] && state.slots["01"].ownerDeviceId) ? state.slots["01"].ownerDeviceId : "";
+      const firstSlotOwner = firstSlotOwnerUid ? state.users[firstSlotOwnerUid] : null;
+
+      if ((!turnUser || !turnUser.ownSlotId || turnUser.wonSlotId || (drawnCount === 0 && firstSlotOwner && !firstSlotOwner.wonSlotId && turnUid !== firstSlotOwnerUid)) && undrawnUsers.length > 0) {
+        if (drawnCount === 0 && firstSlotOwner && !firstSlotOwner.wonSlotId) {
+          turnUid = firstSlotOwnerUid;
+          turnUser = firstSlotOwner;
+        } else {
+          turnUid = undrawnUsers[0][0];
+          turnUser = undrawnUsers[0][1];
+        }
         if (turnUid === deviceId && isCloudOnline) {
           mutateRoom((data) => {
+            const slot01Uid = data.slots["01"] ? data.slots["01"].ownerDeviceId : "";
+            const slot01User = slot01Uid ? data.users[slot01Uid] : null;
+            const anyDrawn = Object.values(data.slots).some(s => s.drawn);
+            if (!anyDrawn && slot01User && !slot01User.wonSlotId) {
+              if (data.currentTurnDeviceId !== slot01Uid) {
+                data.currentTurnDeviceId = slot01Uid;
+                return true;
+              }
+              return false;
+            }
             if (!data.currentTurnDeviceId || !data.users[data.currentTurnDeviceId] || data.users[data.currentTurnDeviceId].wonSlotId) {
               data.currentTurnDeviceId = deviceId;
               return true;
@@ -2985,14 +3225,14 @@
 
       // 輪到自己抽獎時觸發置中鈴鐺提醒（每次輪值僅彈出一次）
       if (isMyTurn && !isLottoRolling && !isLottoDropping && !tempCandidateSlotId) {
-        const turnKey = `${state.phase}_${turnUid}_${allSlots.filter(s => s.drawn).length}`;
+        const turnKey = `${state.phase}_${turnUid}_${drawnCount}`;
         if (lastNotifiedTurnKey !== turnKey) {
           lastNotifiedTurnKey = turnKey;
-          triggerYourTurnAlert();
+          triggerYourTurnAlert(me.name);
         }
       }
 
-      // 頂部單排輪值狀態橫幅（輪到自己時隱藏，避免與主標題重複）
+      // 頂部單排輪值狀態橫幅（輪到自己時隱藏；別人的畫面拿掉號碼，直接顯示目前輪到XX抽禮物中...）
       const turnBox = document.getElementById("turnBannerBox");
       const turnMain = document.getElementById("turnBannerMain");
 
@@ -3005,8 +3245,7 @@
         } else if (turnUser && turnUser.ownSlotId) {
           turnMain.innerHTML = `
             <span>⏳ 目前輪到</span>
-            <span class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-[#fde047] text-emerald-950 font-black text-xs shadow-sm">${fmtNum(turnUser.ownSlotId)}</span>
-            <span class="text-white">${escapeHtml(turnUser.name)}</span>
+            <span class="text-white text-base sm:text-lg font-black px-0.5">${escapeHtml(turnUser.name)}</span>
             <span>抽禮物中…</span>
           `;
         } else {
@@ -3030,7 +3269,7 @@
       }
 
       if (me && me.wonSlotId) {
-        // 已確定抽中禮物：顯示超大閃爍紅金大禮物盒（直接顯示置中放大兩位數號碼）
+        // 已確定抽中禮物：顯示超大閃爍紅金大禮物盒，並清楚顯示抽獎者名字
         if (isLottoRolling) {
           isLottoRolling = false;
           SoundFX.stopContinuousLottoRoll();
@@ -3040,6 +3279,10 @@
         decisionBox.classList.add("hidden");
         resultBox.classList.remove("hidden");
         const wonSlot = state.slots[me.wonSlotId];
+        const greetingEl = document.getElementById("lotteryResultGreeting");
+        if (greetingEl) {
+          greetingEl.innerHTML = `抽獎完成！請 ${fmtHighlightName(me.name)} 領取聖誕禮物`;
+        }
         document.getElementById("finalWonNumber").textContent = me.wonSlotId;
         document.getElementById("finalWonHint").textContent = `禮物提示：「${(wonSlot && wonSlot.hint) ? wonSlot.hint : '神祕禮物'}」`;
       } else if (isLottoRolling) {
@@ -3100,7 +3343,7 @@
         startLottoIdleAnimation(visualBallIds);
 
         if (isMyTurn) {
-          mainHeading.textContent = "現在輪到你抽禮物囉";
+          mainHeading.innerHTML = `現在輪到 ${fmtHighlightName(me.name)} 抽禮物囉`;
           subHeading.textContent = "已自動排除你自己送的禮物";
           drawBtn.classList.remove("hidden");
           drawBtn.disabled = false;
@@ -3108,7 +3351,7 @@
           drawBtn.textContent = (me && me.redrawUsed) ? "🎱 再重抽你的交換禮物" : "🎱 抽出你的交換禮物";
         } else {
           mainHeading.textContent = "接力抽獎進行中";
-          subHeading.textContent = "抽中幾號的禮物，下一位就換幾號接棒";
+          subHeading.textContent = "由 01 號開抽・抽中幾號就換幾號接棒";
           drawBtn.classList.add("hidden");
         }
       }
@@ -3407,11 +3650,18 @@
           data.phase = targetPhase;
           if (targetPhase !== 4) data.revealed = false;
           if (targetPhase === 2) {
-            const waiting = Object.keys(data.users)
-              .filter(uid => data.users[uid] && data.users[uid].ownSlotId && !data.users[uid].wonSlotId)
-              .sort((a, b) => data.users[a].ownSlotId.localeCompare(data.users[b].ownSlotId));
-            if (!data.currentTurnDeviceId || !data.users[data.currentTurnDeviceId] || data.users[data.currentTurnDeviceId].wonSlotId) {
-              data.currentTurnDeviceId = waiting.length > 0 ? waiting[0] : "";
+            const slot01Uid = data.slots["01"] ? data.slots["01"].ownerDeviceId : "";
+            const slot01User = slot01Uid ? data.users[slot01Uid] : null;
+            const anyDrawn = Object.values(data.slots).some(s => s.drawn);
+            if (!anyDrawn && slot01User && !slot01User.wonSlotId) {
+              data.currentTurnDeviceId = slot01Uid;
+            } else {
+              const waiting = Object.keys(data.users)
+                .filter(uid => data.users[uid] && data.users[uid].ownSlotId && !data.users[uid].wonSlotId)
+                .sort((a, b) => data.users[a].ownSlotId.localeCompare(data.users[b].ownSlotId));
+              if (!data.currentTurnDeviceId || !data.users[data.currentTurnDeviceId] || data.users[data.currentTurnDeviceId].wonSlotId) {
+                data.currentTurnDeviceId = waiting.length > 0 ? waiting[0] : "";
+              }
             }
           }
           return true;
@@ -3595,6 +3845,7 @@
             data.currentTurnDeviceId = "";
             data.slots = createInitialSlots(count);
             data.users = {};
+            data.presence = data.presence || {};
             return true;
           });
           if (ok) {
