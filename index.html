@@ -507,126 +507,150 @@
         <!-- 4 階段活動總進度條指示器 -->
         <div class="grid grid-cols-4 gap-1 text-[9px] sm:text-[10px] font-bold text-center">
           <div id="stepPill1" class="py-0.5 px-1 rounded bg-[#d4af37]/25 text-[#fde047] truncate">① 抽號提示</div>
-          <div id="stepPill2" class="py-0.5 px-1 rounded bg-white/5 text-emerald-100/45 truncate">② 接力抽禮</div>
+          <div id="stepPill2" class="py-0.5 px-1 rounded bg-white/5 text-emerald-100/45 truncate">② 接力抽獎</div>
           <div id="stepPill3" class="py-0.5 px-1 rounded bg-white/5 text-emerald-100/45 truncate">③ 大開箱</div>
-          <div id="stepPill4" class="py-0.5 px-1 rounded bg-white/5 text-emerald-100/45 truncate">④ 投票揭曉</div>
+          <div id="stepPill4" class="py-0.5 px-1 rounded bg-white/5 text-emerald-100/45 truncate">④ 投票開票</div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-[10px] leading-relaxed">
-          <span id="joinedCounterText" class="text-emerald-100/85 font-medium whitespace-nowrap">已加入 0 / 30 人</span>
-          <span id="stageProgressText" class="text-[#fde047] font-bold whitespace-nowrap">寫提示 0 / 30</span>
+        <!-- 當前階段人數與進度條 -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-emerald-100/80">
+            <span id="joinedCounterText">已加入 0 / 30 人</span>
+            <span id="stageProgressText">寫提示 0 / 30</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="stageProgressBar" class="progress-bar-fill h-full rounded-full bg-gradient-to-r from-[#fde047] via-[#d4af37] to-[#f59e0b]" style="width: 0%;"></div>
+          </div>
         </div>
 
-        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div id="stageProgressBar" class="progress-bar-fill h-full rounded-full bg-gradient-to-r from-[#c9a336] via-[#fde047] to-[#f59e0b]" style="width: 0%;"></div>
+        <!-- 雲端斷線警告橫幅 -->
+        <div id="offlineLockBanner" class="hidden rounded-lg bg-red-950/90 border border-red-400/50 px-2.5 py-1.5 text-[11px] font-bold text-red-200 text-center">
+          雲端連線已中斷，已暫時鎖定按鈕以防資料不同步
         </div>
-      </div>
-
-      <!-- 雲端斷線自動鎖定橫幅 -->
-      <div id="offlineLockBanner" class="hidden rounded-xl bg-red-950/90 ring-1 ring-red-400/50 px-3.5 py-2 text-center text-[11px] font-bold text-red-100 leading-relaxed">
-        ⚠️ 雲端連線中斷，已暫時鎖定抽籤、重抽、投票與開票功能，待重新連線後自動解鎖
       </div>
     </div>
   </header>
 
-  <!-- ==================== 3. 主辦人專屬主控台（點擊左上角聖誕樹輸入 0000007 開啟） ==================== -->
+  <!-- ==================== 3. 主辦人專屬主控台（點擊左上角聖誕樹連點兩下輸入 0000007 開啟） ==================== -->
   <section id="hostPanel" class="hidden relative z-20 max-w-lg w-full mx-auto px-4 pt-5">
-    <div class="card-emerald-soft rounded-3xl p-5 sm:p-6 ring-1 ring-[#d4af37]/45 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-        <span class="text-sm font-black text-[#f7e7b4] tracking-wide">👑 主辦人主控台</span>
-        <button id="hostCloseBtn" type="button" class="text-xs text-emerald-200/80 hover:text-white underline p-1">收起</button>
+    <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-b from-[#26221e] to-[#171412] border-2 border-[#e8c766] shadow-[0_24px_54px_rgba(0,0,0,0.82)] space-y-5">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <span class="text-base font-black text-[#f7e7b4] tracking-wider">主辦人主控台</span>
+        <button id="hostCloseBtn" type="button" class="text-xs font-bold text-stone-300 hover:text-white underline px-2 py-1">收起</button>
       </div>
 
       <!-- 基礎設定：全場總人數（自動檢查抽號及禮物數量一致性） -->
-      <div class="bg-black/25 px-3.5 py-2.5 rounded-2xl space-y-1.5">
+      <div class="bg-white/[0.06] border border-white/10 px-4 py-3 rounded-2xl space-y-1.5">
         <div class="flex items-center justify-between gap-3">
-          <label for="slotCountInput" class="text-xs font-bold text-[#f7e7b4] shrink-0">全場總人數</label>
+          <label for="slotCountInput" class="text-xs sm:text-sm font-bold text-[#f7e7b4] shrink-0">全場總人數</label>
           <div class="flex items-center gap-2">
-            <input id="slotCountInput" type="number" min="2" max="50" value="30" class="w-16 text-center py-1.5 rounded-xl bg-white text-emerald-950 font-black text-sm focus:outline-none" />
-            <button id="applySlotCountBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#d4af37] text-emerald-950 font-black text-xs btn-press">套用人數</button>
+            <input id="slotCountInput" type="number" min="2" max="50" value="30" class="w-16 text-center py-1.5 rounded-xl bg-white text-stone-900 font-black text-sm focus:outline-none" />
+            <button id="applySlotCountBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#d4af37] text-stone-950 font-black text-xs btn-press">套用人數</button>
           </div>
         </div>
-        <p id="slotConsistencyInfo" class="text-[10px] text-emerald-200/80">✔ 抽號槽位與禮物數量一致（共 30 份）</p>
+        <p id="slotConsistencyInfo" class="text-[11px] text-stone-300/85">抽號槽位與禮物數量一致（共 30 份）</p>
       </div>
 
-      <!-- 統一流程階段控制（1 → 2 → 3 → 4 → 開票） -->
-      <div class="space-y-2.5">
-        <p class="text-[11px] font-bold text-emerald-200/75 px-1">📋 活動流程階段切換（依序點擊）</p>
+      <!-- 統一流程階段控制（大字體數字 1 → 2 → 3 → 4-1 → 4-2 → 4-3 → 開票） -->
+      <div class="space-y-3">
+        <p class="text-xs font-bold text-stone-300 px-1">活動流程階段切換（依序點擊）</p>
 
         <!-- 階段 1 -->
-        <button type="button" data-set-phase="1" class="phase-switch-btn w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-left transition flex items-center justify-between">
-          <span>1️⃣ 轉盤抽號與寫提示</span>
-          <span class="text-[10px] opacity-75">報到領號</span>
+        <button type="button" data-set-phase="1" class="phase-switch-btn w-full py-3.5 px-4 rounded-2xl bg-white/[0.07] border border-white/10 text-left transition flex items-center justify-between gap-3 btn-press">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="phase-big-num w-10 text-2xl font-black tabular-nums text-amber-400 text-center shrink-0">1</span>
+            <span class="text-sm font-black truncate">轉盤抽號與寫提示</span>
+          </div>
+          <span class="text-[11px] opacity-75 shrink-0">報到領號</span>
         </button>
 
         <!-- 階段 2（含精簡接力指定列） -->
-        <div class="rounded-2xl bg-white/5 p-2 space-y-2">
-          <button type="button" data-set-phase="2" class="phase-switch-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-left transition flex items-center justify-between">
-            <span>2️⃣ 大樂透接力抽禮物</span>
-            <span id="hostCurrentTurnLabel" class="text-[10px] opacity-80 truncate max-w-[130px]">自動接棒中</span>
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-2.5 space-y-2.5">
+          <button type="button" data-set-phase="2" class="phase-switch-btn w-full py-3 px-3.5 rounded-xl bg-white/[0.06] text-left transition flex items-center justify-between gap-3 btn-press">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="phase-big-num w-10 text-2xl font-black tabular-nums text-orange-400 text-center shrink-0">2</span>
+              <span class="text-sm font-black truncate">大樂透接力抽禮物</span>
+            </div>
+            <span id="hostCurrentTurnLabel" class="text-[11px] opacity-80 truncate max-w-[125px]">自動接棒中</span>
           </button>
-          <div class="flex items-center gap-1.5 px-1 pb-0.5">
-            <select id="hostTurnSelect" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-white text-emerald-950 text-xs font-bold focus:outline-none">
+          <div class="flex items-center gap-2 px-1 pb-0.5">
+            <select id="hostTurnSelect" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white text-stone-900 text-xs font-bold focus:outline-none">
               <option value="">尚無未抽獎成員</option>
             </select>
-            <button id="hostSetTurnBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-[#d4af37] text-emerald-950 text-xs font-black btn-press">指定</button>
-            <button id="hostRandomTurnBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-[#f7e7b4] text-xs font-bold btn-press">🎲 隨機</button>
+            <button id="hostSetTurnBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#d4af37] text-stone-950 text-xs font-black btn-press">指定</button>
+            <button id="hostRandomTurnBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-[#f7e7b4] text-xs font-bold btn-press">隨機</button>
           </div>
         </div>
 
         <!-- 階段 3 -->
-        <button type="button" data-set-phase="3" class="phase-switch-btn w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold bg-white/5 text-left transition flex items-center justify-between">
-          <span>3️⃣ 大開箱登記禮物</span>
-          <span id="hostStage3StatusTag" class="text-[10px] opacity-75">登錄禮物內容</span>
+        <button type="button" data-set-phase="3" class="phase-switch-btn w-full py-3.5 px-4 rounded-2xl bg-white/[0.07] border border-white/10 text-left transition flex items-center justify-between gap-3 btn-press">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="phase-big-num w-10 text-2xl font-black tabular-nums text-emerald-400 text-center shrink-0">3</span>
+            <span class="text-sm font-black truncate">大開箱登記禮物</span>
+          </div>
+          <span id="hostStage3StatusTag" class="text-[11px] opacity-75 shrink-0">登錄禮物內容</span>
         </button>
 
-        <!-- 階段 4（三步驟整齊統一排列） -->
-        <div class="rounded-2xl bg-white/5 p-2 space-y-2">
-          <button type="button" data-set-phase="4" data-round-btn="primary" class="phase-switch-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-left transition flex items-center justify-between">
-            <span>4️⃣-1 爛禮物初選（每人 2 票）</span>
-            <span class="text-[10px] opacity-75">選出三強</span>
+        <!-- 階段 4（獨立分區、大字體 4-1 / 4-2 / 4-3 寬鬆排列防誤觸） -->
+        <div class="rounded-2xl bg-black/35 border border-white/12 p-3 space-y-2.5">
+          <p class="text-[11px] font-bold text-[#e8c766] px-1">階段 4｜投票與辯論（依序點擊）</p>
+
+          <button type="button" data-set-phase="4" data-round-btn="primary" class="phase-switch-btn w-full py-3.5 px-3.5 rounded-xl bg-white/[0.07] border border-white/10 text-left transition flex items-center justify-between gap-3 btn-press">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="phase-big-num w-12 text-xl font-black tabular-nums text-rose-400 text-center shrink-0">4-1</span>
+              <span class="text-xs sm:text-sm font-black truncate">爛禮物初選（每人 2 票）</span>
+            </div>
+            <span class="text-[11px] opacity-75 shrink-0">選出三強</span>
           </button>
-          <button id="hostStartDebateBtn" type="button" data-round-btn="debate" class="w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-left transition flex items-center justify-between btn-press">
-            <span>4️⃣-2 公布決選三強（現場辯論）</span>
-            <span class="text-[10px] opacity-75">票數保密</span>
+
+          <button id="hostStartDebateBtn" type="button" data-round-btn="debate" class="w-full py-3.5 px-3.5 rounded-xl bg-white/[0.07] border border-white/10 text-left transition flex items-center justify-between gap-3 btn-press">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="phase-big-num w-12 text-xl font-black tabular-nums text-rose-400 text-center shrink-0">4-2</span>
+              <span class="text-xs sm:text-sm font-black truncate">公布決選三強（現場辯論）</span>
+            </div>
+            <span class="text-[11px] opacity-75 shrink-0">票數保密</span>
           </button>
-          <button id="hostStartFinalVoteBtn" type="button" data-round-btn="final" class="w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white/5 text-left transition flex items-center justify-between btn-press">
-            <span>4️⃣-3 最終決選投票（每人 1 票）</span>
-            <span class="text-[10px] opacity-75">三強決選</span>
+
+          <button id="hostStartFinalVoteBtn" type="button" data-round-btn="final" class="w-full py-3.5 px-3.5 rounded-xl bg-white/[0.07] border border-white/10 text-left transition flex items-center justify-between gap-3 btn-press">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="phase-big-num w-12 text-xl font-black tabular-nums text-rose-400 text-center shrink-0">4-3</span>
+              <span class="text-xs sm:text-sm font-black truncate">最終決選投票（每人 1 票）</span>
+            </div>
+            <span class="text-[11px] opacity-75 shrink-0">三強決選</span>
           </button>
         </div>
 
         <!-- 最終開票 -->
-        <button id="revealToggleBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#b91c1c] to-[#881313] text-white text-sm font-black shadow-lg btn-press tracking-wide flex items-center justify-between">
-          <span>🏆 正式開票揭曉大苦主</span>
-          <span class="text-[11px] font-bold text-[#fde047]">公佈結果</span>
+        <button id="revealToggleBtn" type="button" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-[#b91c1c] to-[#881313] text-white text-sm font-black shadow-lg btn-press tracking-wide flex items-center justify-between">
+          <span>正式開票揭曉大苦主</span>
+          <span class="text-xs font-bold text-[#fde047]">公佈結果</span>
         </button>
       </div>
 
       <!-- 主辦人專屬：抽籤完整紀錄查詢（一般同事不可見） -->
-      <div class="pt-2 border-t border-white/10 space-y-2.5">
-        <button id="toggleDrawLogsBtn" type="button" class="w-full py-2.5 px-3.5 rounded-2xl bg-black/30 hover:bg-black/45 text-[#fde047] ring-1 ring-[#d4af37]/35 text-xs font-black flex items-center justify-between btn-press">
-          <span>📜 抽籤結果完整紀錄（僅主辦人可查）</span>
-          <span id="drawLogsCountBadge" class="text-[10px] bg-[#d4af37]/20 px-2 py-0.5 rounded-full">0 筆</span>
+      <div class="pt-3 border-t border-white/15 space-y-2.5">
+        <button id="toggleDrawLogsBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] text-[#fde047] border border-[#d4af37]/35 text-xs font-black flex items-center justify-between btn-press">
+          <span>抽籤結果完整紀錄（僅主辦人可查）</span>
+          <span id="drawLogsCountBadge" class="text-[10px] bg-[#d4af37]/20 px-2.5 py-0.5 rounded-full">0 筆</span>
         </button>
 
-        <div id="hostDrawLogsBox" class="hidden rounded-2xl bg-black/45 p-3 space-y-2 max-h-56 overflow-y-auto ring-1 ring-white/10">
-          <div id="hostDrawLogsList" class="space-y-1.5 text-[11px] text-emerald-100/90">
-            <p class="text-center text-emerald-200/55 py-2">尚無抽籤紀錄</p>
+        <div id="hostDrawLogsBox" class="hidden rounded-2xl bg-black/50 p-3 space-y-2 max-h-56 overflow-y-auto border border-white/10">
+          <div id="hostDrawLogsList" class="space-y-1.5 text-[11px] text-stone-200">
+            <p class="text-center text-stone-400 py-2">尚無抽籤紀錄</p>
           </div>
         </div>
 
-        <button id="exportArchiveBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-[#f7e7b4] ring-1 ring-[#d4af37]/40 text-xs font-black shadow btn-press tracking-wide flex items-center justify-center gap-1.5">
-          <span>📥 匯出活動紀錄網頁（永久保存）</span>
+        <button id="exportArchiveBtn" type="button" class="w-full py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.15] text-[#f7e7b4] border border-[#d4af37]/40 text-xs font-black shadow btn-press tracking-wide flex items-center justify-center">
+          <span>匯出活動紀錄網頁（永久保存）</span>
         </button>
 
         <!-- 重置測試資料 與 清空正式活動資料 嚴格分開 -->
-        <div class="pt-2 grid grid-cols-2 gap-2">
-          <button id="resetTestOnlyBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/35 text-[11px] font-black btn-press leading-tight">
-            🧪 重置測試抽獎與投票<br/><span class="text-[9px] font-normal opacity-80">（保留正式報名名單）</span>
+        <div class="pt-1.5 grid grid-cols-2 gap-2.5">
+          <button id="resetTestOnlyBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 text-[11px] font-black btn-press leading-tight">
+            重置測試抽獎與投票<br/><span class="text-[9px] font-normal opacity-80">（保留正式報名名單）</span>
           </button>
-          <button id="resetOfficialAllBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-red-950/70 hover:bg-red-900/80 text-red-200 ring-1 ring-red-400/40 text-[11px] font-black btn-press leading-tight">
-            🚨 清空正式活動資料<br/><span class="text-[9px] font-normal opacity-80">（全場歸零重開新局）</span>
+          <button id="resetOfficialAllBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-red-950/75 hover:bg-red-900/85 text-red-200 border border-red-400/40 text-[11px] font-black btn-press leading-tight">
+            清空正式活動資料<br/><span class="text-[9px] font-normal opacity-80">（全場歸零重開新局）</span>
           </button>
         </div>
       </div>
@@ -706,10 +730,8 @@
     <!-- ==================== 階段 3 專屬：高質感深祖母綠燙金流光開箱登記卡（每份限登記一次） ==================== -->
     <section id="phase3LuxuryBox" class="hidden">
       <div class="luxury-unbox-card rounded-3xl p-6 sm:p-7 text-center space-y-5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d4af37]/15 text-[#f7e7b4] text-xs font-bold tracking-widest">
-          <span>✨</span>
+        <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-[#d4af37]/15 text-[#f7e7b4] text-xs font-bold tracking-widest">
           <span>大開箱專屬登記</span>
-          <span>✨</span>
         </div>
         <div class="space-y-2">
           <h2 id="phase3LuxuryTitle" class="text-xl sm:text-2xl font-black text-[#fcfaf5] tracking-wide leading-relaxed">
@@ -741,7 +763,7 @@
 
       <div class="card-emerald-soft rounded-3xl p-5 sm:p-6 text-center space-y-5 relative overflow-hidden">
         <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#f7e7b4] text-xs font-bold">🎱 聖誕大樂透開獎機</span>
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#f7e7b4] text-xs font-bold">聖誕大樂透開獎機</span>
           <span id="topRedrawStatusBadge" class="text-[11px] font-black text-[#fde047] bg-black/30 px-2.5 py-0.5 rounded-full">剩餘重抽次數：1 次</span>
         </div>
 
@@ -757,7 +779,7 @@
             <canvas id="lottoCanvas" class="w-full h-auto block mx-auto"></canvas>
           </div>
           <button id="drawTicketBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#fef08a] via-[#d4af37] to-[#b48a28] text-emerald-950 font-black text-base sm:text-lg shadow-xl btn-press tracking-wide">
-            🎱 抽出你的交換禮物
+            抽出你的交換禮物
           </button>
         </div>
 
@@ -773,10 +795,10 @@
           </div>
           <div id="decisionButtonsRow" class="grid grid-cols-2 gap-3">
             <button id="redrawBtn" type="button" class="py-3.5 px-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-sm sm:text-base shadow btn-press">
-              🔄 再抽一次（剩 1 次）
+              再抽一次（剩 1 次）
             </button>
             <button id="confirmTicketBtn" type="button" class="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white font-black text-sm sm:text-base shadow-lg btn-press">
-              ✨ 就決定是它！
+              就決定是它！
             </button>
           </div>
         </div>
@@ -972,7 +994,7 @@
     <!-- ==================== 正式開票結果：最爛禮物排行榜 ==================== -->
     <section id="leaderboardSection" class="hidden pt-4 space-y-4 card-pop">
       <div class="flex items-center justify-between px-1">
-        <h3 class="text-base font-black text-[#f7e7b4] tracking-wider">🏆 爛禮物決選排行榜</h3>
+        <h3 class="text-base font-black text-[#f7e7b4] tracking-wider">爛禮物決選排行榜</h3>
         <span id="leaderboardTotalVotes" class="text-xs font-medium text-emerald-200/70">總票數 0 票</span>
       </div>
       <div id="leaderboardList" class="space-y-3.5"></div>
@@ -980,22 +1002,16 @@
 
     <!-- ==================== 階段 4 決選三強・現場辯論舞台（不公開票數） ==================== -->
     <section id="debateShowcaseSection" class="hidden space-y-5 card-pop">
-      <div class="relative overflow-hidden rounded-[28px] reveal-hero-bg px-5 py-8 sm:px-7 sm:py-9 text-center space-y-4">
+      <div class="relative overflow-hidden rounded-[28px] reveal-hero-bg px-5 py-8 sm:px-7 sm:py-9 text-center space-y-3">
         <svg class="reveal-glitter w-3 h-3 top-6 left-7" style="animation-delay: 0s;" viewBox="0 0 24 24" fill="#fef08a" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
         <svg class="reveal-glitter w-3 h-3 top-6 right-7" style="animation-delay: -0.9s;" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
 
-        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/35 text-[#fde047] text-xs font-black tracking-widest">
-          <span>🎤</span>
-          <span>爛禮物決選三強出爐</span>
-        </div>
-        <div class="space-y-1.5">
-          <h2 class="font-serif-gala text-xl sm:text-2xl font-black text-[#f7e7b4] tracking-wider gala-text-glow">
-            苦主候選人
-          </h2>
-          <p class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
-            初選票數保密中・請三位入圍者輪流辯論「我的禮物哪裡爛」！
-          </p>
-        </div>
+        <h2 class="font-serif-gala text-2xl sm:text-3xl font-black text-[#f7e7b4] tracking-wider gala-text-glow">
+          爛禮物決選三強出爐
+        </h2>
+        <p class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+          初選票數保密中・請三位入圍者輪流辯論「我的禮物哪裡爛」！
+        </p>
       </div>
 
       <div id="debateFinalistsList" class="space-y-3.5"></div>
@@ -1041,7 +1057,7 @@
         <p class="text-sm font-bold text-stone-600 leading-relaxed">現在換你上場啦，<br/>快來轉動大樂透開獎機吧！</p>
       </div>
       <button id="yourTurnGoBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#14532d] to-[#0f3d21] text-[#f7e7b4] font-black text-base shadow-lg btn-press">
-        🎱 立刻去抽獎
+        立刻去抽獎
       </button>
     </div>
   </div>
@@ -1066,7 +1082,7 @@
           禮物提示：<span id="modalHintPreview"></span>
         </div>
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1.5">請填寫收到的禮物內容（每份禮物限登記一次，送出後鎖定）</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">請填寫收到的禮物內容（送出後鎖定)</label>
           <input id="inputGiftName" type="text" placeholder="例：德麗DLS雪力旺" class="w-full px-4 py-4 rounded-2xl border border-amber-400 focus:border-emerald-800 focus:outline-none text-base sm:text-lg font-black bg-white shadow-inner" />
         </div>
         <p id="giftErrorMsg" class="hidden text-xs font-black text-red-600 bg-red-50 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
@@ -2020,10 +2036,12 @@
 
     function updateCloudLockUI() {
       const offlineBanner = document.getElementById("offlineLockBanner");
-      if (!hasReceivedInitialData || isCloudOnline) {
-        offlineBanner.classList.add("hidden");
-      } else {
-        offlineBanner.classList.remove("hidden");
+      if (offlineBanner) {
+        if (!hasReceivedInitialData || isCloudOnline) {
+          offlineBanner.classList.add("hidden");
+        } else {
+          offlineBanner.classList.remove("hidden");
+        }
       }
 
       const lockTargets = [
@@ -3269,12 +3287,15 @@
 
       const setHostBtnHighlight = (el, isActive) => {
         if (!el) return;
+        const numSpan = el.querySelector(".phase-big-num");
         if (isActive) {
-          el.classList.add("bg-[#d4af37]", "text-emerald-950", "font-black");
-          el.classList.remove("bg-white/5");
+          el.classList.add("bg-[#d4af37]", "text-stone-950", "font-black", "border-[#fef08a]");
+          el.classList.remove("bg-white/[0.07]", "bg-white/[0.06]", "border-white/10");
+          if (numSpan) numSpan.classList.add("!text-stone-950");
         } else {
-          el.classList.remove("bg-[#d4af37]", "text-emerald-950", "font-black");
-          el.classList.add("bg-white/5");
+          el.classList.remove("bg-[#d4af37]", "text-stone-950", "font-black", "border-[#fef08a]");
+          el.classList.add("bg-white/[0.07]", "border-white/10");
+          if (numSpan) numSpan.classList.remove("!text-stone-950");
         }
       };
 
@@ -3300,11 +3321,11 @@
       renderHostRelayControls();
       renderHostDrawLogs();
 
-      // 3. 轉盤報到卡 vs 個人狀態卡
+      // 3. 轉盤報到卡 vs 個人狀態卡（階段 4 初選、辯論、終選與開票時不顯示自己的個人狀態卡在最上方）
       const wheelCard = document.getElementById("wheelRegisterCard");
       const myStatusCard = document.getElementById("myStatusCard");
 
-      if (!hasReceivedInitialData) {
+      if (!hasReceivedInitialData || state.phase === 4) {
         wheelCard.classList.add("hidden");
         myStatusCard.classList.add("hidden");
       } else if (!isRegistered) {
@@ -3523,9 +3544,9 @@
       } else {
         turnBox.classList.remove("hidden");
         if (undrawnUsers.length === 0 && allUsersArr.length > 0) {
-          turnMain.innerHTML = `🎉 全場所有成員皆已完成抽獎！`;
+          turnMain.innerHTML = `全場所有成員皆已完成抽獎！`;
         } else if (turnUser && turnUser.ownSlotId) {
-          turnMain.innerHTML = `⏳ 目前輪到 ${highlightNameDark(turnUser.name)} 抽禮物中…`;
+          turnMain.innerHTML = `目前輪到 ${highlightNameDark(turnUser.name)} 抽禮物中…`;
         } else {
           turnMain.textContent = "等待成員完成報到轉盤…";
         }
@@ -3570,7 +3591,7 @@
         drawBtn.classList.remove("hidden");
         drawBtn.disabled = false;
         drawBtn.className = "w-full py-4 rounded-2xl bg-gradient-to-r from-[#dc2626] via-[#b91c1c] to-[#7f1d1d] text-[#fef08a] ring-2 ring-[#fde047] font-black text-base sm:text-lg shadow-xl btn-press tracking-wide animate-pulse";
-        drawBtn.textContent = "🛑 按下停止！揭曉禮物";
+        drawBtn.textContent = "按下停止！揭曉禮物";
       } else if (isLottoDropping) {
         headerBlock.classList.remove("hidden");
         mainHeading.textContent = "神祕禮物球掉出中…";
@@ -3594,12 +3615,12 @@
         const eligibleForRedraw = getServerEligiblePool(state, deviceId, me.ownSlotId, pendingSlotId);
 
         if (me.redrawUsed) {
-          resultTypeTag.textContent = "✨ 重抽後的最終結果";
+          resultTypeTag.textContent = "重抽後的最終結果";
           resultTypeTag.className = "px-2.5 py-0.5 rounded-full bg-red-600/15 text-red-800 text-[11px] font-black";
           redrawRemainTag.textContent = "剩餘重抽：0 次";
           redrawRemainTag.className = "px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-black";
         } else {
-          resultTypeTag.textContent = "🎱 初抽禮物提示";
+          resultTypeTag.textContent = "初抽禮物提示";
           resultTypeTag.className = "px-2.5 py-0.5 rounded-full bg-amber-900/10 text-amber-900 text-[11px] font-black";
           redrawRemainTag.textContent = "剩餘重抽：1 次";
           redrawRemainTag.className = "px-2.5 py-0.5 rounded-full bg-emerald-900/15 text-emerald-900 text-[11px] font-black";
@@ -3613,7 +3634,7 @@
             : "場上已無其他可換禮物，請收下這份驚喜！";
         } else {
           redrawBtn.classList.remove("hidden");
-          redrawBtn.textContent = "🔄 再抽一次（剩 1 次）";
+          redrawBtn.textContent = "再抽一次（剩 1 次）";
           document.getElementById("decisionButtonsRow").className = "grid grid-cols-2 gap-3";
           document.getElementById("decisionSubPrompt").textContent = "要收下這份禮物，還是使用唯一 1 次重抽？";
         }
@@ -3633,7 +3654,7 @@
           drawBtn.classList.remove("hidden");
           drawBtn.disabled = false;
           drawBtn.className = "w-full py-4 rounded-2xl bg-gradient-to-r from-[#fef08a] via-[#d4af37] to-[#b48a28] text-emerald-950 font-black text-base sm:text-lg shadow-xl btn-press tracking-wide";
-          drawBtn.textContent = (me && me.redrawUsed) ? "🎱 轉動重抽你的交換禮物" : "🎱 抽出你的交換禮物";
+          drawBtn.textContent = (me && me.redrawUsed) ? "轉動重抽你的交換禮物" : "抽出你的交換禮物";
         } else {
           mainHeading.textContent = "接力抽獎進行中";
           subHeading.textContent = "抽中幾號的禮物，下一位就換幾號接棒";
@@ -3720,29 +3741,37 @@
         headerHtml = `
           <div class="flex items-center justify-between gap-2 px-1 pt-2">
             <h3 class="text-sm font-black text-[#f7e7b4] tracking-wider">全部禮物開箱明細</h3>
-            <span class="text-[10px] font-bold text-emerald-200/85">${allJoinedOpened ? '🎉 全員已開箱公開' : `已開箱 ${openedCount}/${displaySlots.length}（全員完成後公開）`}</span>
+            <span class="text-[10px] font-bold text-emerald-200/85">${allJoinedOpened ? '全員已開箱公開' : `已開箱 ${openedCount}/${displaySlots.length}（全員完成後公開）`}</span>
           </div>
         `;
       } else if (state.phase === 4 && !state.revealed && state.voteRound === "primary") {
         const finishedPrimaryCount = allUsersArr.filter(([, u]) => (u.primaryVotes || []).length >= 2).length;
         headerHtml = `
           <div class="flex items-center justify-between gap-2 px-1 pt-1">
-            <span class="text-[11px] font-black text-[#fde047]">🗳️ 爛禮物初選（每人 2 票 · 票數保密）</span>
+            <span class="text-xs font-black text-[#fde047]">爛禮物初選（每人 2 票 · 票數保密）</span>
             <span class="text-[10px] font-bold text-emerald-200/85 shrink-0">${finishedPrimaryCount}/${allUsersArr.length} 人投完</span>
           </div>
         `;
       } else if (state.phase === 4 && !state.revealed && state.voteRound === "final") {
         const unvotedCount = allUsersArr.filter(([, u]) => !u.votedSlotId).length;
         headerHtml = `
-          <div class="flex items-center justify-between gap-2 px-1 pt-1">
-            <span class="text-[11px] font-black text-[#fde047]">🔥 決選三強最終投票（票數保密・截止公布）</span>
-            <span class="text-[10px] font-bold text-emerald-200/85 shrink-0">尚有 ${unvotedCount} 人未投票</span>
+          <div class="space-y-3 pb-1">
+            <div class="relative overflow-hidden rounded-[26px] reveal-hero-bg px-5 py-6 text-center space-y-1.5">
+              <h2 class="font-serif-gala text-xl sm:text-2xl font-black text-[#f7e7b4] tracking-wider gala-text-glow">
+                爛禮物決選三強出爐
+              </h2>
+              <p class="text-xs text-amber-100/90">請從以下三位入圍者中投出最終 1 票（票數保密）</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span class="text-xs font-black text-[#fde047]">決選三強名單</span>
+              <span class="text-[10px] font-bold text-emerald-200/85 shrink-0">尚有 ${unvotedCount} 人未投票</span>
+            </div>
           </div>
         `;
       } else if (state.phase === 4 && state.revealed) {
         headerHtml = `
           <div class="flex items-center justify-between px-1 pt-5">
-            <h3 class="text-base font-black text-[#f7e7b4] tracking-wider">🎁 全部禮物開箱明細</h3>
+            <h3 class="text-base font-black text-[#f7e7b4] tracking-wider">全部禮物開箱明細</h3>
             <span class="text-xs font-medium text-emerald-200/70">完整揭曉</span>
           </div>
         `;
@@ -3781,27 +3810,27 @@
           }
         } else if (state.phase === 4 && !state.revealed && state.voteRound === "primary") {
           if (isPrimaryPicked) {
-            actionHtml = `<span class="shrink-0 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-black shadow">✔ 已選入初選</span>`;
+            actionHtml = `<span class="shrink-0 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-black shadow">已選入初選</span>`;
           } else if (myPrimaryVotes.length >= 2) {
             actionHtml = `<span class="shrink-0 px-3 py-1.5 rounded-xl bg-stone-200/70 text-stone-400 text-[11px] font-bold">已投滿 2 票</span>`;
           } else {
             actionHtml = `
               <button type="button" data-vote-slot="${s.id}" data-vote-type="primary" data-vote-giver="${escapeHtml(giverDisplay)}" data-vote-gift="${escapeHtml(hasGift ? s.gift : '尚未登記禮物')}"
                 class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white text-xs font-black shadow-md btn-press">
-                👎 投初選 (${myPrimaryVotes.length + 1}/2)
+                投初選 (${myPrimaryVotes.length + 1}/2)
               </button>
             `;
           }
         } else if (state.phase === 4 && !state.revealed && state.voteRound === "final") {
           if (isFinalPicked) {
-            actionHtml = `<span class="shrink-0 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-black shadow">✔ 已投這份</span>`;
+            actionHtml = `<span class="shrink-0 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-black shadow">已投這份</span>`;
           } else if (hasFinalVoted) {
             actionHtml = `<span class="shrink-0 px-3 py-1.5 rounded-xl bg-stone-200/70 text-stone-400 text-[11px] font-bold">已完成投票</span>`;
           } else {
             actionHtml = `
               <button type="button" data-vote-slot="${s.id}" data-vote-type="final" data-vote-giver="${escapeHtml(giverDisplay)}" data-vote-gift="${escapeHtml(hasGift ? s.gift : '尚未登記禮物')}"
                 class="shrink-0 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#dc2626] to-[#991b1b] text-white text-xs font-black shadow-md btn-press">
-                👎 投它最爛！
+                投它最爛！
               </button>
             `;
           }
@@ -3966,8 +3995,8 @@
             <p class="font-bold text-white truncate">
               ${escapeHtml(item.drawerName || '成員')}（${escapeHtml(item.drawerSlotId || '--')}號） → 抽中 <span class="text-[#fde047] font-black">${escapeHtml(item.targetSlotId || '--')} 號</span>
             </p>
-            <p class="text-[10px] text-emerald-200/75">
-              時間：${escapeHtml(item.drawTime || '--:--:--')} · ${item.isRedraw ? '🔄 重抽' : '🎱 初抽'} · ${escapeHtml(item.finalResult || '')}
+            <p class="text-[10px] text-stone-300/80">
+              時間：${escapeHtml(item.drawTime || '--:--:--')} · ${item.isRedraw ? '重抽' : '初抽'} · ${escapeHtml(item.finalResult || '')}
             </p>
           </div>
         </div>
