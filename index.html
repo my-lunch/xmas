@@ -828,15 +828,12 @@
       </div>
     </section>
 
-    <!-- 旁觀模式頂部提示條（可隨時切換加入抽號碼） -->
-    <section id="spectatorBanner" class="hidden surface-emerald-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <p class="text-xs sm:text-sm font-black text-[#fde047] truncate">👀 目前為旁觀觀看模式</p>
-        <p class="text-[11px] text-emerald-100/75 truncate">僅即時觀看全場進度，不參與抽號與投票</p>
+    <!-- 旁觀模式頂部提示條 -->
+    <section id="spectatorBanner" class="hidden surface-emerald-elevated rounded-2xl px-4 py-3 text-center">
+      <div class="space-y-0.5">
+        <p class="text-xs sm:text-sm font-black text-[#fde047]">👀 目前為旁觀觀看模式</p>
+        <p class="text-[11px] text-emerald-100/75">僅即時觀看全場進度，不參與抽號與投票</p>
       </div>
-      <button id="switchToJoinBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#d4af37] hover:bg-[#fde047] text-emerald-950 text-xs font-black shadow btn-press">
-        加入抽號碼
-      </button>
     </section>
 
     <!-- 未領號成員：美式華麗跑馬燈幸運轉盤 -->
@@ -4006,11 +4003,6 @@
         `).join("");
       } else if (isSpectatorMode) {
         spectatorBanner.classList.remove("hidden");
-        const switchBtn = document.getElementById("switchToJoinBtn");
-        if (switchBtn) {
-          if (state.phase === 4) switchBtn.classList.add("hidden");
-          else switchBtn.classList.remove("hidden");
-        }
       } else {
         entryRoleCard.classList.remove("hidden");
       }
@@ -4197,7 +4189,11 @@
         if (undrawnUsers.length === 0 && allUsersArr.length > 0) {
           turnMain.innerHTML = `全場所有成員皆已完成抽獎！`;
         } else if (turnUser && turnUser.ownSlotId) {
-          turnMain.innerHTML = `目前輪到 ${highlightNameDark(turnUser.name)} 抽禮物中…`;
+          if (turnUser.pendingSlotId) {
+            turnMain.innerHTML = `目前輪到 ${highlightNameDark(turnUser.name)} 正在考慮要收下還是重抽…`;
+          } else {
+            turnMain.innerHTML = `目前輪到 ${highlightNameDark(turnUser.name)} 抽禮物中…`;
+          }
         } else {
           turnMain.textContent = "等待成員完成報到轉盤…";
         }
@@ -4213,7 +4209,9 @@
       const topRedrawBadge = document.getElementById("topRedrawStatusBadge");
       const drawBtn = document.getElementById("drawTicketBtn");
 
-      if (me && me.redrawUsed) {
+      if (!me || !me.ownSlotId) {
+        topRedrawBadge.textContent = "旁觀觀看中";
+      } else if (me.redrawUsed) {
         topRedrawBadge.textContent = "剩餘重抽次數：0 次（已使用）";
       } else {
         topRedrawBadge.textContent = "剩餘重抽次數：1 次";
@@ -4857,18 +4855,6 @@
       hasChosenJoin = false;
       renderAll();
       showToast("👀 已進入旁觀觀看模式");
-    });
-
-    document.getElementById("switchToJoinBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      SoundFX.playBubbleOpen();
-      hasChosenJoin = true;
-      isSpectatorMode = false;
-      renderAll();
-      setTimeout(() => {
-        const input = document.getElementById("regNameInput");
-        if (input) input.focus();
-      }, 100);
     });
 
     document.getElementById("switchToSpectatorLink").addEventListener("click", () => {
