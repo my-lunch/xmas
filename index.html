@@ -872,12 +872,12 @@
       <svg class="reveal-glitter w-3 h-3 top-4 left-5" style="animation-delay: 0s;" viewBox="0 0 24 24" fill="#fef08a" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
       <svg class="reveal-glitter w-2.5 h-2.5 top-5 right-6" style="animation-delay: -0.8s;" viewBox="0 0 24 24" fill="#93c5fd" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
 
-      <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-600/95 border border-red-300/60 text-white text-[11px] sm:text-xs font-black tracking-widest shadow-md">
+      <div class="relative z-10 flex flex-col items-center justify-center gap-2 text-center">
+        <span class="inline-flex items-center justify-center gap-2 px-4 py-1 rounded-full bg-red-600/95 border border-red-300/60 text-white text-[11px] sm:text-xs font-black tracking-widest shadow-md">
           <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
           <span>LIVE 旁觀觀看模式</span>
         </span>
-        <span class="text-[11px] sm:text-xs font-bold text-sky-100/90 bg-white/10 border border-sky-300/35 px-3 py-1 rounded-full">
+        <span class="inline-flex items-center justify-center text-[11px] sm:text-xs font-bold text-sky-100/90 bg-white/10 border border-sky-300/35 px-3.5 py-1 rounded-full">
           純觀看・不參與抽號與投票
         </span>
       </div>
@@ -891,7 +891,7 @@
         </p>
       </div>
 
-      <div class="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-4 text-center">
+      <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
         <div class="rounded-2xl bg-black/30 border border-sky-300/25 px-2.5 py-3 space-y-0.5">
           <p class="text-[10px] sm:text-xs font-bold text-sky-200/80">已報到人數</p>
           <p id="specStatJoined" class="text-base sm:text-xl font-black text-white tabular-nums">0 人</p>
@@ -903,6 +903,10 @@
         <div class="rounded-2xl bg-black/30 border border-sky-300/25 px-2.5 py-3 space-y-0.5">
           <p class="text-[10px] sm:text-xs font-bold text-sky-200/80">開箱登記</p>
           <p id="specStatOpened" class="text-base sm:text-xl font-black text-emerald-300 tabular-nums">0 / 0</p>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-sky-300/25 px-2.5 py-3 space-y-0.5">
+          <p id="specStatVotedLabel" class="text-[10px] sm:text-xs font-bold text-sky-200/80">投票進度</p>
+          <p id="specStatVoted" class="text-base sm:text-xl font-black text-rose-300 tabular-nums">0 / 0</p>
         </div>
       </div>
     </section>
@@ -1343,7 +1347,7 @@
         <svg class="reveal-glitter w-2.5 h-2.5 bottom-5 right-9" style="animation-delay: -0.3s;" viewBox="0 0 24 24" fill="#fde047" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
 
         <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-black/30 border border-[#fde047]/40 text-[#fde047] text-[11px] font-black tracking-widest">
-          階段 4-2・現場求情辯論
+          現場求情辯論
         </div>
         <h2 class="font-serif-gala text-2xl sm:text-3xl font-black text-[#fffbeb] tracking-wider gala-text-glow">
           候選人・現場辯論
@@ -4065,12 +4069,12 @@
       });
       const finalistCount = (state.finalistSlotIds || []).length;
       const phase4Label = state.revealed
-        ? "階段 4-4｜正式開票結果揭曉"
+        ? "階段 4｜正式開票結果揭曉"
         : state.voteRound === "debate"
-          ? `階段 4-2｜入圍 ${finalistCount || ""} 位・現場辯論`
+          ? `階段 4｜入圍 ${finalistCount || ""} 位・現場辯論`
           : state.voteRound === "final"
-            ? "階段 4-3｜最終決選投票（1票）"
-            : "階段 4-1｜爛禮物初選（2票）";
+            ? "階段 4｜最終決選投票（1票）"
+            : "階段 4｜爛禮物投票（2票）";
 
       const phaseNames = {
         1: "階段 1｜轉盤抽號與寫提示",
@@ -4215,41 +4219,64 @@
         const joinedTotal = allUsersArr.length;
         const drawnTotal = allSlots.filter(s => s.ownerDeviceId && s.drawn).length;
         const openedTotal = allSlots.filter(s => s.ownerDeviceId && s.gift && s.gift.trim()).length;
+        const pvDone = allUsersArr.filter(([, u]) => (u.primaryVotes || []).length >= 2).length;
+        const fvDone = allUsersArr.filter(([, u]) => u.votedSlotId).length;
+
         const statJoinedEl = document.getElementById("specStatJoined");
         const statDrawnEl = document.getElementById("specStatDrawn");
         const statOpenedEl = document.getElementById("specStatOpened");
+        const statVotedLabelEl = document.getElementById("specStatVotedLabel");
+        const statVotedEl = document.getElementById("specStatVoted");
         const summaryEl = document.getElementById("spectatorLiveSummary");
+
         if (statJoinedEl) statJoinedEl.textContent = `${joinedTotal} 人`;
         if (statDrawnEl) statDrawnEl.textContent = `${drawnTotal} / ${joinedTotal}`;
         if (statOpenedEl) statOpenedEl.textContent = `${openedTotal} / ${joinedTotal}`;
 
+        if (statVotedLabelEl && statVotedEl) {
+          if (state.phase < 4) {
+            statVotedLabelEl.textContent = "投票進度";
+            statVotedEl.textContent = `0 / ${joinedTotal}`;
+          } else if (state.revealed) {
+            statVotedLabelEl.textContent = "投票進度";
+            statVotedEl.textContent = "已開票";
+          } else if (state.voteRound === "debate") {
+            statVotedLabelEl.textContent = "現場辯論";
+            statVotedEl.textContent = `${finalistCount} 位入圍`;
+          } else if (state.voteRound === "final") {
+            statVotedLabelEl.textContent = "投票進度";
+            statVotedEl.textContent = `${fvDone} / ${joinedTotal}`;
+          } else {
+            statVotedLabelEl.textContent = "投票進度";
+            statVotedEl.textContent = `${pvDone} / ${joinedTotal}`;
+          }
+        }
+
         if (summaryEl) {
           if (state.phase === 1) {
             const hinted = allSlots.filter(s => s.ownerDeviceId && s.hint && s.hint.trim().length >= 6).length;
-            summaryEl.textContent = `目前進行【階段 1 報到寫提示】・已有 ${hinted} / ${joinedTotal} 人完成秘密提示`;
+            summaryEl.textContent = `目前進行：報到領號與寫提示・已有 ${hinted} / ${joinedTotal} 人完成`;
           } else if (state.phase === 2) {
             const activeTurnU = state.currentTurnDeviceId ? state.users[state.currentTurnDeviceId] : null;
             if (joinedTotal > 0 && drawnTotal >= joinedTotal) {
-              summaryEl.textContent = `【階段 2 大樂透抽獎】全場 ${joinedTotal} 人已全數抽獎完成！`;
+              summaryEl.textContent = `目前進行：全場 ${joinedTotal} 人皆已完成抽獎！`;
             } else if (activeTurnU && activeTurnU.ownSlotId && !activeTurnU.wonSlotId) {
-              summaryEl.textContent = `目前進行【階段 2 接力抽禮物】・正在輪到「${activeTurnU.name}」上場抽獎`;
+              summaryEl.textContent = `目前進行：輪到「${activeTurnU.name}」上場抽禮物`;
             } else {
-              summaryEl.textContent = `目前進行【階段 2 接力抽禮物】・等待下一位成員上場`;
+              summaryEl.textContent = `目前進行：大樂透接力抽禮物・等待下一位成員上場`;
             }
           } else if (state.phase === 3) {
             summaryEl.textContent = openedTotal >= joinedTotal && joinedTotal > 0
-              ? `【階段 3 大開箱】全員已完成開箱登記，所有禮物已公開！`
-              : `目前進行【階段 3 大開箱登記】・已有 ${openedTotal} / ${joinedTotal} 份完成登記`;
+              ? `目前進行：全員已完成開箱登記，所有禮物已公開！`
+              : `目前進行：大開箱登記・已有 ${openedTotal} / ${joinedTotal} 份完成登記`;
           } else if (state.revealed) {
-            summaryEl.textContent = `🏆【正式開票結果已揭曉】快往下查看本屆最爛禮物得主與完整排行！`;
+            summaryEl.textContent = `🏆 正式開票結果已揭曉！快往下查看本屆最爛禮物得主與完整排行`;
           } else if (state.voteRound === "debate") {
-            summaryEl.textContent = `🎤 目前進行【階段 4-2 現場辯論】・入圍候選人正在現場拉票求情`;
+            summaryEl.textContent = `目前進行：入圍候選人正在現場拉票求情`;
           } else if (state.voteRound === "final") {
-            const fvDone = allUsersArr.filter(([, u]) => u.votedSlotId).length;
-            summaryEl.textContent = `🗳️ 目前進行【階段 4-3 最終決選投票】・已有 ${fvDone} / ${joinedTotal} 人完成投票`;
+            summaryEl.textContent = `目前進行：最終決選投票・已有 ${fvDone} / ${joinedTotal} 人完成投票`;
           } else {
-            const pvDone = allUsersArr.filter(([, u]) => (u.primaryVotes || []).length >= 2).length;
-            summaryEl.textContent = `🗳️ 目前進行【階段 4-1 爛禮物初選】・已有 ${pvDone} / ${joinedTotal} 人投完 2 票`;
+            summaryEl.textContent = `目前進行：爛禮物投票・已有 ${pvDone} / ${joinedTotal} 人完成投票`;
           }
         }
       } else {
@@ -4834,7 +4861,7 @@
               <svg class="reveal-glitter w-2.5 h-2.5 top-5 right-6" style="animation-delay: -0.6s;" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
               <svg class="reveal-glitter w-2 h-2 bottom-4 right-12" style="animation-delay: -1.4s;" viewBox="0 0 24 24" fill="#fde047" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
               <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-black/35 border border-sky-300/40 text-sky-200 text-[11px] font-black tracking-widest">
-                階段 4-3・最終決選投票站
+                最終決選投票站
               </div>
               <h2 class="font-serif-gala text-2xl sm:text-[26px] font-black text-white tracking-wider gala-text-glow">
                 最終決選投票（每人 1 票）
