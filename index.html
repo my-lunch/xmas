@@ -477,6 +477,45 @@
     .decision-btn-locked-zoom {
       animation: lockedBtnZoomPulse 1.15s ease-in-out infinite;
     }
+
+    /* ==================== 旁觀觀看模式（主管／親友電腦＆手機專用皇家藍金轉播視覺） ==================== */
+    body.spectator-mode {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(37, 84, 165, 0.85) 0%, rgba(13, 28, 60, 0.96) 46%, #050b18 100%);
+      background-attachment: fixed;
+    }
+    body.spectator-mode .glass-header {
+      background: linear-gradient(180deg, rgba(10, 23, 52, 0.94) 0%, rgba(7, 16, 38, 0.9) 100%);
+      border-bottom: 1px solid rgba(147, 197, 253, 0.32);
+    }
+    body.spectator-mode .card-emerald-soft {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(191, 219, 254, 0.14) 0%, rgba(147, 197, 253, 0.05) 42%, transparent 70%),
+        linear-gradient(180deg, rgba(20, 44, 92, 0.88) 0%, rgba(9, 21, 48, 0.95) 100%);
+      border-color: rgba(147, 197, 253, 0.34);
+    }
+    body.spectator-mode .surface-emerald-elevated {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(191, 219, 254, 0.1) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(16, 37, 78, 0.9) 0%, rgba(8, 19, 43, 0.96) 100%);
+      border-color: rgba(147, 197, 253, 0.28);
+    }
+    .spectator-hero-card {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(96, 165, 250, 0.28) 0%, rgba(30, 58, 138, 0.12) 48%, transparent 78%),
+        linear-gradient(145deg, #17356e 0%, #0e2249 54%, #07132b 100%);
+      border: 2px solid rgba(253, 224, 71, 0.6);
+      box-shadow:
+        0 26px 56px -14px rgba(0, 0, 0, 0.78),
+        0 0 32px rgba(59, 130, 246, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    @media (min-width: 768px) {
+      body.spectator-mode #mainHeader > div,
+      body.spectator-mode #mainContent {
+        max-width: 46rem;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen relative">
@@ -619,7 +658,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <div id="myUserBadge" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/12 border border-[#e8c766]/35 shadow-sm max-w-[136px] sm:max-w-[180px]"></div>
+          <div id="myUserBadge" class="hidden items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#b91c1c] via-[#991b1b] to-[#7f1d1d] border-[1.5px] border-[#fde047] shadow-[0_4px_14px_rgba(185,28,28,0.5),0_0_12px_rgba(253,224,71,0.35)] max-w-[146px] sm:max-w-[190px]"></div>
           <button id="soundToggleBtn" type="button" title="切換音效開關" class="w-8 h-8 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 shadow-sm flex items-center justify-center text-sm shrink-0 btn-press">🔊</button>
         </div>
       </div>
@@ -816,23 +855,55 @@
       <div class="space-y-1.5">
         <span class="inline-block px-3 py-1 rounded-full bg-emerald-950/10 text-emerald-900 text-[11px] font-black tracking-wider">選擇進入方式</span>
         <h2 class="text-xl sm:text-2xl font-black text-emerald-950 tracking-wide">歡迎來到聖誕交換禮物</h2>
-        <p class="text-xs text-stone-500 leading-relaxed">參加者請領取專屬號碼；僅在現場觀看請選旁觀模式</p>
+        <p class="text-xs text-stone-500 leading-relaxed">參加者請抽專屬號碼；未參加或主管觀戰請選旁觀模式</p>
       </div>
       <div class="space-y-3 pt-1">
         <button id="chooseJoinBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#14532d] to-[#0b331b] text-[#f7e7b4] font-black text-base shadow-lg btn-press tracking-wide">
           🎁 我要參加交換禮物（抽號碼）
         </button>
-        <button id="chooseSpectatorBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200/90 text-emerald-950 border border-stone-300 font-black text-sm sm:text-base shadow-sm btn-press tracking-wide">
-          👀 純旁觀觀看（不領號碼・即時看進度）
+        <button id="chooseSpectatorBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1e3a8a] to-[#172554] hover:from-[#1d4ed8] hover:to-[#1e3a8a] text-sky-100 border border-sky-300/40 font-black text-sm sm:text-base shadow-md btn-press tracking-wide">
+          👀 旁觀觀看模式（現場即時觀戰）
         </button>
       </div>
     </section>
 
-    <!-- 旁觀模式頂部提示條 -->
-    <section id="spectatorBanner" class="hidden surface-emerald-elevated rounded-2xl px-4 py-3 text-center">
-      <div class="space-y-0.5">
-        <p class="text-xs sm:text-sm font-black text-[#fde047]">👀 目前為旁觀觀看模式</p>
-        <p class="text-[11px] text-emerald-100/75">僅即時觀看全場進度，不參與抽號與投票</p>
+    <!-- 旁觀模式專屬大型觀戰看台（供主管／未參加者於電腦或手機即時觀看） -->
+    <section id="spectatorBanner" class="hidden spectator-hero-card relative overflow-hidden rounded-[28px] p-5 sm:p-7 space-y-5 card-pop">
+      <svg class="reveal-glitter w-3 h-3 top-4 left-5" style="animation-delay: 0s;" viewBox="0 0 24 24" fill="#fef08a" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
+      <svg class="reveal-glitter w-2.5 h-2.5 top-5 right-6" style="animation-delay: -0.8s;" viewBox="0 0 24 24" fill="#93c5fd" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
+
+      <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-600/95 border border-red-300/60 text-white text-[11px] sm:text-xs font-black tracking-widest shadow-md">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          <span>LIVE 旁觀觀看模式</span>
+        </span>
+        <span class="text-[11px] sm:text-xs font-bold text-sky-100/90 bg-white/10 border border-sky-300/35 px-3 py-1 rounded-full">
+          純觀看・不參與抽號與投票
+        </span>
+      </div>
+
+      <div class="relative z-10 text-center space-y-1.5 py-0.5">
+        <h2 class="font-serif-gala text-xl sm:text-2xl font-black text-[#fef08a] tracking-wider gala-text-glow">
+          現場即時戰況觀戰席
+        </h2>
+        <p id="spectatorLiveSummary" class="text-xs sm:text-sm font-bold text-sky-100/90 leading-relaxed">
+          正在同步全場最新進度…
+        </p>
+      </div>
+
+      <div class="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-4 text-center">
+        <div class="rounded-2xl bg-black/30 border border-sky-300/25 px-2.5 py-3 space-y-0.5">
+          <p class="text-[10px] sm:text-xs font-bold text-sky-200/80">已報到人數</p>
+          <p id="specStatJoined" class="text-base sm:text-xl font-black text-white tabular-nums">0 人</p>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-sky-300/25 px-2.5 py-3 space-y-0.5">
+          <p class="text-[10px] sm:text-xs font-bold text-sky-200/80">抽獎進度</p>
+          <p id="specStatDrawn" class="text-base sm:text-xl font-black text-[#fde047] tabular-nums">0 / 0</p>
+        </div>
+        <div class="rounded-2xl bg-black/30 border border-sky-300/25 px-2.5 py-3 space-y-0.5">
+          <p class="text-[10px] sm:text-xs font-bold text-sky-200/80">開箱登記</p>
+          <p id="specStatOpened" class="text-base sm:text-xl font-black text-emerald-300 tabular-nums">0 / 0</p>
+        </div>
       </div>
     </section>
 
@@ -1146,10 +1217,6 @@
       <svg class="reveal-glitter w-1.5 h-1.5 top-[42%] left-12" style="animation-delay: -0.5s;" viewBox="0 0 24 24" fill="#fef9c3" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
       <svg class="reveal-glitter w-3 h-3 top-1/2 right-7" style="animation-delay: -0.4s;" viewBox="0 0 24 24" fill="#fef9c3" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
       <svg class="reveal-glitter w-2 h-2 top-[58%] right-13" style="animation-delay: -1.5s;" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
-      <svg class="reveal-glitter w-2.5 h-2.5 bottom-12 left-10" style="animation-delay: -1.6s;" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
-      <svg class="reveal-glitter w-1.5 h-1.5 bottom-18 left-18" style="animation-delay: -0.8s;" viewBox="0 0 24 24" fill="#fde047" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
-      <svg class="reveal-glitter w-3 h-3 bottom-10 right-9" style="animation-delay: -1.0s;" viewBox="0 0 24 24" fill="#fde047" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
-      <svg class="reveal-glitter w-2 h-2 bottom-16 right-17" style="animation-delay: -0.2s;" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
 
       <div class="relative z-10 space-y-3">
         <h2 class="font-serif-gala text-2xl sm:text-3xl font-black text-[#f7e7b4] tracking-[0.14em] leading-snug gala-text-glow">
@@ -2323,6 +2390,7 @@
     let isLottoRolling = false;
     let lottoAnimStage = "idle"; // 'idle' | 'rolling' | 'dropping' | 'opening' | 'confirming'
     let isLottoBusy = false;
+    let lastBallAutoStopTimer = null;
     let currentPendingSlotId = "";
     let editingMode = "hint";
     let editingTargetSlotId = null;
@@ -3130,31 +3198,52 @@
     let lottoCageAngle = 0;
     let currentLottoIdleMode = "idle";
 
+    const LOTTO_BALL_COLORS = [
+      ["#ef4444", "#991b1b"],
+      ["#f97316", "#c2410c"],
+      ["#facc15", "#a16207"],
+      ["#10b981", "#065f46"],
+      ["#ffffff", "#cbd5e1"]
+    ];
+
+    function createSingleLottoBall(id, idx, totalCount) {
+      const safeTotal = Math.max(1, totalCount);
+      const angle = (idx / safeTotal) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 16 + Math.random() * 48;
+      const colorIdx = Math.abs((Number(id) || (idx + 1)) - 1) % LOTTO_BALL_COLORS.length;
+      const pair = LOTTO_BALL_COLORS[colorIdx];
+      return {
+        id,
+        x: Math.cos(angle) * dist,
+        y: Math.sin(angle) * dist,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: (Math.random() - 0.5) * 2.2,
+        c1: pair[0],
+        c2: pair[1],
+        textDark: pair[0] === "#ffffff" || pair[0] === "#facc15"
+      };
+    }
+
     function initLottoBalls(poolIds) {
-      const colors = [
-        ["#ef4444", "#991b1b"],
-        ["#f97316", "#c2410c"],
-        ["#facc15", "#a16207"],
-        ["#10b981", "#065f46"],
-        ["#ffffff", "#cbd5e1"]
-      ];
-      const fallbackIds = Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, "0"));
-      const ids = (poolIds && poolIds.length > 0) ? poolIds : fallbackIds;
-      lottoBallsState = ids.map((id, idx) => {
-        const angle = (idx / ids.length) * Math.PI * 2 + Math.random() * 0.4;
-        const dist = 18 + Math.random() * 52;
-        const pair = colors[idx % colors.length];
-        return {
-          id,
-          x: Math.cos(angle) * dist,
-          y: Math.sin(angle) * dist,
-          vx: (Math.random() - 0.5) * 2.2,
-          vy: (Math.random() - 0.5) * 2.2,
-          c1: pair[0],
-          c2: pair[1],
-          textDark: pair[0] === "#ffffff" || pair[0] === "#facc15"
-        };
-      });
+      const ids = Array.isArray(poolIds) ? poolIds : [];
+      lottoBallsState = ids.map((id, idx) => createSingleLottoBall(id, idx, ids.length));
+    }
+
+    // 精準比對目前彩球清單，只增減異動的號碼，讓剩餘彩球自然留在原位不跳動
+    function syncLottoBalls(poolIds) {
+      const targetIds = Array.isArray(poolIds) ? poolIds : [];
+      const currentKey = lottoBallsState.map(b => b.id).sort().join(",");
+      const nextKey = [...targetIds].sort().join(",");
+      if (currentKey === nextKey) return;
+
+      const targetSet = new Set(targetIds);
+      const kept = lottoBallsState.filter(b => targetSet.has(b.id));
+      const keptSet = new Set(kept.map(b => b.id));
+      const added = targetIds
+        .filter(id => !keptSet.has(id))
+        .map((id, idx) => createSingleLottoBall(id, idx, targetIds.length));
+
+      lottoBallsState = [...kept, ...added];
     }
 
     function drawLottoCage(speedMode = "idle", droppedBallId = null, leverPull = 0, dropBallY = 300) {
@@ -3459,9 +3548,7 @@
     function startLottoIdleAnimation(visualIds, mode = "idle") {
       if (isLottoRolling || lottoAnimStage !== "idle") return;
       currentLottoIdleMode = mode;
-      if (lottoBallsState.length !== visualIds.length) {
-        initLottoBalls(visualIds);
-      }
+      syncLottoBalls(visualIds);
       if (lottoAnimFrame) return;
       const tick = () => {
         if (state.phase !== 2 || isLottoRolling || lottoAnimStage !== "idle") {
@@ -3480,20 +3567,20 @@
         lottoAnimFrame = null;
       }
       const startTime = performance.now();
-      const spinTick = (now) => {
+      const tick = (now) => {
         if (!isLottoRolling) {
           lottoAnimFrame = null;
           return;
         }
         const elapsed = now - startTime;
-        const leverPull = elapsed < 480 ? Math.sin((elapsed / 480) * Math.PI) : 0;
+        const leverPull = elapsed < 420 ? Math.sin((elapsed / 420) * Math.PI) : 0;
         drawLottoCage("rolling", null, leverPull);
-        lottoAnimFrame = requestAnimationFrame(spinTick);
+        lottoAnimFrame = requestAnimationFrame(tick);
       };
-      lottoAnimFrame = requestAnimationFrame(spinTick);
+      lottoAnimFrame = requestAnimationFrame(tick);
     }
 
-    function getServerEligiblePool(data, myDeviceId, myOwnId, excludeSlotId = null) {
+    function getServerEligiblePool(data, myDeviceId, myOwnId, excludeSlotId = null, allowLastBallFallback = false) {
       const activeSlots = Object.values(data.slots)
         .slice(0, data.slotCount)
         .filter(s => Boolean(s.ownerDeviceId));
@@ -3514,6 +3601,14 @@
         }
       }
 
+      // 若已是全場最後 1 位尚未抽獎的成員，確保場上唯一剩下的最後一顆球一定能掉出完成開獎，不會卡死
+      if (allowLastBallFallback && undrawnUsers.length <= 1 && allUndrawn.length === 0) {
+        const lastRemaining = activeSlots
+          .filter(s => !s.drawn && (!s.lockedByDeviceId || s.lockedByDeviceId === myDeviceId))
+          .sort((a, b) => a.id.localeCompare(b.id));
+        if (lastRemaining.length > 0) return lastRemaining;
+      }
+
       if (excludeSlotId && allUndrawn.length > 1) {
         return allUndrawn.filter(s => s.id !== excludeSlotId);
       }
@@ -3523,6 +3618,10 @@
     async function beginContinuousLottoSpin(isRedrawAction = false) {
       SoundFX.unlock();
       SoundFX.stopDecisionLoop();
+      if (lastBallAutoStopTimer) {
+        clearTimeout(lastBallAutoStopTimer);
+        lastBallAutoStopTimer = null;
+      }
       if (isLottoRolling || isLottoBusy || lottoAnimStage !== "idle") return;
       if (!ensureCloudOnline()) return;
 
@@ -3545,11 +3644,13 @@
       }
 
       const excludeId = isRedrawAction ? (me.pendingSlotId || currentPendingSlotId) : me.rejectedSlotId;
-      const previewPool = getServerEligiblePool(state, deviceId, me.ownSlotId, excludeId)
-        .filter(s => !excludeId || s.id !== excludeId);
+      let previewPool = getServerEligiblePool(state, deviceId, me.ownSlotId, excludeId, !isRedrawAction);
+      if (isRedrawAction && excludeId) {
+        previewPool = previewPool.filter(s => s.id !== excludeId);
+      }
       if (previewPool.length === 0) {
         SoundFX.playWarningBoop();
-        showToast("場上已無其他可換的禮物，請直接收下目前這份！");
+        showToast(isRedrawAction ? "場上已無其他可換的禮物，請直接收下目前這份！" : "場上目前沒有可抽的彩球！");
         return;
       }
 
@@ -3595,8 +3696,24 @@
           }
         }
 
+        const cageIdsNow = Object.values(state.slots)
+          .slice(0, state.slotCount)
+          .filter(s => s && s.ownerDeviceId && !s.drawn && (!s.lockedByDeviceId || s.lockedByDeviceId === deviceId))
+          .map(s => s.id)
+          .sort((a, b) => a.localeCompare(b));
+        syncLottoBalls(cageIdsNow);
         startContinuousLottoCanvasLoop();
         renderAll();
+
+        // 若場上只剩最後 1 顆彩球，轉動 2.2 秒後自動掉球開獎（也可提前手動按停止）
+        if (cageIdsNow.length <= 1) {
+          lastBallAutoStopTimer = setTimeout(() => {
+            lastBallAutoStopTimer = null;
+            if (isLottoRolling && !isLottoBusy) {
+              stopContinuousLottoSpin();
+            }
+          }, 2200);
+        }
       } finally {
         isLottoBusy = false;
       }
@@ -3604,6 +3721,10 @@
 
     async function stopContinuousLottoSpin() {
       SoundFX.unlock();
+      if (lastBallAutoStopTimer) {
+        clearTimeout(lastBallAutoStopTimer);
+        lastBallAutoStopTimer = null;
+      }
       if (!isLottoRolling || isLottoBusy) return;
 
       isLottoBusy = true;
@@ -3623,7 +3744,7 @@
             return true;
           }
 
-          const pool = getServerEligiblePool(data, deviceId, u.ownSlotId, u.rejectedSlotId || null);
+          const pool = getServerEligiblePool(data, deviceId, u.ownSlotId, u.rejectedSlotId || null, true);
           if (pool.length === 0) return false;
 
           const chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -3645,11 +3766,12 @@
 
         if (!ok || !lockedPickedId) {
           lottoAnimStage = "idle";
+          isLottoBusy = false;
           if (roomRef) {
             setDoc(roomRef, { turnLottoStatus: "idle" }, { merge: true }).catch(() => {});
           }
           SoundFX.playWarningBoop();
-          showToast("目前沒有其他可抽的禮物，請稍候重試！");
+          showToast("抽獎同步忙碌中，請再試一次！");
           renderAll();
           return;
         }
@@ -3661,6 +3783,7 @@
           lottoAnimFrame = null;
         }
         const dropStartTime = performance.now();
+        let hasRemovedDroppedBall = false;
         let hasPlayedTrayLandSound = false;
         let hasUpdatedHoldSubText = false;
 
@@ -3674,6 +3797,11 @@
           let showChuteBall = null;
           let chuteBallY = 208;
           if (elapsed >= 350) {
+            // 彩球一滑進紅色管子，立刻從玻璃圓罩內扣除該顆號碼球
+            if (!hasRemovedDroppedBall) {
+              hasRemovedDroppedBall = true;
+              lottoBallsState = lottoBallsState.filter(b => b.id !== lockedPickedId);
+            }
             showChuteBall = lockedPickedId;
             if (elapsed < 1300) {
               // 階段 A（0.35s ~ 1.30s）：從黃色大圓圈圖層下方落入紅色管子內部並順管下滑
@@ -3815,9 +3943,11 @@
           }
 
           const pendingId = me.pendingSlotId || targetId;
+          const remainingUndrawnUsers = Object.values(data.users).filter(u => u && u.ownSlotId && !u.wonSlotId);
+          const allowSelfIfSoleLast = remainingUndrawnUsers.length <= 1;
           let chosen = data.slots[pendingId];
-          if (!chosen || !chosen.ownerDeviceId || chosen.drawn || chosen.id === me.ownSlotId) {
-            const fallback = getServerEligiblePool(data, deviceId, me.ownSlotId, null);
+          if (!chosen || !chosen.ownerDeviceId || chosen.drawn || (!allowSelfIfSoleLast && chosen.id === me.ownSlotId)) {
+            const fallback = getServerEligiblePool(data, deviceId, me.ownSlotId, null, true);
             if (fallback.length === 0) return false;
             chosen = fallback[Math.floor(Math.random() * fallback.length)];
           }
@@ -3903,16 +4033,23 @@
       }
 
       const badgeEl = document.getElementById("myUserBadge");
+      const isViewingSpectator = Boolean(!isRegistered && isSpectatorMode && !isWheelSpinning && !isWheelHoldWin && !hasChosenJoin);
+      document.body.classList.toggle("spectator-mode", isViewingSpectator);
+
       if (isRegistered) {
-        badgeEl.classList.remove("hidden");
-        badgeEl.classList.add("inline-flex");
+        badgeEl.className = "inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#b91c1c] via-[#991b1b] to-[#7f1d1d] border-[1.5px] border-[#fde047] shadow-[0_4px_14px_rgba(185,28,28,0.5),0_0_12px_rgba(253,224,71,0.35)] max-w-[146px] sm:max-w-[190px]";
         badgeEl.innerHTML = `
-          <span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-[#fde047] text-emerald-950 font-black text-[11px] shrink-0 shadow-sm">${fmtNum(me.ownSlotId)}</span>
-          <span class="text-xs font-black text-white truncate">${escapeHtml(me.name)}</span>
+          <span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-[#fde047] text-[#7f1d1d] font-black text-[11px] shrink-0 shadow-sm">${fmtNum(me.ownSlotId)}</span>
+          <span class="text-xs sm:text-sm font-black text-white truncate drop-shadow-sm">${escapeHtml(me.name)}</span>
+        `;
+      } else if (isViewingSpectator) {
+        badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#1e3a8a] border border-[#93c5fd]/75 shadow-[0_0_14px_rgba(59,130,246,0.45)] shrink-0";
+        badgeEl.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse shrink-0"></span>
+          <span class="text-[11px] font-black text-white tracking-wide">LIVE 旁觀席</span>
         `;
       } else {
-        badgeEl.classList.add("hidden");
-        badgeEl.classList.remove("inline-flex");
+        badgeEl.className = "hidden";
       }
 
       [1, 2, 3, 4].forEach(stepNum => {
@@ -4075,6 +4212,46 @@
         `).join("");
       } else if (isSpectatorMode) {
         spectatorBanner.classList.remove("hidden");
+        const joinedTotal = allUsersArr.length;
+        const drawnTotal = allSlots.filter(s => s.ownerDeviceId && s.drawn).length;
+        const openedTotal = allSlots.filter(s => s.ownerDeviceId && s.gift && s.gift.trim()).length;
+        const statJoinedEl = document.getElementById("specStatJoined");
+        const statDrawnEl = document.getElementById("specStatDrawn");
+        const statOpenedEl = document.getElementById("specStatOpened");
+        const summaryEl = document.getElementById("spectatorLiveSummary");
+        if (statJoinedEl) statJoinedEl.textContent = `${joinedTotal} 人`;
+        if (statDrawnEl) statDrawnEl.textContent = `${drawnTotal} / ${joinedTotal}`;
+        if (statOpenedEl) statOpenedEl.textContent = `${openedTotal} / ${joinedTotal}`;
+
+        if (summaryEl) {
+          if (state.phase === 1) {
+            const hinted = allSlots.filter(s => s.ownerDeviceId && s.hint && s.hint.trim().length >= 6).length;
+            summaryEl.textContent = `目前進行【階段 1 報到寫提示】・已有 ${hinted} / ${joinedTotal} 人完成秘密提示`;
+          } else if (state.phase === 2) {
+            const activeTurnU = state.currentTurnDeviceId ? state.users[state.currentTurnDeviceId] : null;
+            if (joinedTotal > 0 && drawnTotal >= joinedTotal) {
+              summaryEl.textContent = `【階段 2 大樂透抽獎】全場 ${joinedTotal} 人已全數抽獎完成！`;
+            } else if (activeTurnU && activeTurnU.ownSlotId && !activeTurnU.wonSlotId) {
+              summaryEl.textContent = `目前進行【階段 2 接力抽禮物】・正在輪到「${activeTurnU.name}」上場抽獎`;
+            } else {
+              summaryEl.textContent = `目前進行【階段 2 接力抽禮物】・等待下一位成員上場`;
+            }
+          } else if (state.phase === 3) {
+            summaryEl.textContent = openedTotal >= joinedTotal && joinedTotal > 0
+              ? `【階段 3 大開箱】全員已完成開箱登記，所有禮物已公開！`
+              : `目前進行【階段 3 大開箱登記】・已有 ${openedTotal} / ${joinedTotal} 份完成登記`;
+          } else if (state.revealed) {
+            summaryEl.textContent = `🏆【正式開票結果已揭曉】快往下查看本屆最爛禮物得主與完整排行！`;
+          } else if (state.voteRound === "debate") {
+            summaryEl.textContent = `🎤 目前進行【階段 4-2 現場辯論】・入圍候選人正在現場拉票求情`;
+          } else if (state.voteRound === "final") {
+            const fvDone = allUsersArr.filter(([, u]) => u.votedSlotId).length;
+            summaryEl.textContent = `🗳️ 目前進行【階段 4-3 最終決選投票】・已有 ${fvDone} / ${joinedTotal} 人完成投票`;
+          } else {
+            const pvDone = allUsersArr.filter(([, u]) => (u.primaryVotes || []).length >= 2).length;
+            summaryEl.textContent = `🗳️ 目前進行【階段 4-1 爛禮物初選】・已有 ${pvDone} / ${joinedTotal} 人投完 2 票`;
+          }
+        }
       } else {
         entryRoleCard.classList.remove("hidden");
       }
@@ -4282,9 +4459,13 @@
       const resultBox = document.getElementById("lotteryResultBox");
       const topRedrawBadge = document.getElementById("topRedrawStatusBadge");
       const drawBtn = document.getElementById("drawTicketBtn");
+      const undrawnSlots = allSlots.filter(s => s.ownerDeviceId && !s.drawn && !s.lockedByDeviceId);
+      const isLastSingleBall = isMyTurn && undrawnUsers.length <= 1 && undrawnSlots.length <= 1;
 
       if (!me || !me.ownSlotId) {
         topRedrawBadge.textContent = "旁觀觀看中";
+      } else if (isLastSingleBall && !me.wonSlotId) {
+        topRedrawBadge.textContent = "最後 1 顆彩球";
       } else if (me.redrawUsed) {
         topRedrawBadge.textContent = "剩餘重抽次數：0 次（已使用）";
       } else {
@@ -4310,7 +4491,9 @@
         SoundFX.stopDecisionLoop();
         headerBlock.classList.remove("hidden");
         mainHeading.textContent = "大樂透開獎機轉動中！";
-        subHeading.textContent = "抓準時機按下下方停止鈕揭曉禮物";
+        subHeading.textContent = lottoBallsState.length <= 1
+          ? "最後一顆彩球轉動中，按停止或稍候自動掉出！"
+          : "抓準時機按下下方停止鈕揭曉禮物";
         machineStage.classList.remove("hidden");
         capsuleStage.classList.add("hidden");
         decisionBox.classList.add("hidden");
@@ -4337,6 +4520,13 @@
         decisionBox.classList.add("hidden");
         resultBox.classList.add("hidden");
         capsuleStage.classList.remove("hidden");
+      } else if (lottoAnimStage === "confirming") {
+        SoundFX.stopDecisionLoop();
+        headerBlock.classList.add("hidden");
+        machineStage.classList.add("hidden");
+        capsuleStage.classList.add("hidden");
+        resultBox.classList.add("hidden");
+        decisionBox.classList.remove("hidden");
       } else if (isMyTurn && pendingSlotId) {
         headerBlock.classList.add("hidden");
         machineStage.classList.add("hidden");
@@ -4392,14 +4582,16 @@
         decisionBox.classList.add("hidden");
         resultBox.classList.add("hidden");
 
-        const undrawnSlots = allSlots.filter(s => s.ownerDeviceId && !s.drawn);
-        const visualIds = undrawnSlots.length > 0
+        const undrawnSlots = allSlots.filter(s => s.ownerDeviceId && !s.drawn && !s.lockedByDeviceId);
+        const visualIds = allUsersArr.length > 0
           ? undrawnSlots.map(s => s.id)
           : allSlots.slice(0, Math.min(state.slotCount, 20)).map(s => s.id);
 
         if (isMyTurn) {
           mainHeading.innerHTML = `現在輪到 ${highlightNameDark(me.name)} 抽禮物囉`;
-          subHeading.textContent = "已自動排除你自己送的禮物";
+          subHeading.textContent = isLastSingleBall
+            ? "場上剩最後 1 顆彩球，點擊抽出揭曉你的禮物！"
+            : "已自動排除你自己送的禮物";
           drawBtn.classList.remove("hidden");
           drawBtn.disabled = false;
           drawBtn.className = "w-full py-4 rounded-2xl bg-gradient-to-r from-[#fef08a] via-[#d4af37] to-[#b48a28] text-emerald-950 font-black text-base sm:text-lg shadow-xl btn-press tracking-wide";
@@ -4835,13 +5027,13 @@
         const losers = sortedWinners.filter(s => (useFinalRound ? (s.votes || 0) : (s.primaryVotes || 0)) === maxWinnerVotes);
         const voteLabelPrefix = useFinalRound ? "決選 " : "初選 ";
         loserListEl.innerHTML = losers.map(l => `
-          <div class="loser-item-anim space-y-2 text-center">
+          <div class="loser-item-anim space-y-2.5 text-center">
             <div class="inline-flex items-center justify-center gap-2.5 flex-wrap">
               <span class="text-2xl sm:text-3xl font-black text-white tracking-wide">${escapeHtml(l.giver || '神秘送禮人')}</span>
               <span class="px-3 py-1 rounded-full bg-black/35 text-[#fde047] text-xs font-black shadow-sm">${voteLabelPrefix}${useFinalRound ? (l.votes || 0) : (l.primaryVotes || 0)} 票</span>
             </div>
-            <p class="text-lg sm:text-xl font-black text-[#fef08a] whitespace-normal break-words px-2">
-              禮物：${escapeHtml(l.gift || '神祕禮物')}
+            <p class="whitespace-normal break-words px-2 leading-snug">
+              <span class="text-xs sm:text-sm font-bold text-amber-100/80 mr-1 align-middle">禮物：</span><span class="text-2xl sm:text-3xl font-black text-[#fef08a] align-middle">${escapeHtml(l.gift || '神祕禮物')}</span>
             </p>
           </div>
         `).join("");
@@ -5710,6 +5902,10 @@
             isLottoRolling = false;
             lottoAnimStage = "idle";
             isLottoBusy = false;
+            if (lastBallAutoStopTimer) {
+              clearTimeout(lastBallAutoStopTimer);
+              lastBallAutoStopTimer = null;
+            }
             currentPendingSlotId = "";
             SoundFX.stopContinuousLottoRoll();
             SoundFX.stopDecisionLoop();
