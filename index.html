@@ -167,7 +167,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
-    /* 固定頂部導覽列（最上面那行）：同款還原蘇格蘭格紋，不加發黑霧層 */
     /* 固定頂部導覽列（最上面那行）：保留經典蘇格蘭格紋，疊上極薄柔暗層讓無框白字清晰自然 */
     .glass-header {
       background-color: #0b182b;
@@ -228,6 +227,13 @@
         0 2px 6px rgba(6, 12, 24, 0.96),
         0 0 14px rgba(6, 12, 24, 0.88),
         0 1px 2px rgba(0, 0, 0, 0.98);
+    }
+
+    /* 左上角白色立體剪紙聖誕樹底部投影（與旁邊文字一致的深邃立體感） */
+    .white-tree-shadow {
+      filter:
+        drop-shadow(0 3px 5px rgba(4, 10, 20, 0.92))
+        drop-shadow(0 1px 2px rgba(0, 0, 0, 0.98));
     }
 
     /* 統一色系：暖香檳金與復古聖誕紅按鈕 */
@@ -363,7 +369,7 @@
     /* 入場無框華麗聖誕樹柔和呼吸（純縮放避免 filter 產生矩形破圖） */
     @keyframes treeHaloGlow {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
+      50% { transform: scale(1.025); }
     }
     .tree-glam-svg {
       animation: treeHaloGlow 3.2s ease-in-out infinite;
@@ -749,70 +755,70 @@
       <svg class="reveal-glitter w-3 h-3 top-7 right-8" style="animation-delay: -0.4s;" viewBox="0 0 24 24" fill="#d4af37" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
       <svg class="reveal-glitter w-2 h-2 top-14 right-15" style="animation-delay: -1.3s;" viewBox="0 0 24 24" fill="#ca8a04" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
 
-      <!-- 首頁精緻手繪暖光風綠色聖誕樹 SVG（暖黃背光、圓潤黃星、粉紫緞帶、發光燈球、紅襪子與格子木盆，皆具柔和閃爍動畫） -->
+      <!-- 首頁精緻復古深松綠聖誕樹 SVG（調深色調契合格紋，保留暖黃柔光、黃星、粉紫緞帶、燈球、紅襪子與格子木盆與閃爍動畫） -->
       <div class="flex justify-center pt-1">
-        <svg id="gateTreeSvg" class="tree-glam-svg w-40 h-40 sm:w-44 sm:h-44 cursor-pointer overflow-visible" viewBox="0 0 220 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕樹">
+        <svg id="gateTreeSvg" class="tree-glam-svg w-28 h-28 sm:w-32 sm:h-32 cursor-pointer overflow-visible" viewBox="0 0 220 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕樹">
           <defs>
-            <!-- 樹身後方柔和暖黃光暈 -->
+            <!-- 樹身後方柔和暖金光暈 -->
             <radialGradient id="cozyTreeAura" cx="50%" cy="46%" r="48%">
-              <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.92"/>
-              <stop offset="52%" stop-color="#fde68a" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72"/>
+              <stop offset="55%" stop-color="#e5c36a" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#e5c36a" stop-opacity="0"/>
             </radialGradient>
             <!-- 木盆底部柔和陰影 -->
             <radialGradient id="cozyPotShadow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#5c3a21" stop-opacity="0.42"/>
-              <stop offset="68%" stop-color="#7c5233" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#7c5233" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#452915" stop-opacity="0.48"/>
+              <stop offset="68%" stop-color="#5e3a20" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#5e3a20" stop-opacity="0"/>
             </radialGradient>
-            <!-- 溫潤手繪松綠葉層漸層 -->
-            <linearGradient id="cozyPineMain" x1="110" y1="42" x2="110" y2="170" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#4ba662"/>
-              <stop offset="45%" stop-color="#35864f"/>
-              <stop offset="100%" stop-color="#22663b"/>
+            <!-- 調深後的復古深松綠葉層漸層（呼應格紋深綠與暗酒紅） -->
+            <linearGradient id="cozyPineMain" x1="110" y1="40" x2="110" y2="174" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2f7349"/>
+              <stop offset="50%" stop-color="#205736"/>
+              <stop offset="100%" stop-color="#133b24"/>
             </linearGradient>
             <linearGradient id="cozyPineHighlight" x1="92" y1="44" x2="128" y2="164" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#6cc27c" stop-opacity="0.65"/>
-              <stop offset="60%" stop-color="#3d9157" stop-opacity="0.25"/>
-              <stop offset="100%" stop-color="#1f5934" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#489162" stop-opacity="0.52"/>
+              <stop offset="65%" stop-color="#25613d" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#10331e" stop-opacity="0"/>
             </linearGradient>
-            <!-- 格子花盆與樹幹漸層 -->
+            <!-- 調深後的復古格子花盆與樹幹漸層 -->
             <linearGradient id="cozyPotGrad" x1="110" y1="175" x2="110" y2="210" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#cfa67a"/>
-              <stop offset="60%" stop-color="#ba8d5f"/>
-              <stop offset="100%" stop-color="#9c7045"/>
+              <stop offset="0%" stop-color="#b5895b"/>
+              <stop offset="60%" stop-color="#9c6f43"/>
+              <stop offset="100%" stop-color="#7d552f"/>
             </linearGradient>
             <linearGradient id="cozyTrunkGrad" x1="110" y1="160" x2="110" y2="178" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#8c7d55"/>
-              <stop offset="100%" stop-color="#a8996c"/>
+              <stop offset="0%" stop-color="#6e603d"/>
+              <stop offset="100%" stop-color="#87764d"/>
             </linearGradient>
-            <!-- 粉紫繞樹緞帶 -->
+            <!-- 粉紫斜繞緞帶 -->
             <linearGradient id="cozyRibbonGrad" x1="65" y1="60" x2="155" y2="156" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#f7d5e6"/>
-              <stop offset="50%" stop-color="#ecc0d8"/>
-              <stop offset="100%" stop-color="#dfb1cb"/>
+              <stop offset="0%" stop-color="#f2cce0"/>
+              <stop offset="52%" stop-color="#e3b2cc"/>
+              <stop offset="100%" stop-color="#cf99b5"/>
             </linearGradient>
-            <!-- 頂部圓潤黃星 -->
+            <!-- 頂部暖金黃星 -->
             <linearGradient id="cozyTopStarGrad" x1="110" y1="12" x2="110" y2="46" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fef9c3"/>
-              <stop offset="45%" stop-color="#fde047"/>
-              <stop offset="100%" stop-color="#eab308"/>
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="52%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
             </linearGradient>
-            <!-- 暖黃與橘金小燈球 -->
+            <!-- 暖黃與琥珀金小燈球 -->
             <radialGradient id="bulbCream" cx="35%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="55%" stop-color="#fef9c3"/>
-              <stop offset="100%" stop-color="#e7db9b"/>
+              <stop offset="0%" stop-color="#fefce8"/>
+              <stop offset="55%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#d4a738"/>
             </radialGradient>
             <radialGradient id="bulbAmber" cx="35%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="55%" stop-color="#fbbf24"/>
-              <stop offset="100%" stop-color="#d97706"/>
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="55%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#b45309"/>
             </radialGradient>
           </defs>
 
-          <!-- 柔和暖黃背景光暈與底部木盆陰影 -->
-          <circle cx="110" cy="108" r="98" fill="url(#cozyTreeAura)"/>
+          <!-- 柔和暖金背景光暈與底部木盆陰影 -->
+          <circle cx="110" cy="108" r="96" fill="url(#cozyTreeAura)"/>
           <ellipse cx="110" cy="206" rx="68" ry="16" fill="url(#cozyPotShadow)"/>
 
           <!-- 樹幹 -->
@@ -820,16 +826,16 @@
 
           <!-- 棕色格子花盆 -->
           <rect x="78" y="175" width="64" height="35" rx="6" fill="url(#cozyPotGrad)"/>
-          <g stroke="#8c5828" stroke-width="2" opacity="0.82">
+          <g stroke="#693e18" stroke-width="2" opacity="0.88">
             <line x1="79" y1="186" x2="141" y2="186"/>
             <line x1="79" y1="198" x2="141" y2="198"/>
             <line x1="94" y1="176" x2="94" y2="209"/>
             <line x1="110" y1="176" x2="110" y2="209"/>
             <line x1="126" y1="176" x2="126" y2="209"/>
           </g>
-          <rect x="78" y="175" width="64" height="35" rx="6" stroke="#a67343" stroke-width="1.2" opacity="0.5"/>
+          <rect x="78" y="175" width="64" height="35" rx="6" stroke="#8a5a2d" stroke-width="1.2" opacity="0.55"/>
 
-          <!-- 圓潤蓬鬆五層手繪松樹主體 -->
+          <!-- 圓潤蓬鬆五層手繪深松樹主體 -->
           <path d="M110 40
                    C116 40 129 64 146 77
                    C152 81 149 87 137 87
@@ -855,7 +861,7 @@
                    C94 86 89 87 83 87
                    C71 87 68 81 74 77
                    C91 64 104 40 110 40 Z"
-                fill="url(#cozyPineMain)"/>
+                fill="url(#cozyPineMain)" stroke="#11331e" stroke-width="1.2"/>
 
           <!-- 柔和葉片光澤層次 -->
           <path d="M110 43 C115 47 125 65 138 76 C125 79 116 80 110 80 C102 80 91 79 81 76 C95 65 105 47 110 43 Z" fill="url(#cozyPineHighlight)"/>
@@ -864,57 +870,57 @@
 
           <!-- 淡粉紫斜繞緞帶（帶柔和陰影線） -->
           <g fill="none" stroke-linecap="round">
-            <path d="M123 57 C115 68 100 79 86 86" stroke="#a66f8c" stroke-width="5.2" opacity="0.45"/>
+            <path d="M123 57 C115 68 100 79 86 86" stroke="#8f5876" stroke-width="5.2" opacity="0.5"/>
             <path d="M123 56 C115 67 100 78 86 85" stroke="url(#cozyRibbonGrad)" stroke-width="3.6"/>
 
-            <path d="M88 92 C106 105 129 117 148 124" stroke="#a66f8c" stroke-width="5.4" opacity="0.45"/>
+            <path d="M88 92 C106 105 129 117 148 124" stroke="#8f5876" stroke-width="5.4" opacity="0.5"/>
             <path d="M88 91 C106 104 129 116 148 123" stroke="url(#cozyRibbonGrad)" stroke-width="3.8"/>
 
-            <path d="M141 102 C133 118 110 138 83 150" stroke="#a66f8c" stroke-width="5.4" opacity="0.45"/>
+            <path d="M141 102 C133 118 110 138 83 150" stroke="#8f5876" stroke-width="5.4" opacity="0.5"/>
             <path d="M141 101 C133 117 110 137 83 149" stroke="url(#cozyRibbonGrad)" stroke-width="3.8"/>
 
-            <path d="M83 150 C105 155 130 160 153 162" stroke="#a66f8c" stroke-width="5.2" opacity="0.45"/>
+            <path d="M83 150 C105 155 130 160 153 162" stroke="#8f5876" stroke-width="5.2" opacity="0.5"/>
             <path d="M83 149 C105 154 130 159 153 161" stroke="url(#cozyRibbonGrad)" stroke-width="3.6"/>
           </g>
 
-          <!-- 左下樹枝掛著的可愛紅橘白條紋聖誕襪 -->
+          <!-- 左下樹枝掛著的復古酒紅橘條紋聖誕襪 -->
           <g transform="translate(50, 152) rotate(5)">
-            <path d="M0 -8 C0 -11 3 -11 3 -8 V-2" stroke="#d9c6a3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-            <path d="M-5 -2 H9 V14 C9 21 3 25 -4 25 C-10 25 -14 21 -13 16 C-12 12 -8 10 -5 10 Z" fill="#cf451e" stroke="#a83314" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M-5 1.5 H9" stroke="#fffbeb" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M-5 5.5 H9" stroke="#fffbeb" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M0 -8 C0 -11 3 -11 3 -8 V-2" stroke="#c7b28b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M-5 -2 H9 V14 C9 21 3 25 -4 25 C-10 25 -14 21 -13 16 C-12 12 -8 10 -5 10 Z" fill="#b52d22" stroke="#871c13" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M-5 1.5 H9" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M-5 5.5 H9" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
           </g>
 
-          <!-- 閃爍暖黃與橘金燈球（各自不同步閃爍） -->
-          <circle class="ornament-ball ornament-d1" cx="96" cy="58" r="5.2" fill="url(#bulbCream)"/>
-          <circle class="ornament-ball ornament-d4" cx="129" cy="65" r="5.4" fill="url(#bulbCream)"/>
-          <circle class="ornament-ball ornament-d2" cx="79" cy="76" r="4.6" fill="url(#bulbAmber)"/>
-          <circle class="ornament-ball ornament-d6" cx="144" cy="79" r="4.8" fill="url(#bulbAmber)"/>
+          <!-- 閃爍暖黃與琥珀金燈球（各自不同步閃爍） -->
+          <circle class="ornament-ball ornament-d1" cx="96" cy="58" r="5" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d4" cx="129" cy="65" r="5.2" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d2" cx="79" cy="76" r="4.5" fill="url(#bulbAmber)"/>
+          <circle class="ornament-ball ornament-d6" cx="144" cy="79" r="4.6" fill="url(#bulbAmber)"/>
 
-          <circle class="ornament-ball ornament-d3" cx="82" cy="99" r="5" fill="url(#bulbCream)"/>
-          <circle class="ornament-ball ornament-d7" cx="149" cy="112" r="5.2" fill="url(#bulbCream)"/>
-          <circle class="ornament-ball ornament-d5" cx="67" cy="117" r="4.8" fill="url(#bulbAmber)"/>
+          <circle class="ornament-ball ornament-d3" cx="82" cy="99" r="4.8" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d7" cx="149" cy="112" r="5" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d5" cx="67" cy="117" r="4.6" fill="url(#bulbAmber)"/>
 
-          <circle class="ornament-ball ornament-d8" cx="84" cy="142" r="5.4" fill="url(#bulbCream)"/>
-          <circle class="ornament-ball ornament-d2" cx="143" cy="146" r="5.2" fill="url(#bulbCream)"/>
-          <circle class="ornament-ball ornament-d9" cx="166" cy="138" r="4.8" fill="url(#bulbAmber)"/>
-          <circle class="ornament-ball ornament-d1" cx="70" cy="166" r="5" fill="url(#bulbAmber)"/>
+          <circle class="ornament-ball ornament-d8" cx="84" cy="142" r="5.2" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d2" cx="143" cy="146" r="5" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d9" cx="166" cy="138" r="4.6" fill="url(#bulbAmber)"/>
+          <circle class="ornament-ball ornament-d1" cx="70" cy="166" r="4.8" fill="url(#bulbAmber)"/>
 
           <!-- 樹身與周圍閃耀小四芒星 -->
-          <path class="ornament-ball ornament-d5" d="M89 72 L90.4 75.2 L93.6 76.6 L90.4 78 L89 81.2 L87.6 78 L84.4 76.6 L87.6 75.2 Z" fill="#fef08a"/>
-          <path class="ornament-ball ornament-d2" d="M123 82 L124.5 85.5 L128 87 L124.5 88.5 L123 92 L121.5 88.5 L118 87 L121.5 85.5 Z" fill="#fef9c3"/>
-          <path class="ornament-ball ornament-d7" d="M86 116 L87.4 119.2 L90.6 120.6 L87.4 122 L86 125.2 L84.6 122 L81.4 120.6 L84.6 119.2 Z" fill="#fef08a"/>
-          <path class="ornament-ball ornament-d4" d="M128 142 L129.6 145.6 L133.2 147.2 L129.6 148.8 L128 152.4 L126.4 148.8 L122.8 147.2 L126.4 145.6 Z" fill="#fef9c3"/>
-          <path class="ornament-ball ornament-d6" d="M84 162 L85.3 165 L88.3 166.3 L85.3 167.6 L84 170.6 L82.7 167.6 L79.7 166.3 L82.7 165 Z" fill="#fef08a"/>
-          <path class="ornament-ball ornament-d3" d="M155 166 L156.5 169.4 L160 170.9 L156.5 172.4 L155 175.8 L153.5 172.4 L150 170.9 L153.5 169.4 Z" fill="#fef9c3"/>
+          <path class="ornament-ball ornament-d5" d="M89 72 L90.4 75.2 L93.6 76.6 L90.4 78 L89 81.2 L87.6 78 L84.4 76.6 L87.6 75.2 Z" fill="#facc15"/>
+          <path class="ornament-ball ornament-d2" d="M123 82 L124.5 85.5 L128 87 L124.5 88.5 L123 92 L121.5 88.5 L118 87 L121.5 85.5 Z" fill="#fef08a"/>
+          <path class="ornament-ball ornament-d7" d="M86 116 L87.4 119.2 L90.6 120.6 L87.4 122 L86 125.2 L84.6 122 L81.4 120.6 L84.6 119.2 Z" fill="#facc15"/>
+          <path class="ornament-ball ornament-d4" d="M128 142 L129.6 145.6 L133.2 147.2 L129.6 148.8 L128 152.4 L126.4 148.8 L122.8 147.2 L126.4 145.6 Z" fill="#fef08a"/>
+          <path class="ornament-ball ornament-d6" d="M84 162 L85.3 165 L88.3 166.3 L85.3 167.6 L84 170.6 L82.7 167.6 L79.7 166.3 L82.7 165 Z" fill="#facc15"/>
+          <path class="ornament-ball ornament-d3" d="M155 166 L156.5 169.4 L160 170.9 L156.5 172.4 L155 175.8 L153.5 172.4 L150 170.9 L153.5 169.4 Z" fill="#fef08a"/>
 
           <!-- 樹旁飄浮微光小星 -->
-          <path class="ornament-ball ornament-d8" d="M140 31 L141.1 33.6 L143.7 34.7 L141.1 35.8 L140 38.4 L138.9 35.8 L136.3 34.7 L138.9 33.6 Z" fill="#fde047"/>
-          <path class="ornament-ball ornament-d1" d="M36 96 L37 98.4 L39.4 99.4 L37 100.4 L36 102.8 L35 100.4 L32.6 99.4 L35 98.4 Z" fill="#fde047"/>
-          <path class="ornament-ball ornament-d9" d="M188 94 L189.1 96.6 L191.7 97.7 L189.1 98.8 L188 101.4 L186.9 98.8 L184.3 97.7 L186.9 96.6 Z" fill="#fde047"/>
-          <path class="ornament-ball ornament-d5" d="M58 186 L59 188.4 L61.4 189.4 L59 190.4 L58 192.8 L57 190.4 L54.6 189.4 L57 188.4 Z" fill="#fde047"/>
+          <path class="ornament-ball ornament-d8" d="M140 31 L141.1 33.6 L143.7 34.7 L141.1 35.8 L140 38.4 L138.9 35.8 L136.3 34.7 L138.9 33.6 Z" fill="#eab308"/>
+          <path class="ornament-ball ornament-d1" d="M36 96 L37 98.4 L39.4 99.4 L37 100.4 L36 102.8 L35 100.4 L32.6 99.4 L35 98.4 Z" fill="#eab308"/>
+          <path class="ornament-ball ornament-d9" d="M188 94 L189.1 96.6 L191.7 97.7 L189.1 98.8 L188 101.4 L186.9 98.8 L184.3 97.7 L186.9 96.6 Z" fill="#eab308"/>
+          <path class="ornament-ball ornament-d5" d="M58 186 L59 188.4 L61.4 189.4 L59 190.4 L58 192.8 L57 190.4 L54.6 189.4 L57 188.4 Z" fill="#eab308"/>
 
-          <!-- 頂部圓潤閃亮黃色五角星 -->
+          <!-- 頂部暖金黃色五角星 -->
           <g class="tree-star-top">
             <path d="M110 13
                      C112.2 13 114.2 21.5 115.6 22.8
@@ -927,8 +933,8 @@
                      C99.8 32.8 92.8 28 93.6 25.8
                      C94.4 23.6 103 24.1 104.4 22.8
                      C105.8 21.5 107.8 13 110 13 Z"
-                  fill="url(#cozyTopStarGrad)" stroke="#facc15" stroke-width="1.2" stroke-linejoin="round"/>
-            <ellipse cx="107.5" cy="24.5" rx="2.8" ry="1.6" transform="rotate(-24 107.5 24.5)" fill="#ffffff" opacity="0.72"/>
+                  fill="url(#cozyTopStarGrad)" stroke="#ca8a04" stroke-width="1.2" stroke-linejoin="round"/>
+            <ellipse cx="107.5" cy="24.5" rx="2.6" ry="1.5" transform="rotate(-24 107.5 24.5)" fill="#ffffff" opacity="0.65"/>
           </g>
         </svg>
       </div>
@@ -951,12 +957,12 @@
   <!-- ==================== 2. 頂部固定導覽列（經典蘇格蘭格紋） ==================== -->
   <header id="mainHeader" class="hidden sticky top-0 z-30 glass-header">
     <div class="max-w-lg mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3">
-      <!-- 第一列：左側立體剪紙白色聖誕樹（隱藏控制台入口）＋清楚雙行大標 ＋ 右側個人無框紅底標籤 -->
+      <!-- 第一列：左側立體剪紙白色聖誕樹（隱藏控制台入口，帶底部立體投影） ＋清楚雙行大標 ＋ 右側個人無框紅底標籤 -->
       <div class="flex items-center justify-between gap-2 w-full">
         <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
           <button id="hostTreeTrigger" type="button" aria-label="活動控制" class="shrink-0 p-0.5 rounded-xl focus:outline-none cursor-default">
-            <!-- 參考圖同款：立體多層剪紙白色聖誕樹＋頂部閃爍白色八芒星＋鮮紅與珍珠圓點閃爍點綴 -->
-            <svg class="w-11 h-11 sm:w-12 sm:h-12 overflow-visible" viewBox="0 0 130 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 參考圖同款：立體多層剪紙白色聖誕樹＋頂部閃爍白色八芒星＋鮮紅與珍珠圓點閃爍點綴＋立體底部投影 -->
+            <svg class="white-tree-shadow w-11 h-11 sm:w-12 sm:h-12 overflow-visible" viewBox="0 0 130 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
                 <radialGradient id="paperStarHalo" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
@@ -964,32 +970,33 @@
                   <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
                 </radialGradient>
                 <linearGradient id="paperBackGrad" x1="65" y1="26" x2="65" y2="116" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#e3eeea"/>
-                  <stop offset="55%" stop-color="#f2f7f5"/>
-                  <stop offset="100%" stop-color="#d5e3de"/>
+                  <stop offset="0%" stop-color="#dceae5"/>
+                  <stop offset="55%" stop-color="#eef5f2"/>
+                  <stop offset="100%" stop-color="#c8dad3"/>
                 </linearGradient>
                 <linearGradient id="paperMidGrad" x1="65" y1="26" x2="65" y2="116" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#f5faf8"/>
+                  <stop offset="0%" stop-color="#f2f8f5"/>
                   <stop offset="60%" stop-color="#ffffff"/>
-                  <stop offset="100%" stop-color="#e2ece8"/>
+                  <stop offset="100%" stop-color="#d7e4df"/>
                 </linearGradient>
                 <linearGradient id="paperFrontLeft" x1="48" y1="70" x2="65" y2="70" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="100%" stop-color="#e8f0ed"/>
+                  <stop offset="100%" stop-color="#dfe9e5"/>
                 </linearGradient>
                 <linearGradient id="paperFrontRight" x1="65" y1="70" x2="82" y2="70" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="100%" stop-color="#f4f8f6"/>
+                  <stop offset="100%" stop-color="#eef5f2"/>
                 </linearGradient>
               </defs>
 
-              <!-- 柔和暗影襯托整顆立體白樹 -->
-              <ellipse cx="65" cy="126" rx="34" ry="6" fill="rgba(6, 12, 24, 0.42)"/>
+              <!-- 明顯底部立體投影，讓白樹與旁邊文字同樣立體 -->
+              <ellipse cx="65" cy="126" rx="38" ry="8" fill="rgba(3, 8, 16, 0.72)"/>
+              <ellipse cx="65" cy="125" rx="26" ry="4.5" fill="rgba(0, 0, 0, 0.85)"/>
 
               <!-- 白色立體摺紙樹幹 -->
-              <rect x="57" y="112" width="16" height="14" rx="1.5" fill="#d9e5e0"/>
+              <rect x="57" y="112" width="16" height="14" rx="1.5" fill="#cbd9d4"/>
               <rect x="61" y="112" width="8" height="14" fill="#f7faf9"/>
-              <line x1="65" y1="112" x2="65" y2="126" stroke="#c8d6d1" stroke-width="0.9"/>
+              <line x1="65" y1="112" x2="65" y2="126" stroke="#b5c7c0" stroke-width="1"/>
 
               <!-- 最底層：寬幅波浪剪紙輪廓 -->
               <path d="M65 26
@@ -1003,7 +1010,7 @@
                        L33 106 C27 108 23 104 26 101
                        L42 84 C36 86 31 83 34 79
                        L48 61 C43 63 40 60 42 57 Z"
-                    fill="url(#paperBackGrad)" stroke="rgba(160,185,176,0.55)" stroke-width="0.8"/>
+                    fill="url(#paperBackGrad)" stroke="rgba(130,158,148,0.65)" stroke-width="0.9"/>
 
               <!-- 中層：立體內縮摺紙層（帶柔和層次陰影） -->
               <path d="M65 26
@@ -1015,7 +1022,7 @@
                        L44 113 C38 114 33 110 36 106
                        L51 88 C46 90 41 87 43 83
                        L55 64 C51 66 47 63 49 59 Z"
-                    fill="url(#paperMidGrad)" stroke="rgba(155,180,170,0.45)" stroke-width="0.8"/>
+                    fill="url(#paperMidGrad)" stroke="rgba(135,160,150,0.55)" stroke-width="0.85"/>
 
               <!-- 最前層：中央立體雙面摺紙樹脊 -->
               <path d="M65 26
@@ -1028,7 +1035,7 @@
                        L78 88 C80 92 77 95 74 94
                        L82 112 C84 117 76 120 65 119 Z"
                     fill="url(#paperFrontRight)"/>
-              <line x1="65" y1="28" x2="65" y2="119" stroke="#d5e1dc" stroke-width="0.9" opacity="0.8"/>
+              <line x1="65" y1="28" x2="65" y2="119" stroke="#cad8d3" stroke-width="1" opacity="0.85"/>
 
               <!-- 參考圖同款：閃爍鮮紅圓點與潔白珍珠點綴 -->
               <circle class="ornament-ball ornament-d1" cx="54" cy="49" r="2.2" fill="#ef4444"/>
@@ -1041,9 +1048,9 @@
               <circle class="ornament-ball ornament-d8" cx="72" cy="94" r="2.5" fill="#ef4444"/>
               <circle class="ornament-ball ornament-d2" cx="81" cy="89" r="2.3" fill="#f04438"/>
               <circle class="ornament-ball ornament-d9" cx="44" cy="112" r="2.6" fill="#ef4444"/>
-              <circle class="ornament-ball ornament-d4" cx="86" cy="112" r="2.6" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d4" cx="86" cy="112" r="2.6" fill="#ef4444"/>
               <circle class="ornament-ball ornament-d1" cx="69" cy="107" r="1.7" fill="#ef4444"/>
-              <circle class="ornament-ball ornament-d6" cx="62" cy="77" r="1.6" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d6" cx="62" cy="77" r="1.6" fill="#ef4444"/>
 
               <!-- 閃爍雪白珍珠點與飄浮小雪點 -->
               <circle class="ornament-ball ornament-d3" cx="65" cy="44" r="1.6" fill="#ffffff"/>
