@@ -285,15 +285,15 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
-    /* 控制區卡片一（上方設定：溫潤絲絨聖誕酒紅漸層＋細緻燙金內線，無冷藍、與下方清楚分開） */
+    /* 控制區卡片一（上方設定：深邃墨松綠暖金漸層，比下方流程卡更深以清楚區隔） */
     .host-panel-settings {
       background:
-        radial-gradient(circle at 90% 0%, rgba(253, 224, 71, 0.18) 0%, transparent 55%),
-        linear-gradient(165deg, #7c222c 0%, #57151d 100%);
+        radial-gradient(circle at 90% 0%, rgba(242, 223, 166, 0.12) 0%, transparent 52%),
+        linear-gradient(165deg, #16362b 0%, #0d231b 100%);
       box-shadow:
-        0 20px 44px -12px rgba(0, 0, 0, 0.48),
-        inset 0 0 0 1px rgba(247, 231, 180, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 20px 44px -12px rgba(0, 0, 0, 0.54),
+        inset 0 0 0 1px rgba(247, 231, 180, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
     /* 控制區卡片二（下方流程：復古松針綠暖金漸層＋細緻燙金內線） */
@@ -749,138 +749,320 @@
       <svg class="reveal-glitter w-3 h-3 top-7 right-8" style="animation-delay: -0.4s;" viewBox="0 0 24 24" fill="#d4af37" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
       <svg class="reveal-glitter w-2 h-2 top-14 right-15" style="animation-delay: -1.3s;" viewBox="0 0 24 24" fill="#ca8a04" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
 
-      <!-- 精緻無框發光聖誕樹 SVG -->
+      <!-- 首頁精緻手繪暖光風綠色聖誕樹 SVG（暖黃背光、圓潤黃星、粉紫緞帶、發光燈球、紅襪子與格子木盆，皆具柔和閃爍動畫） -->
       <div class="flex justify-center pt-1">
-        <svg class="tree-glam-svg w-16 h-16 sm:w-[72px] sm:h-[72px]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕樹">
+        <svg id="gateTreeSvg" class="tree-glam-svg w-40 h-40 sm:w-44 sm:h-44 cursor-pointer overflow-visible" viewBox="0 0 220 225" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕樹">
           <defs>
-            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
-              <stop offset="55%" stop-color="#fde047" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+            <!-- 樹身後方柔和暖黃光暈 -->
+            <radialGradient id="cozyTreeAura" cx="50%" cy="46%" r="48%">
+              <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.92"/>
+              <stop offset="52%" stop-color="#fde68a" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
             </radialGradient>
-            <linearGradient id="treeTop" x1="60" y1="22" x2="60" y2="54" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#228056"/>
-              <stop offset="100%" stop-color="#114930"/>
+            <!-- 木盆底部柔和陰影 -->
+            <radialGradient id="cozyPotShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#5c3a21" stop-opacity="0.42"/>
+              <stop offset="68%" stop-color="#7c5233" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#7c5233" stop-opacity="0"/>
+            </radialGradient>
+            <!-- 溫潤手繪松綠葉層漸層 -->
+            <linearGradient id="cozyPineMain" x1="110" y1="42" x2="110" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4ba662"/>
+              <stop offset="45%" stop-color="#35864f"/>
+              <stop offset="100%" stop-color="#22663b"/>
             </linearGradient>
-            <linearGradient id="treeMid" x1="60" y1="42" x2="60" y2="78" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1b6e48"/>
-              <stop offset="100%" stop-color="#0d3c27"/>
+            <linearGradient id="cozyPineHighlight" x1="92" y1="44" x2="128" y2="164" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6cc27c" stop-opacity="0.65"/>
+              <stop offset="60%" stop-color="#3d9157" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#1f5934" stop-opacity="0"/>
             </linearGradient>
-            <linearGradient id="treeBot" x1="60" y1="64" x2="60" y2="100" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#165d3b"/>
-              <stop offset="100%" stop-color="#092b1c"/>
+            <!-- 格子花盆與樹幹漸層 -->
+            <linearGradient id="cozyPotGrad" x1="110" y1="175" x2="110" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#cfa67a"/>
+              <stop offset="60%" stop-color="#ba8d5f"/>
+              <stop offset="100%" stop-color="#9c7045"/>
             </linearGradient>
-            <linearGradient id="goldStar" x1="60" y1="6" x2="60" y2="28" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fffbeb"/>
-              <stop offset="50%" stop-color="#facc15"/>
-              <stop offset="100%" stop-color="#b45309"/>
+            <linearGradient id="cozyTrunkGrad" x1="110" y1="160" x2="110" y2="178" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8c7d55"/>
+              <stop offset="100%" stop-color="#a8996c"/>
             </linearGradient>
+            <!-- 粉紫繞樹緞帶 -->
+            <linearGradient id="cozyRibbonGrad" x1="65" y1="60" x2="155" y2="156" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f7d5e6"/>
+              <stop offset="50%" stop-color="#ecc0d8"/>
+              <stop offset="100%" stop-color="#dfb1cb"/>
+            </linearGradient>
+            <!-- 頂部圓潤黃星 -->
+            <linearGradient id="cozyTopStarGrad" x1="110" y1="12" x2="110" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="45%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#eab308"/>
+            </linearGradient>
+            <!-- 暖黃與橘金小燈球 -->
+            <radialGradient id="bulbCream" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#fef9c3"/>
+              <stop offset="100%" stop-color="#e7db9b"/>
+            </radialGradient>
+            <radialGradient id="bulbAmber" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </radialGradient>
           </defs>
-          <circle cx="60" cy="18" r="16" fill="url(#starGlow)"/>
-          <rect x="54" y="96" width="12" height="13" rx="3" fill="#6b3e26"/>
-          <path d="M60 58L95 97H25L60 58Z" fill="url(#treeBot)" stroke="#d4af37" stroke-width="1.3" stroke-linejoin="round"/>
-          <path d="M60 40L87 76H33L60 40Z" fill="url(#treeMid)" stroke="#e8c766" stroke-width="1.3" stroke-linejoin="round"/>
-          <path d="M60 23L79 52H41L60 23Z" fill="url(#treeTop)" stroke="#f7e7b4" stroke-width="1.3" stroke-linejoin="round"/>
-          <path d="M47 44Q60 51 73 44" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>
-          <path d="M39 66Q60 75 81 65" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
-          <path d="M31 87Q60 97 89 86" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
-          <circle class="ornament-ball ornament-d1" style="color:#ef4444" cx="54" cy="42" r="3" fill="#ef4444"/>
-          <circle class="ornament-ball ornament-d2" style="color:#ffffff" cx="66" cy="45" r="2.7" fill="#ffffff"/>
-          <circle class="ornament-ball ornament-d3" style="color:#facc15" cx="48" cy="64" r="3.1" fill="#facc15"/>
-          <circle class="ornament-ball ornament-d4" style="color:#ef4444" cx="61" cy="67" r="3.2" fill="#dc2626"/>
-          <circle class="ornament-ball ornament-d5" style="color:#ffffff" cx="74" cy="63" r="2.8" fill="#ffffff"/>
-          <circle class="ornament-ball ornament-d6" style="color:#ef4444" cx="42" cy="86" r="3.3" fill="#ef4444"/>
-          <circle class="ornament-ball ornament-d7" style="color:#ffffff" cx="55" cy="90" r="3" fill="#ffffff"/>
-          <circle class="ornament-ball ornament-d8" style="color:#facc15" cx="69" cy="88" r="3.3" fill="#facc15"/>
-          <circle class="ornament-ball ornament-d9" style="color:#ef4444" cx="81" cy="90" r="2.9" fill="#dc2626"/>
-          <path class="tree-star-top" d="M60 8L62.8 14.6L70 15.2L64.5 19.9L66.2 26.9L60 23.1L53.8 26.9L55.5 19.9L50 15.2L57.2 14.6L60 8Z" fill="url(#goldStar)" stroke="#fffbeb" stroke-width="0.9" stroke-linejoin="round"/>
+
+          <!-- 柔和暖黃背景光暈與底部木盆陰影 -->
+          <circle cx="110" cy="108" r="98" fill="url(#cozyTreeAura)"/>
+          <ellipse cx="110" cy="206" rx="68" ry="16" fill="url(#cozyPotShadow)"/>
+
+          <!-- 樹幹 -->
+          <rect x="100" y="160" width="20" height="19" rx="3" fill="url(#cozyTrunkGrad)"/>
+
+          <!-- 棕色格子花盆 -->
+          <rect x="78" y="175" width="64" height="35" rx="6" fill="url(#cozyPotGrad)"/>
+          <g stroke="#8c5828" stroke-width="2" opacity="0.82">
+            <line x1="79" y1="186" x2="141" y2="186"/>
+            <line x1="79" y1="198" x2="141" y2="198"/>
+            <line x1="94" y1="176" x2="94" y2="209"/>
+            <line x1="110" y1="176" x2="110" y2="209"/>
+            <line x1="126" y1="176" x2="126" y2="209"/>
+          </g>
+          <rect x="78" y="175" width="64" height="35" rx="6" stroke="#a67343" stroke-width="1.2" opacity="0.5"/>
+
+          <!-- 圓潤蓬鬆五層手繪松樹主體 -->
+          <path d="M110 40
+                   C116 40 129 64 146 77
+                   C152 81 149 87 137 87
+                   C131 87 126 86 123 86
+                   C134 96 151 106 160 112
+                   C166 116 163 123 148 123
+                   C141 123 134 122 130 121
+                   C144 131 166 140 176 145
+                   C183 149 180 156 163 156
+                   C155 156 146 154 141 153
+                   C153 160 164 164 170 167
+                   C176 170 172 175 154 175
+                   C134 175 122 174 110 174
+                   C98 174 86 175 66 175
+                   C48 175 44 170 50 167
+                   C56 164 67 160 79 153
+                   C74 154 65 156 57 156
+                   C40 156 37 149 44 145
+                   C54 140 76 131 90 121
+                   C86 122 79 123 72 123
+                   C57 123 54 116 60 112
+                   C69 106 86 96 97 86
+                   C94 86 89 87 83 87
+                   C71 87 68 81 74 77
+                   C91 64 104 40 110 40 Z"
+                fill="url(#cozyPineMain)"/>
+
+          <!-- 柔和葉片光澤層次 -->
+          <path d="M110 43 C115 47 125 65 138 76 C125 79 116 80 110 80 C102 80 91 79 81 76 C95 65 105 47 110 43 Z" fill="url(#cozyPineHighlight)"/>
+          <path d="M110 86 C126 95 142 106 151 113 C135 117 122 117 110 117 C96 117 81 116 68 113 C79 105 94 95 110 86 Z" fill="url(#cozyPineHighlight)" opacity="0.85"/>
+          <path d="M110 122 C130 132 152 141 165 147 C144 151 126 151 110 151 C92 151 73 150 55 147 C68 140 90 132 110 122 Z" fill="url(#cozyPineHighlight)" opacity="0.72"/>
+
+          <!-- 淡粉紫斜繞緞帶（帶柔和陰影線） -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M123 57 C115 68 100 79 86 86" stroke="#a66f8c" stroke-width="5.2" opacity="0.45"/>
+            <path d="M123 56 C115 67 100 78 86 85" stroke="url(#cozyRibbonGrad)" stroke-width="3.6"/>
+
+            <path d="M88 92 C106 105 129 117 148 124" stroke="#a66f8c" stroke-width="5.4" opacity="0.45"/>
+            <path d="M88 91 C106 104 129 116 148 123" stroke="url(#cozyRibbonGrad)" stroke-width="3.8"/>
+
+            <path d="M141 102 C133 118 110 138 83 150" stroke="#a66f8c" stroke-width="5.4" opacity="0.45"/>
+            <path d="M141 101 C133 117 110 137 83 149" stroke="url(#cozyRibbonGrad)" stroke-width="3.8"/>
+
+            <path d="M83 150 C105 155 130 160 153 162" stroke="#a66f8c" stroke-width="5.2" opacity="0.45"/>
+            <path d="M83 149 C105 154 130 159 153 161" stroke="url(#cozyRibbonGrad)" stroke-width="3.6"/>
+          </g>
+
+          <!-- 左下樹枝掛著的可愛紅橘白條紋聖誕襪 -->
+          <g transform="translate(50, 152) rotate(5)">
+            <path d="M0 -8 C0 -11 3 -11 3 -8 V-2" stroke="#d9c6a3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M-5 -2 H9 V14 C9 21 3 25 -4 25 C-10 25 -14 21 -13 16 C-12 12 -8 10 -5 10 Z" fill="#cf451e" stroke="#a83314" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M-5 1.5 H9" stroke="#fffbeb" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M-5 5.5 H9" stroke="#fffbeb" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- 閃爍暖黃與橘金燈球（各自不同步閃爍） -->
+          <circle class="ornament-ball ornament-d1" cx="96" cy="58" r="5.2" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d4" cx="129" cy="65" r="5.4" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d2" cx="79" cy="76" r="4.6" fill="url(#bulbAmber)"/>
+          <circle class="ornament-ball ornament-d6" cx="144" cy="79" r="4.8" fill="url(#bulbAmber)"/>
+
+          <circle class="ornament-ball ornament-d3" cx="82" cy="99" r="5" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d7" cx="149" cy="112" r="5.2" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d5" cx="67" cy="117" r="4.8" fill="url(#bulbAmber)"/>
+
+          <circle class="ornament-ball ornament-d8" cx="84" cy="142" r="5.4" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d2" cx="143" cy="146" r="5.2" fill="url(#bulbCream)"/>
+          <circle class="ornament-ball ornament-d9" cx="166" cy="138" r="4.8" fill="url(#bulbAmber)"/>
+          <circle class="ornament-ball ornament-d1" cx="70" cy="166" r="5" fill="url(#bulbAmber)"/>
+
+          <!-- 樹身與周圍閃耀小四芒星 -->
+          <path class="ornament-ball ornament-d5" d="M89 72 L90.4 75.2 L93.6 76.6 L90.4 78 L89 81.2 L87.6 78 L84.4 76.6 L87.6 75.2 Z" fill="#fef08a"/>
+          <path class="ornament-ball ornament-d2" d="M123 82 L124.5 85.5 L128 87 L124.5 88.5 L123 92 L121.5 88.5 L118 87 L121.5 85.5 Z" fill="#fef9c3"/>
+          <path class="ornament-ball ornament-d7" d="M86 116 L87.4 119.2 L90.6 120.6 L87.4 122 L86 125.2 L84.6 122 L81.4 120.6 L84.6 119.2 Z" fill="#fef08a"/>
+          <path class="ornament-ball ornament-d4" d="M128 142 L129.6 145.6 L133.2 147.2 L129.6 148.8 L128 152.4 L126.4 148.8 L122.8 147.2 L126.4 145.6 Z" fill="#fef9c3"/>
+          <path class="ornament-ball ornament-d6" d="M84 162 L85.3 165 L88.3 166.3 L85.3 167.6 L84 170.6 L82.7 167.6 L79.7 166.3 L82.7 165 Z" fill="#fef08a"/>
+          <path class="ornament-ball ornament-d3" d="M155 166 L156.5 169.4 L160 170.9 L156.5 172.4 L155 175.8 L153.5 172.4 L150 170.9 L153.5 169.4 Z" fill="#fef9c3"/>
+
+          <!-- 樹旁飄浮微光小星 -->
+          <path class="ornament-ball ornament-d8" d="M140 31 L141.1 33.6 L143.7 34.7 L141.1 35.8 L140 38.4 L138.9 35.8 L136.3 34.7 L138.9 33.6 Z" fill="#fde047"/>
+          <path class="ornament-ball ornament-d1" d="M36 96 L37 98.4 L39.4 99.4 L37 100.4 L36 102.8 L35 100.4 L32.6 99.4 L35 98.4 Z" fill="#fde047"/>
+          <path class="ornament-ball ornament-d9" d="M188 94 L189.1 96.6 L191.7 97.7 L189.1 98.8 L188 101.4 L186.9 98.8 L184.3 97.7 L186.9 96.6 Z" fill="#fde047"/>
+          <path class="ornament-ball ornament-d5" d="M58 186 L59 188.4 L61.4 189.4 L59 190.4 L58 192.8 L57 190.4 L54.6 189.4 L57 188.4 Z" fill="#fde047"/>
+
+          <!-- 頂部圓潤閃亮黃色五角星 -->
+          <g class="tree-star-top">
+            <path d="M110 13
+                     C112.2 13 114.2 21.5 115.6 22.8
+                     C117 24.1 125.6 23.6 126.4 25.8
+                     C127.2 28 120.2 32.8 119.7 34.6
+                     C119.2 36.4 122.4 44.3 120.4 45.6
+                     C118.4 46.9 112 41.6 110 41.6
+                     C108 41.6 101.6 46.9 99.6 45.6
+                     C97.6 44.3 100.8 36.4 100.3 34.6
+                     C99.8 32.8 92.8 28 93.6 25.8
+                     C94.4 23.6 103 24.1 104.4 22.8
+                     C105.8 21.5 107.8 13 110 13 Z"
+                  fill="url(#cozyTopStarGrad)" stroke="#facc15" stroke-width="1.2" stroke-linejoin="round"/>
+            <ellipse cx="107.5" cy="24.5" rx="2.8" ry="1.6" transform="rotate(-24 107.5 24.5)" fill="#ffffff" opacity="0.72"/>
+          </g>
         </svg>
       </div>
 
       <div class="space-y-1.5">
-        <p class="font-serif-gala text-lg font-bold text-[#a16207] tracking-[0.18em]">2026 久違了</p>
-        <h1 class="text-2xl font-black text-emerald-950 tracking-wide">番薯聖誕交換禮物大會</h1>
+        <p class="font-serif-gala text-lg sm:text-xl font-bold text-[#a16207] tracking-[0.2em]">2026 久違了</p>
+        <h1 class="text-xl sm:text-2xl font-black text-emerald-950 tracking-wide">番薯聖誕交換禮物大會</h1>
       </div>
 
-      <div class="space-y-3.5 pt-1">
-        <input id="gatePwdInput" type="password" inputmode="numeric" maxlength="6" placeholder="輸入入場密碼" class="w-full text-center tracking-widest text-xl font-black px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none bg-white shadow-inner" />
-        <p id="gateErrorMsg" class="hidden text-xs font-bold text-red-600">入場密碼錯誤，請再試一次！</p>
-        <button id="gateEnterBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#a61c26] via-[#941720] to-[#78121a] hover:from-[#b8202b] hover:to-[#8a151e] text-[#fef9c3] font-black text-base shadow-[0_8px_20px_-4px_rgba(158,27,36,0.5)] btn-press tracking-wider">進入活動</button>
+      <div class="space-y-3 pt-1">
+        <input id="gatePwdInput" type="password" inputmode="numeric" maxlength="10" placeholder="輸入入場密碼" class="w-full text-center tracking-[0.22em] text-lg font-black px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none bg-white shadow-inner" />
+        <p id="gateErrorMsg" class="hidden text-xs font-black text-red-600">密碼錯誤，請重新輸入！</p>
+        <button id="gateEnterBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#a61c26] via-[#941720] to-[#78121a] hover:from-[#b8202b] hover:to-[#8a151e] text-[#fef9c3] font-black text-base shadow-[0_8px_20px_-4px_rgba(158,27,36,0.5)] btn-press tracking-widest">
+          進入活動
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. 主畫面頂部導覽列（還原蘇格蘭格紋＋照片同款雪白毛氈聖誕樹） ==================== -->
-  <header id="mainHeader" class="hidden sticky top-0 z-30 glass-header px-3 sm:px-5 py-2.5 overflow-visible">
-    <div class="max-w-lg mx-auto">
-      <!-- 第一列：左側雪白層次毛氈聖誕樹（隱藏控制台入口）＋清楚雙行大標 ＋ 右側個人無框紅底標籤與音效鈕 -->
+  <!-- ==================== 2. 頂部固定導覽列（經典蘇格蘭格紋） ==================== -->
+  <header id="mainHeader" class="hidden sticky top-0 z-30 glass-header">
+    <div class="max-w-lg mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3">
+      <!-- 第一列：左側立體剪紙白色聖誕樹（隱藏控制台入口）＋清楚雙行大標 ＋ 右側個人無框紅底標籤 -->
       <div class="flex items-center justify-between gap-2 w-full">
         <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
           <button id="hostTreeTrigger" type="button" aria-label="活動控制" class="shrink-0 p-0.5 rounded-xl focus:outline-none cursor-default">
-            <!-- 參考圖同款：立體層次雪白毛氈花瓣聖誕樹＋頂部亮金五角星＋彩色迷你小珠＋米白編織樹幹 -->
-            <svg class="w-11 h-11 sm:w-12 sm:h-12 overflow-visible" viewBox="-6 -6 132 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 參考圖同款：立體多層剪紙白色聖誕樹＋頂部閃爍白色八芒星＋鮮紅與珍珠圓點閃爍點綴 -->
+            <svg class="w-11 h-11 sm:w-12 sm:h-12 overflow-visible" viewBox="0 0 130 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
-                <radialGradient id="hdrWhiteStarGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
-                  <stop offset="55%" stop-color="#facc15" stop-opacity="0.45"/>
-                  <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+                <radialGradient id="paperStarHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                  <stop offset="55%" stop-color="#e2f1ec" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
                 </radialGradient>
-                <linearGradient id="feltWhite1" x1="60" y1="22" x2="60" y2="54" gradientUnits="userSpaceOnUse">
+                <linearGradient id="paperBackGrad" x1="65" y1="26" x2="65" y2="116" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e3eeea"/>
+                  <stop offset="55%" stop-color="#f2f7f5"/>
+                  <stop offset="100%" stop-color="#d5e3de"/>
+                </linearGradient>
+                <linearGradient id="paperMidGrad" x1="65" y1="26" x2="65" y2="116" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f5faf8"/>
+                  <stop offset="60%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#e2ece8"/>
+                </linearGradient>
+                <linearGradient id="paperFrontLeft" x1="48" y1="70" x2="65" y2="70" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="75%" stop-color="#f3efe9"/>
-                  <stop offset="100%" stop-color="#dfd9cf"/>
+                  <stop offset="100%" stop-color="#e8f0ed"/>
                 </linearGradient>
-                <linearGradient id="feltWhite2" x1="60" y1="42" x2="60" y2="76" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#fbf9f6"/>
-                  <stop offset="70%" stop-color="#ece6de"/>
-                  <stop offset="100%" stop-color="#d6cec2"/>
-                </linearGradient>
-                <linearGradient id="feltWhite3" x1="60" y1="62" x2="60" y2="96" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#f8f5f0"/>
-                  <stop offset="72%" stop-color="#e8e1d7"/>
-                  <stop offset="100%" stop-color="#cec5b7"/>
-                </linearGradient>
-                <linearGradient id="feltGoldStar" x1="60" y1="4" x2="60" y2="28" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#fffbeb"/>
-                  <stop offset="48%" stop-color="#facc15"/>
-                  <stop offset="100%" stop-color="#b45309"/>
+                <linearGradient id="paperFrontRight" x1="65" y1="70" x2="82" y2="70" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#f4f8f6"/>
                 </linearGradient>
               </defs>
 
-              <!-- 柔和暗影襯托整顆雪白毛氈樹 -->
-              <ellipse cx="60" cy="108" rx="28" ry="6" fill="rgba(6, 12, 24, 0.42)"/>
+              <!-- 柔和暗影襯托整顆立體白樹 -->
+              <ellipse cx="65" cy="126" rx="34" ry="6" fill="rgba(6, 12, 24, 0.42)"/>
 
-              <!-- 米白編織蕾絲樹幹 -->
-              <rect x="53" y="90" width="14" height="17" rx="3" fill="#f5efe6" stroke="#c8bfb0" stroke-width="1.2"/>
-              <path d="M56 92V106M60 92V106M64 92V106M54 96H66M54 101H66" stroke="#c5bba9" stroke-width="0.9" opacity="0.85"/>
+              <!-- 白色立體摺紙樹幹 -->
+              <rect x="57" y="112" width="16" height="14" rx="1.5" fill="#d9e5e0"/>
+              <rect x="61" y="112" width="8" height="14" fill="#f7faf9"/>
+              <line x1="65" y1="112" x2="65" y2="126" stroke="#c8d6d1" stroke-width="0.9"/>
 
-              <!-- 最底層：四瓣圓潤雪白毛氈花瓣 -->
-              <path d="M60 58 L95 85 C97 93 90 98 83 96 C78 99 71 99 67 95 C63 99 57 99 53 95 C49 99 42 99 37 96 C30 98 23 93 25 85 Z" fill="url(#feltWhite3)" stroke="#c7beb0" stroke-width="1.3" stroke-linejoin="round"/>
-              <!-- 底層瓣間柔和立體陰影線 -->
-              <path d="M44 76 C45 84 44 90 42 95 M60 72 C60 82 60 89 60 95 M76 76 C75 84 76 90 78 95" stroke="#bdb3a4" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+              <!-- 最底層：寬幅波浪剪紙輪廓 -->
+              <path d="M65 26
+                       L88 57 C90 60 87 63 82 61
+                       L96 79 C99 83 94 86 88 84
+                       L104 101 C107 104 103 108 97 106
+                       L112 115 C115 117 112 121 102 121
+                       C88 121 76 118 65 118
+                       C54 118 42 121 28 121
+                       C18 121 15 117 18 115
+                       L33 106 C27 108 23 104 26 101
+                       L42 84 C36 86 31 83 34 79
+                       L48 61 C43 63 40 60 42 57 Z"
+                    fill="url(#paperBackGrad)" stroke="rgba(160,185,176,0.55)" stroke-width="0.8"/>
 
-              <!-- 中層：三瓣圓潤雪白毛氈花瓣 -->
-              <path d="M60 40 L87 67 C89 75 82 80 75 78 C70 82 64 81 60 77 C56 81 50 82 45 78 C38 80 31 75 33 67 Z" fill="url(#feltWhite2)" stroke="#ccc4b7" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M51 58 C51 66 50 72 49 77 M69 58 C69 66 70 72 71 77" stroke="#c2b8a9" stroke-width="1.1" stroke-linecap="round" opacity="0.6"/>
+              <!-- 中層：立體內縮摺紙層（帶柔和層次陰影） -->
+              <path d="M65 26
+                       L81 59 C83 63 79 66 75 64
+                       L87 83 C89 87 84 90 79 88
+                       L94 106 C97 110 92 114 86 113
+                       L98 118 C95 121 82 121 65 119
+                       C48 121 35 121 32 118
+                       L44 113 C38 114 33 110 36 106
+                       L51 88 C46 90 41 87 43 83
+                       L55 64 C51 66 47 63 49 59 Z"
+                    fill="url(#paperMidGrad)" stroke="rgba(155,180,170,0.45)" stroke-width="0.8"/>
 
-              <!-- 頂層：雙瓣蓬鬆雪白毛氈樹尖 -->
-              <path d="M60 22 L78 51 C80 58 73 62 67 60 C63 63 57 63 53 60 C47 62 40 58 42 51 Z" fill="url(#feltWhite1)" stroke="#d6cfc4" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M60 36 C60 45 60 52 60 59" stroke="#cbc2b4" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+              <!-- 最前層：中央立體雙面摺紙樹脊 -->
+              <path d="M65 26
+                       L57 62 C55 66 57 68 59 67
+                       L52 88 C50 92 53 95 56 94
+                       L48 112 C46 117 54 120 65 119 Z"
+                    fill="url(#paperFrontLeft)"/>
+              <path d="M65 26
+                       L73 62 C75 66 73 68 71 67
+                       L78 88 C80 92 77 95 74 94
+                       L82 112 C84 117 76 120 65 119 Z"
+                    fill="url(#paperFrontRight)"/>
+              <line x1="65" y1="28" x2="65" y2="119" stroke="#d5e1dc" stroke-width="0.9" opacity="0.8"/>
 
-              <!-- 參考圖同款迷你彩色縫珠點綴 -->
-              <circle class="ornament-ball ornament-d1" cx="55" cy="44" r="2.2" fill="#f59e0b"/>
-              <circle class="ornament-ball ornament-d2" cx="66" cy="48" r="2.1" fill="#dc2626"/>
-              <circle class="ornament-ball ornament-d3" cx="46" cy="67" r="2.3" fill="#dc2626"/>
-              <circle class="ornament-ball ornament-d4" cx="61" cy="66" r="2.2" fill="#0ea5e9"/>
-              <circle class="ornament-ball ornament-d5" cx="74" cy="68" r="2.2" fill="#16a34a"/>
-              <circle class="ornament-ball ornament-d6" cx="37" cy="86" r="2.4" fill="#dc2626"/>
-              <circle class="ornament-ball ornament-d7" cx="52" cy="87" r="2.2" fill="#f59e0b"/>
-              <circle class="ornament-ball ornament-d8" cx="68" cy="88" r="2.3" fill="#16a34a"/>
-              <circle class="ornament-ball ornament-d9" cx="82" cy="86" r="2.2" fill="#f59e0b"/>
+              <!-- 參考圖同款：閃爍鮮紅圓點與潔白珍珠點綴 -->
+              <circle class="ornament-ball ornament-d1" cx="54" cy="49" r="2.2" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d4" cx="76" cy="50" r="2.1" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d2" cx="62" cy="54" r="2.5" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d6" cx="68" cy="63" r="2.6" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d3" cx="50" cy="76" r="2.4" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d7" cx="76" cy="73" r="2.6" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d5" cx="58" cy="95" r="2.6" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d8" cx="72" cy="94" r="2.5" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d2" cx="81" cy="89" r="2.3" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d9" cx="44" cy="112" r="2.6" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d4" cx="86" cy="112" r="2.6" fill="#f04438"/>
+              <circle class="ornament-ball ornament-d1" cx="69" cy="107" r="1.7" fill="#ef4444"/>
+              <circle class="ornament-ball ornament-d6" cx="62" cy="77" r="1.6" fill="#f04438"/>
 
-              <!-- 頂部閃耀亮金五角星 -->
-              <circle cx="60" cy="17" r="15" fill="url(#hdrWhiteStarGlow)"/>
-              <path class="tree-star-top" d="M60 6L63.1 13.2L70.8 13.9L64.9 19L66.7 26.6L60 22.5L53.3 26.6L55.1 19L49.2 13.9L56.9 13.2L60 6Z" fill="url(#feltGoldStar)" stroke="#fffbeb" stroke-width="1" stroke-linejoin="round"/>
+              <!-- 閃爍雪白珍珠點與飄浮小雪點 -->
+              <circle class="ornament-ball ornament-d3" cx="65" cy="44" r="1.6" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d7" cx="58" cy="66" r="1.5" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d2" cx="75" cy="61" r="1.5" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d5" cx="47" cy="90" r="1.6" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d9" cx="84" cy="99" r="1.6" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d4" cx="31" cy="114" r="1.7" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d8" cx="98" cy="114" r="1.7" fill="#ffffff"/>
+
+              <!-- 樹旁飄浮發光小白點 -->
+              <circle class="ornament-ball ornament-d1" cx="24" cy="48" r="2.2" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d5" cx="106" cy="42" r="2.4" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d3" cx="18" cy="84" r="1.8" fill="#ffffff"/>
+              <circle class="ornament-ball ornament-d7" cx="112" cy="82" r="2.0" fill="#ffffff"/>
+
+              <!-- 頂部俐落閃爍白色八芒星 -->
+              <circle cx="65" cy="15" r="14" fill="url(#paperStarHalo)"/>
+              <path class="tree-star-top" d="M65 3 L66.6 12.2 L74 7.5 L68.2 13.8 L77 15 L68.2 16.2 L74 22.5 L66.6 17.8 L65 27 L63.4 17.8 L56 22.5 L61.8 16.2 L53 15 L61.8 13.8 L56 7.5 L63.4 12.2 Z" fill="#ffffff"/>
             </svg>
           </button>
 
@@ -892,10 +1074,9 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <!-- 右上角無外框同色系酒紅名牌（搭配暖香檳金號碼球） -->
-          <div id="myUserBadge" style="display: none;" class="items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[140px] sm:max-w-[190px] shrink-0"></div>
-          <button id="soundToggleBtn" type="button" title="切換音效開關" class="w-8 h-8 rounded-full bg-transparent hover:bg-black/25 flex items-center justify-center text-base shrink-0 btn-press drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">🔊</button>
+        <div class="flex items-center justify-end shrink-0">
+          <!-- 右上角無外框同色系酒紅名牌（靠右對齊，搭配暖香檳金號碼球＋可愛人物圖示） -->
+          <div id="myUserBadge" style="display: none;" class="items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[175px] sm:max-w-[230px] shrink-0 cursor-pointer btn-press"></div>
         </div>
       </div>
     </div>
@@ -1214,10 +1395,6 @@
 
     <!-- ==================== 階段 1：成員秘密提示狀態 ==================== -->
     <section id="phase1Section" class="hidden space-y-2.5">
-      <div class="flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-emerald-100/80">
-        <span id="phase1JoinedMini">已加入 0 / 30 人 · 寫提示 0 / 30</span>
-        <span id="hintWallCountBadge" class="text-[10px] font-bold text-white/90 bg-white/10 px-2.5 py-0.5 rounded-full">未填寫 0 人</span>
-      </div>
       <div id="hintsList" class="space-y-2.5"></div>
     </section>
 
@@ -1229,8 +1406,7 @@
       </div>
 
       <div class="card-emerald-soft rounded-3xl p-5 sm:p-6 text-center space-y-5 relative overflow-hidden">
-        <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-200/15 text-[#f2dfa6] text-xs font-bold shadow-sm">大樂透開獎機</span>
+        <div id="phase2TopPillRow" class="flex items-center justify-end gap-2">
           <span id="topRedrawStatusBadge" class="text-[11px] font-black text-[#e8cb76] bg-black/25 px-2.5 py-0.5 rounded-full shadow-sm">可重抽 1 次</span>
         </div>
 
@@ -1291,10 +1467,8 @@
           <div class="decision-card-alive rounded-3xl p-6 bg-gradient-to-b from-[#fffdf8] via-[#f8f0e1] to-[#f0e2c6] text-[#1c2b24] shadow-[0_20px_44px_-12px_rgba(0,0,0,0.48)] space-y-2.5">
             <div class="flex items-center justify-center gap-2">
               <span id="decisionResultTypeTag" class="px-2.5 py-0.5 rounded-full bg-amber-900/10 text-amber-900 text-[11px] font-black">初抽禮物提示</span>
-              <span id="decisionRedrawRemainTag" class="px-2.5 py-0.5 rounded-full bg-emerald-900/10 text-emerald-900 text-[11px] font-black">剩餘重抽：1 次</span>
             </div>
             <p id="drawnHintText" class="text-2xl sm:text-3xl font-black text-[#1c2b24] whitespace-normal break-words leading-snug pt-1"></p>
-            <p id="decisionSubPrompt" class="text-xs sm:text-sm font-bold text-[#8a5d1c] leading-relaxed pt-1">收下或再抽一次？</p>
           </div>
           <div id="decisionButtonsRow" class="grid grid-cols-2 gap-3">
             <button id="redrawBtn" type="button" class="decision-btn-alt-left py-3.5 px-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-black text-sm sm:text-base shadow-lg btn-press">
@@ -1312,7 +1486,7 @@
           <div class="space-y-2">
             <p id="finalWonHint" class="text-sm sm:text-base font-bold text-emerald-100/95 whitespace-normal break-words leading-relaxed px-2"></p>
 
-            <div class="luxury-gift-stage relative w-56 h-56 sm:w-60 sm:h-60 mx-auto flex items-center justify-center select-none">
+            <div id="wonGiftBoxTapArea" title="點擊施放慶祝彩花" class="luxury-gift-stage relative w-56 h-56 sm:w-60 sm:h-60 mx-auto flex items-center justify-center select-none cursor-pointer">
               <svg class="w-full h-full" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <defs>
                   <radialGradient id="giftHalo" cx="50%" cy="54%" r="48%">
@@ -2048,6 +2222,43 @@
         });
       },
 
+      // 參加者按下「停止」時的清脆機械卡榫＋輕快鈴聲
+      playStopLatch() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.075);
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+        this.playBellNote(987.77, 0.04, 0.16, 0.2, "sine", true);
+      },
+
+      // 參加者點擊名牌或趣味小物件時的可愛叮咚音效
+      playCuteChime() {
+        if (this.muted) return;
+        this.unlock();
+        this.playBellNote(880.00, 0.00, 0.12, 0.17, "sine", true);
+        this.playBellNote(1318.51, 0.07, 0.20, 0.18, "sine", true);
+      },
+
+      // 參加者點擊門禁聖誕樹時的閃亮星星音樂盒音
+      playTreeTwinkle() {
+        if (this.muted) return;
+        this.unlock();
+        [1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) => {
+          this.playBellNote(f, i * 0.055, 0.26, 0.16, "sine", true);
+        });
+      },
+
       playExportSuccess() {
         if (this.muted) return;
         this.unlock();
@@ -2340,7 +2551,54 @@
     ["touchstart", "pointerdown", "click"].forEach(evt => {
       document.addEventListener(evt, () => SoundFX.unlock(), { passive: true });
     });
-    document.getElementById("soundToggleBtn").addEventListener("click", () => SoundFX.toggleMute());
+    const soundToggleBtnEl = document.getElementById("soundToggleBtn");
+    if (soundToggleBtnEl) {
+      soundToggleBtnEl.addEventListener("click", () => SoundFX.toggleMute());
+    }
+
+    // 可愛微笑小人物頭像 SVG（右上角個人紅底名牌專用）
+    const CUTE_PERSON_BADGE_SVG = `
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M5.5 20.5C5.5 16.9 8.4 14.5 12 14.5C15.6 14.5 18.5 16.9 18.5 20.5C18.5 21.3 17.8 22 17 22H7C6.2 22 5.5 21.3 5.5 20.5Z" fill="#fffbeb"/>
+        <circle cx="12" cy="9" r="5.5" fill="#fffbeb"/>
+        <circle cx="10.1" cy="8.7" r="0.95" fill="#5c161e"/>
+        <circle cx="13.9" cy="8.7" r="0.95" fill="#5c161e"/>
+        <ellipse cx="8.6" cy="10.1" rx="1.05" ry="0.6" fill="#fda4af"/>
+        <ellipse cx="15.4" cy="10.1" rx="1.05" ry="0.6" fill="#fda4af"/>
+        <path d="M10.7 10.6C11.2 11.3 12.8 11.3 13.3 10.6" stroke="#5c161e" stroke-width="1.05" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // 參加者趣味互動音效：點擊門禁聖誕樹、右上個人名牌與抽中大禮物盒
+    const gateTreeSvgEl = document.getElementById("gateTreeSvg");
+    if (gateTreeSvgEl) {
+      gateTreeSvgEl.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playTreeTwinkle();
+      });
+    }
+    const myUserBadgeEl = document.getElementById("myUserBadge");
+    if (myUserBadgeEl) {
+      myUserBadgeEl.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playCuteChime();
+      });
+    }
+    const wonGiftBoxTapEl = document.getElementById("wonGiftBoxTapArea");
+    if (wonGiftBoxTapEl) {
+      wonGiftBoxTapEl.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playCelebrationSparkle();
+        if (typeof confetti === "function") {
+          confetti({
+            particleCount: 42,
+            spread: 60,
+            origin: { y: 0.6 },
+            colors: ["#fde047", "#d4af37", "#dc2626", "#ffffff"]
+          });
+        }
+      });
+    }
 
     // ==================== 3. 通用 UI 與名字高亮統一樣式工具 ====================
     let toastTimer = null;
@@ -2366,25 +2624,33 @@
     }
 
     let confirmCallback = null;
-    function showConfirm(msg, onConfirm, okText = "確定", cancelText = "取消") {
+    let confirmSilentMode = false;
+    function showConfirm(msg, onConfirm, okText = "確定", cancelText = "取消", silent = false) {
       document.getElementById("confirmMessage").textContent = msg;
       document.getElementById("confirmOkBtn").textContent = okText;
       document.getElementById("confirmCancelBtn").textContent = cancelText;
       confirmCallback = onConfirm;
+      confirmSilentMode = !!silent;
       document.getElementById("confirmModal").classList.remove("hidden");
     }
     document.getElementById("confirmCancelBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      SoundFX.playButtonPop();
+      if (!confirmSilentMode) {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+      }
       document.getElementById("confirmModal").classList.add("hidden");
       confirmCallback = null;
+      confirmSilentMode = false;
     });
     document.getElementById("confirmOkBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      SoundFX.playButtonPop();
+      if (!confirmSilentMode) {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+      }
       document.getElementById("confirmModal").classList.add("hidden");
       const fn = confirmCallback;
       confirmCallback = null;
+      confirmSilentMode = false;
       if (typeof fn === "function") await fn();
     });
 
@@ -2501,7 +2767,7 @@
 
     document.getElementById("yourTurnGoBtn").addEventListener("click", () => {
       SoundFX.unlock();
-      SoundFX.playButtonPop();
+      SoundFX.playCrispConfirm();
       document.getElementById("yourTurnModal").classList.add("hidden");
       const machine = document.getElementById("phase2Section");
       if (machine) machine.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2623,6 +2889,7 @@
     let editingTargetSlotId = null;
     let lastNotifiedTurnKey = "";
     let serverTimeOffsetMs = 0;
+    let lastHostActionTs = 0;
 
     function formatDrawTime() {
       const d = new Date();
@@ -2771,10 +3038,10 @@
       });
     }
 
-    function ensureCloudOnline() {
+    function ensureCloudOnline(silent = false) {
       if (isLocalMode) return true;
       if (!isCloudOnline || !db || !roomRef) {
-        SoundFX.playWarningBoop();
+        if (!silent) SoundFX.playWarningBoop();
         showToast("🔴 雲端連線中斷，請確認網路連線後重試");
         return false;
       }
@@ -2989,7 +3256,9 @@
                 SoundFX.playRevealFanfare();
                 launchRevealConfetti();
               } else if (prevPhase !== state.phase || prevRound !== state.voteRound) {
-                SoundFX.playPhaseChange();
+                if (Date.now() - lastHostActionTs > 2500) {
+                  SoundFX.playPhaseChange();
+                }
               }
             }
           }
@@ -3029,7 +3298,9 @@
           SoundFX.playRevealFanfare();
           launchRevealConfetti();
         } else if (prevPhase !== state.phase || prevRound !== state.voteRound) {
-          SoundFX.playPhaseChange();
+          if (Date.now() - lastHostActionTs > 2500) {
+            SoundFX.playPhaseChange();
+          }
         }
         renderOnlinePresenceUI();
         renderAll();
@@ -3295,6 +3566,7 @@
 
       wheelCanvas.style.transition = "transform 5.8s cubic-bezier(0.11, 0.89, 0.15, 1)";
       wheelCanvas.style.transform = `rotate(${wheelRotationDeg}deg)`;
+      SoundFX.playButtonPop();
       SoundFX.playWheelSpin();
 
       const resetWheelUI = () => {
@@ -3407,14 +3679,14 @@
 
           spinBtn.textContent = `${assignedId} 號`;
           poolTextEl.textContent = `🎉 恭喜抽中 ${assignedId} 號！`;
-          updateMyPresence(true);
-          // 鎖定號碼當下立即亮出右上角無框紅底個人名牌
+          // 鎖定號碼當下立即亮出右上角無框紅底個人名牌（含可愛人物圖示）
           const liveBadge = document.getElementById("myUserBadge");
           if (liveBadge) {
             liveBadge.style.display = "inline-flex";
-            liveBadge.className = "items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[140px] sm:max-w-[190px] shrink-0";
+            liveBadge.className = "items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[175px] sm:max-w-[230px] shrink-0 cursor-pointer btn-press";
             liveBadge.innerHTML = `
               <span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-[#e5c36a] text-[#1b2b23] font-black text-[11px] shrink-0 shadow-sm">${fmtNum(assignedId)}</span>
+              ${CUTE_PERSON_BADGE_SVG}
               <span class="text-xs sm:text-sm font-black text-white truncate drop-shadow-sm">${escapeHtml(rawName)}</span>
             `;
           }
@@ -4103,6 +4375,7 @@
       isLottoRolling = false;
       lottoAnimStage = "dropping";
       SoundFX.stopContinuousLottoRoll();
+      SoundFX.playStopLatch();
       renderAll();
 
       try {
@@ -4427,9 +4700,10 @@
 
       if (isRegistered) {
         badgeEl.style.display = "inline-flex";
-        badgeEl.className = "items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[140px] sm:max-w-[190px] shrink-0";
+        badgeEl.className = "items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[175px] sm:max-w-[230px] shrink-0 cursor-pointer btn-press";
         badgeEl.innerHTML = `
           <span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-[#e5c36a] text-[#1b2b23] font-black text-[11px] shrink-0 shadow-sm">${fmtNum(me.ownSlotId)}</span>
+          ${CUTE_PERSON_BADGE_SVG}
           <span class="text-xs sm:text-sm font-black text-white truncate drop-shadow-sm">${escapeHtml(me.name)}</span>
         `;
       } else if (isViewingSpectator) {
@@ -4666,12 +4940,12 @@
           const p3Btn = document.getElementById("phase3LuxuryBtn");
           if (hasFilled) {
             p3Title.textContent = "已完成開箱登記";
-            document.getElementById("phase3LuxurySubtext").innerHTML = `${highlightNameDark(me.name)} 已登記 <span class="w-7 h-7 rounded-full inline-flex items-center justify-center btn-crimson-unified text-xs font-black align-middle mx-0.5 shadow">${fmtNum(me.wonSlotId)}</span> 號：「${escapeHtml(wonSlot.gift)}」`;
+            document.getElementById("phase3LuxurySubtext").innerHTML = `${highlightNameDark(me.name)} 已登記 <span class="w-7 h-7 rounded-full inline-flex items-center justify-center btn-crimson-unified text-xs font-black align-middle mx-0.5 shadow">${fmtNum(me.wonSlotId)}</span> 號禮物：「${escapeHtml(wonSlot.gift)}」`;
             p3Btn.textContent = "✏️ 修改禮物內容";
             p3Btn.className = "w-full py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-[#f2dfa6] font-black text-sm shadow btn-press tracking-wide";
           } else {
             p3Title.textContent = "登記收到的禮物";
-            document.getElementById("phase3LuxurySubtext").innerHTML = `${highlightNameDark(me.name)} 抽中 <span class="w-7 h-7 rounded-full inline-flex items-center justify-center btn-crimson-unified text-xs font-black align-middle mx-0.5 shadow">${fmtNum(me.wonSlotId)}</span> 號`;
+            document.getElementById("phase3LuxurySubtext").innerHTML = `${highlightNameDark(me.name)} 抽中 <span class="w-7 h-7 rounded-full inline-flex items-center justify-center btn-crimson-unified text-xs font-black align-middle mx-0.5 shadow">${fmtNum(me.wonSlotId)}</span> 號禮物`;
             p3Btn.textContent = "填寫禮物內容";
             p3Btn.className = "w-full py-3.5 rounded-2xl btn-gold-unified font-black text-base shadow-lg btn-press tracking-wide";
           }
@@ -4712,7 +4986,10 @@
       if (p1MiniEl) {
         p1MiniEl.textContent = `已加入 ${joinedSlots.length} / ${state.slotCount} 人 · 寫提示 ${filledCount} / ${state.slotCount}`;
       }
-      document.getElementById("hintWallCountBadge").textContent = `未填寫 ${unfilledCount} 人`;
+      const hintWallBadgeEl = document.getElementById("hintWallCountBadge");
+      if (hintWallBadgeEl) {
+        hintWallBadgeEl.textContent = `未填寫 ${unfilledCount} 人`;
+      }
 
       const listEl = document.getElementById("hintsList");
       if (joinedSlots.length === 0) {
@@ -4837,10 +5114,17 @@
       const capsuleStage = document.getElementById("lottoCapsuleOpenStage");
       const decisionBox = document.getElementById("lotteryDecisionBox");
       const resultBox = document.getElementById("lotteryResultBox");
+      const topPillRow = document.getElementById("phase2TopPillRow");
       const topRedrawBadge = document.getElementById("topRedrawStatusBadge");
       const drawBtn = document.getElementById("drawTicketBtn");
       const undrawnSlots = allSlots.filter(s => s.ownerDeviceId && !s.drawn && !s.lockedByDeviceId);
       const isLastSingleBall = isMyTurn && undrawnUsers.length <= 1 && undrawnSlots.length <= 1;
+
+      const hideTopRedrawPill = Boolean((me && me.wonSlotId && lottoAnimStage !== "confirming") || (undrawnUsers.length === 0 && allUsersArr.length > 0));
+      if (topPillRow) {
+        if (hideTopRedrawPill) topPillRow.classList.add("hidden");
+        else topPillRow.classList.remove("hidden");
+      }
 
       if (!me || !me.ownSlotId) {
         topRedrawBadge.textContent = "旁觀中";
@@ -4918,11 +5202,13 @@
 
         const candSlot = state.slots[pendingSlotId];
         document.getElementById("decisionResultTypeTag").textContent = me.redrawUsed ? "重抽最終結果" : "初抽禮物提示";
-        document.getElementById("decisionRedrawRemainTag").textContent = me.redrawUsed ? "剩餘重抽：0 次" : "剩餘重抽：1 次";
+        const remainTagEl = document.getElementById("decisionRedrawRemainTag");
+        if (remainTagEl) remainTagEl.textContent = me.redrawUsed ? "剩餘重抽：0 次" : "剩餘重抽：1 次";
         document.getElementById("drawnHintText").textContent = `「${(candSlot && candSlot.hint) ? candSlot.hint : '神祕禮物'}」`;
 
         const redrawBtn = document.getElementById("redrawBtn");
         const confirmBtn = document.getElementById("confirmTicketBtn");
+        const subPromptEl = document.getElementById("decisionSubPrompt");
         const eligibleForRedraw = getServerEligiblePool(state, deviceId, me.ownSlotId, pendingSlotId)
           .filter(s => s.id !== pendingSlotId);
 
@@ -4935,9 +5221,9 @@
           if (lottoAnimStage !== "confirming") {
             confirmBtn.textContent = "就決定是它！";
           }
-          document.getElementById("decisionSubPrompt").textContent = me.redrawUsed
-            ? "請收下這份禮物！"
-            : "請收下這份驚喜！";
+          if (subPromptEl) {
+            subPromptEl.textContent = me.redrawUsed ? "請收下這份禮物！" : "請收下這份驚喜！";
+          }
           if (lottoAnimStage !== "confirming") {
             SoundFX.startDecisionLoop("locked");
           }
@@ -4951,7 +5237,7 @@
             confirmBtn.textContent = "就決定是它！";
           }
           document.getElementById("decisionButtonsRow").className = "grid grid-cols-2 gap-3";
-          document.getElementById("decisionSubPrompt").textContent = "收下或再抽一次？";
+          if (subPromptEl) subPromptEl.textContent = "收下或再抽一次？";
           if (lottoAnimStage !== "confirming") {
             SoundFX.startDecisionLoop("alt");
           }
@@ -5578,24 +5864,21 @@
       }
     }
 
-    // 暫停／放行抽獎切換
+    // 暫停／放行抽獎切換（控制區全程靜音）
     document.getElementById("hostToggleLottoPauseBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       const nextPaused = !state.lotteryPaused;
       const ok = await mutateRoom((data) => {
         data.lotteryPaused = nextPaused;
         return true;
       });
       if (ok) {
-        SoundFX.playCrispConfirm();
         showToast(nextPaused ? "⏸ 已暫停抽獎" : "▶ 已開放繼續抽獎");
       }
     });
 
     document.getElementById("hostAutoPauseCheckbox").addEventListener("change", async (e) => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       const nextVal = !!e.target.checked;
       await mutateRoom((data) => {
         data.autoPauseAfterDraw = nextVal;
@@ -5649,10 +5932,9 @@
       });
     }
 
-    // 左上角動態聖誕樹連點兩下解鎖控制區
+    // 左上角動態聖誕樹連點兩下解鎖控制區（全程靜音）
     let lastTreeTapTime = 0;
     document.getElementById("hostTreeTrigger").addEventListener("click", () => {
-      SoundFX.unlock();
       const now = Date.now();
       if (now - lastTreeTapTime > 450) {
         lastTreeTapTime = now;
@@ -5661,11 +5943,9 @@
       lastTreeTapTime = 0;
 
       if (isHostUnlocked) {
-        SoundFX.playButtonPop();
         document.getElementById("hostPanel").classList.toggle("hidden");
         return;
       }
-      SoundFX.playBubbleOpen();
       document.getElementById("pwdErrorMsg").classList.add("hidden");
       document.getElementById("pwdInput").value = "";
       document.getElementById("pwdModal").classList.remove("hidden");
@@ -5673,23 +5953,18 @@
     });
 
     document.getElementById("pwdCancelBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      SoundFX.playButtonPop();
       document.getElementById("pwdModal").classList.add("hidden");
     });
 
     document.getElementById("pwdConfirmBtn").addEventListener("click", () => {
-      SoundFX.unlock();
       const val = document.getElementById("pwdInput").value.trim();
       if (val === HOST_PWD) {
         isHostUnlocked = true;
-        SoundFX.playCrispConfirm();
         document.getElementById("pwdModal").classList.add("hidden");
         document.getElementById("hostPanel").classList.remove("hidden");
         renderHostRelayControls();
         showToast("控制台已解鎖！");
       } else {
-        SoundFX.playErrorBoop();
         document.getElementById("pwdErrorMsg").classList.remove("hidden");
         document.getElementById("pwdInput").value = "";
         document.getElementById("pwdInput").focus();
@@ -5700,14 +5975,11 @@
     });
 
     document.getElementById("hostCloseBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      SoundFX.playButtonPop();
       document.getElementById("hostPanel").classList.add("hidden");
     });
 
     document.getElementById("applySlotCountBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       let count = parseInt(document.getElementById("slotCountInput").value, 10);
       if (isNaN(count) || count < 2) count = 2;
       if (count > 50) count = 50;
@@ -5732,25 +6004,21 @@
       });
 
       if (blockedMaxAssigned > 0) {
-        SoundFX.playWarningBoop();
         document.getElementById("slotCountInput").value = state.slotCount;
         showToast(`已有成員領走 ${String(blockedMaxAssigned).padStart(2, "0")} 號，總人數不可小於 ${blockedMaxAssigned} 人！`);
         return;
       }
       if (ok) {
         document.getElementById("slotCountInput").value = count;
-        SoundFX.playCrispConfirm();
         showToast(`已套用全場總人數：${count} 人`);
       }
     });
 
     document.getElementById("hostKickUserBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       const kickSelect = document.getElementById("hostKickUserSelect");
       const targetUid = kickSelect ? kickSelect.value : "";
       if (!targetUid || !state.users[targetUid]) {
-        SoundFX.playWarningBoop();
         showToast("請先選擇要剔除的成員！");
         return;
       }
@@ -5835,22 +6103,22 @@
               try { await deleteDoc(doc(presenceColRef, targetUid)); } catch (e) {}
             }
             if (kickSelect) kickSelect.value = "";
-            SoundFX.playCrispConfirm();
             showToast(`已剔除「${slotId} 號 ${targetName}」`);
           }
         },
         "確定剔除",
-        "取消"
+        "取消",
+        true
       );
     });
 
     document.querySelectorAll(".phase-switch-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
-        SoundFX.unlock();
-        if (!ensureCloudOnline()) return;
+        if (!ensureCloudOnline(true)) return;
         const targetPhase = Number(btn.dataset.setPhase);
 
         const performPhaseSwitch = async () => {
+          lastHostActionTs = Date.now();
           const ok = await mutateRoom((data) => {
             data.phase = targetPhase;
             if (targetPhase === 4) {
@@ -5890,12 +6158,12 @@
             .filter(s => s && s.ownerDeviceId);
           const unopenedCount = joinedSlots.filter(s => !s.gift || !s.gift.trim()).length;
           if (unopenedCount > 0) {
-            SoundFX.playWarningBoop();
             showConfirm(
               `尚有 ${unopenedCount} 份禮物未完成開箱登記，確定現在進入階段 4-1 嗎？`,
               performPhaseSwitch,
               "進入 4-1",
-              "先等大家開箱"
+              "先等大家開箱",
+              true
             );
             return;
           }
@@ -5906,8 +6174,7 @@
     });
 
     document.getElementById("hostSetTurnBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       const uid = document.getElementById("hostTurnSelect").value;
       if (!uid) {
         showToast("沒有尚未抽獎的成員");
@@ -5919,15 +6186,13 @@
         return true;
       });
       if (ok) {
-        SoundFX.playCrispConfirm();
         const u = state.users[uid];
         showToast(`已指定 ${u ? u.ownSlotId + ' 號 ' : ''}${u ? u.name : ''}`);
       }
     });
 
     document.getElementById("hostRandomTurnBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       const waiting = Object.keys(state.users).filter(uid => state.users[uid] && state.users[uid].ownSlotId && !state.users[uid].wonSlotId);
       if (waiting.length === 0) {
         showToast("全員皆已抽完獎");
@@ -5940,7 +6205,6 @@
         return true;
       });
       if (ok) {
-        SoundFX.playCrispConfirm();
         const u = state.users[pickedUid];
         showToast(`隨機抽中 ${u ? u.ownSlotId + ' 號 ' : ''}${u ? u.name : ''}`);
       }
@@ -6113,8 +6377,8 @@
     });
 
     document.getElementById("shortlistDirectRevealBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
+      lastHostActionTs = Date.now();
       closeShortlistModal();
       const ok = await mutateRoom((data) => {
         data.phase = 4;
@@ -6128,10 +6392,8 @@
     });
 
     document.getElementById("shortlistConfirmBtn").addEventListener("click", async () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       if (shortlistSelectedIds.size < 1) {
-        SoundFX.playWarningBoop();
         showToast("請至少勾選 1 位候選人！");
         return;
       }
@@ -6141,6 +6403,7 @@
         .filter(s => shortlistSelectedIds.has(s.id))
         .map(s => s.id);
 
+      lastHostActionTs = Date.now();
       const ok = await mutateRoom((data) => {
         data.phase = 4;
         data.voteRound = shortlistTargetRound;
@@ -6152,7 +6415,6 @@
 
       if (ok) {
         closeShortlistModal();
-        SoundFX.playPhaseChange();
         showToast(
           shortlistTargetRound === "debate"
             ? `已公布 ${orderedChosenIds.length} 位入圍辯論！`
@@ -6162,20 +6424,17 @@
     });
 
     document.getElementById("hostStartDebateBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       openShortlistModal("debate");
     });
 
     document.getElementById("hostStartFinalVoteBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       openShortlistModal("final");
     });
 
     document.getElementById("revealToggleBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       const activeSlots = Object.values(state.slots)
         .slice(0, state.slotCount)
         .filter(s => s && s.ownerDeviceId);
@@ -6189,6 +6448,7 @@
       showConfirm(
         msg,
         async () => {
+          lastHostActionTs = Date.now();
           const ok = await mutateRoom((data) => {
             const srvActive = Object.values(data.slots)
               .slice(0, data.slotCount)
@@ -6202,12 +6462,12 @@
           if (ok) showToast("🏆 正式開票揭曉！");
         },
         "正式開票",
-        "取消"
+        "取消",
+        true
       );
     });
 
     document.getElementById("exportArchiveBtn").addEventListener("click", () => {
-      SoundFX.unlock();
       const allSlots = Object.values(state.slots)
         .slice(0, state.slotCount)
         .filter(s => s.ownerDeviceId)
@@ -6334,7 +6594,6 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        SoundFX.playExportSuccess();
         showToast("📥 已匯出活動紀念網頁！");
       } catch (e) {
         showToast("匯出失敗，請稍後再試");
@@ -6342,11 +6601,11 @@
     });
 
     document.getElementById("resetAllDataBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      if (!ensureCloudOnline()) return;
+      if (!ensureCloudOnline(true)) return;
       showConfirm(
         "確定要清空重置全部資料嗎？\n所有名單、號碼、提示、抽獎與票數將歸零並回到階段 1。",
         async () => {
+          lastHostActionTs = Date.now();
           const count = Number(document.getElementById("slotCountInput").value) || DEFAULT_SLOTS;
           const ok = await mutateRoom((data) => {
             data.slotCount = count;
@@ -6380,12 +6639,12 @@
             SoundFX.stopDecisionLoop();
             lastNotifiedTurnKey = "";
             updateMyPresence(true);
-            SoundFX.playCrispConfirm();
             showToast("已清空重置，回到階段 1！");
           }
         },
         "確定清空重置",
-        "取消"
+        "取消",
+        true
       );
     });
 
