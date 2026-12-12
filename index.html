@@ -700,6 +700,33 @@
       animation: lockedBtnZoomPulse 1.15s ease-in-out infinite;
     }
 
+    /* 全場即時起鬨彈幕飄過動畫（階段 2 & 階段 4 互動派對感） */
+    @keyframes danmakuFlyAcross {
+      0% {
+        transform: translateX(102vw);
+        opacity: 0;
+      }
+      6% {
+        opacity: 1;
+      }
+      92% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(-115%);
+        opacity: 0;
+      }
+    }
+    .danmaku-fly-pill {
+      position: fixed;
+      left: 0;
+      z-index: 45;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: danmakuFlyAcross 6.6s linear forwards;
+      will-change: transform, opacity;
+    }
+
     /* ==================== 旁觀觀看模式（溫潤聖誕酒紅金 × 松針綠轉播視覺，無冷藍） ==================== */
     body.spectator-mode {
       background:
@@ -741,6 +768,7 @@
   <!-- ==================== 0. 最底層超緩慢飄雪白點背景與底部柔光 ==================== -->
   <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
   <div class="bottom-ambient-glow" aria-hidden="true"></div>
+  <div id="danmakuLayer" class="fixed inset-0 pointer-events-none z-[45] overflow-hidden" aria-hidden="true"></div>
 
   <!-- ==================== 頂部浮動通知 Toast ==================== -->
   <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-sm px-5 py-3.5 rounded-2xl bg-emerald-950/95 text-[#f7e7b4] text-sm font-bold text-center leading-relaxed shadow-2xl toast-anim"></div>
@@ -1081,9 +1109,11 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end shrink-0">
-          <!-- 右上角無外框同色系酒紅名牌（靠右對齊，搭配暖香檳金號碼球＋可愛人物圖示） -->
-          <div id="myUserBadge" style="display: none;" class="items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[175px] sm:max-w-[230px] shrink-0 cursor-pointer btn-press"></div>
+        <div class="flex items-center justify-end gap-2 shrink-0">
+          <!-- 中間夾上小小的音樂音效開關 -->
+          <button id="soundToggleBtn" type="button" aria-label="切換音樂音效" title="切換音效" class="w-7 h-7 rounded-full inline-flex items-center justify-center bg-black/30 hover:bg-black/45 text-xs text-[#f7e7b4] shadow-sm transition btn-press shrink-0">🔊</button>
+          <!-- 右上角無外框同色系酒紅名牌（拿掉號碼、放大頭像，點擊可隨時更換或自訂頭像） -->
+          <div id="myUserBadge" style="display: none;" title="點擊更換頭像" class="items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[180px] sm:max-w-[235px] shrink-0 cursor-pointer btn-press"></div>
         </div>
       </div>
     </div>
@@ -1320,8 +1350,24 @@
       </div>
       <div class="space-y-1">
         <h2 class="text-2xl font-black text-emerald-950 tracking-wide">轉出你的禮物編號</h2>
-        <p class="text-xs text-stone-500">輸入姓名後轉動輪盤</p>
+        <p class="text-xs text-stone-500">挑一個專屬頭像或自訂頭像，再輸入姓名</p>
       </div>
+
+      <!-- 專屬聖誕可愛頭像挑選列（16 款＋上傳照片／手繪自訂頭像） -->
+      <div class="space-y-2 max-w-xs mx-auto">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="regAvatarPreview" class="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-[#a61c26] bg-white shadow-sm inline-flex items-center justify-center"></span>
+            <span class="text-[11px] font-bold text-emerald-900/85 truncate">已選頭像</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="regUploadAvatarBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/15 text-emerald-950 text-[11px] font-black btn-press">📷 照片</button>
+            <button id="regDoodleAvatarBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-950 text-[11px] font-black btn-press">🎨 手繪</button>
+          </div>
+        </div>
+        <div id="avatarPickerGrid" class="grid grid-cols-4 gap-2.5 p-2 rounded-2xl bg-stone-100/60"></div>
+      </div>
+
       <div class="max-w-xs mx-auto">
         <input id="regNameInput" type="text" maxlength="12" placeholder="輸入你的姓名或暱稱" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white text-center shadow-inner" />
       </div>
@@ -1613,14 +1659,14 @@
         <h2 class="font-serif-gala text-2xl sm:text-3xl font-black text-[#f7e7b4] tracking-[0.14em] leading-snug gala-text-glow">
           本屆最爛禮物得主
         </h2>
-        <p class="text-base sm:text-lg font-bold text-amber-100/95 tracking-[0.22em]">
-          請全場喝飲料
-        </p>
       </div>
 
-      <!-- 珍珠奶茶向量插畫 -->
-      <div class="relative z-10 flex items-center justify-center select-none">
-        <svg class="w-44 h-44 sm:w-48 sm:h-48 overflow-visible" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="珍珠奶茶">
+      <!-- 大苦主名單呈現（置於標題下方中央位置） -->
+      <div id="loserList" class="relative z-10 w-full space-y-5 py-1"></div>
+
+      <!-- 珍珠奶茶向量插畫（移至文字下方呈現） -->
+      <div class="relative z-10 flex items-center justify-center select-none pt-1">
+        <svg class="w-40 h-40 sm:w-44 sm:h-44 overflow-visible" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="珍珠奶茶">
           <defs>
             <radialGradient id="bobaCircleGlowBack" cx="50%" cy="54%" r="48%">
               <stop offset="0%" stop-color="#fef08a" stop-opacity="0.46"/>
@@ -1708,9 +1754,6 @@
           </path>
         </svg>
       </div>
-
-      <!-- 大苦主名單呈現 -->
-      <div id="loserList" class="relative z-10 w-full space-y-6 pt-1"></div>
     </section>
 
     <!-- ==================== 正式開票結果：最爛禮物排行榜 ==================== -->
@@ -1750,19 +1793,11 @@
     <!-- ==================== 階段 3 & 4：大開箱紀錄與投票清單 ==================== -->
     <section id="cardsGrid" class="hidden space-y-4"></section>
 
-    <!-- ==================== 正式開票後精品晚宴謝幕結尾 ==================== -->
-    <section id="thankYouBanner" class="hidden pt-14 pb-8 text-center card-pop">
-      <div class="max-w-[200px] mx-auto flex items-center justify-center gap-3 mb-7">
-        <span class="gold-hairline flex-1"></span>
-        <svg class="w-3.5 h-3.5 text-[#e8d28e]/90 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5L14.85 8.85L21.75 9.6L16.6 14.3L17.95 21.1L12 17.65L6.05 21.1L7.4 14.3L2.25 9.6L9.15 8.85L12 2.5Z"/></svg>
-        <span class="gold-hairline flex-1"></span>
-      </div>
-
-      <p class="font-serif-gala text-2xl sm:text-[26px] font-bold text-[#f7e7b4] tracking-[0.25em] leading-relaxed gala-text-glow pl-[0.25em]">
-        感謝大家的參與
-      </p>
-      <p class="mt-3.5 text-sm sm:text-base font-medium text-[#f8f6f0]/90 tracking-[0.16em] leading-relaxed pl-[0.16em]">
-        祝大家 2026 聖誕快樂🎄
+    <!-- ==================== 正式開票謝幕結尾 ==================== -->
+    <section id="thankYouBanner" class="hidden pt-5 pb-2 text-center space-y-2.5 card-pop">
+      <div class="gold-hairline w-36 mx-auto"></div>
+      <p class="font-serif-gala text-sm sm:text-base font-bold text-[#f7e7b4] tracking-[0.2em] gala-text-glow">
+        感謝大家的參與・祝大家聖誕快樂
       </p>
     </section>
   </main>
@@ -1775,6 +1810,22 @@
       <span class="text-[8px] opacity-75">❄</span>
     </p>
   </footer>
+  <!-- ==================== 5.5 階段 2 & 階段 4 懸浮起鬨彈幕互動列（精巧不佔空間＋固定寬度防手機縮放跑位） ==================== -->
+  <div id="cheerReactionDock" class="hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-[38] w-[min(92vw,356px)] pointer-events-auto">
+    <div class="w-full rounded-2xl bg-[#132920]/90 backdrop-blur-md px-2 py-1.5 shadow-[0_10px_26px_rgba(0,0,0,0.58)] border border-[#f2dfa6]/25 space-y-1.5">
+      <div class="flex items-center justify-between gap-1 w-full">
+        <button type="button" data-cheer-text="🎄 聖誕快樂" class="flex-1 px-1.5 py-1 rounded-xl bg-gradient-to-r from-[#a62530] to-[#7d1821] text-[#fef9c3] text-[10px] sm:text-[11px] font-black shadow btn-press whitespace-nowrap text-center">🎄聖誕快樂</button>
+        <button type="button" data-cheer-text="💣 地雷" class="shrink-0 px-2 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[#f7e7b4] text-[10px] sm:text-[11px] font-black btn-press whitespace-nowrap">💣 地雷</button>
+        <button type="button" data-cheer-text="👏 恭喜發財" class="flex-1 px-1.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[#f7e7b4] text-[10px] sm:text-[11px] font-black btn-press whitespace-nowrap text-center">👏 恭喜發財</button>
+        <button id="toggleCustomCheerBtn" type="button" class="shrink-0 px-2 py-1 rounded-xl btn-gold-unified text-[10px] sm:text-[11px] font-black shadow btn-press whitespace-nowrap">✍️ 自訂</button>
+      </div>
+      <!-- 使用 16px 字體防止 iOS Safari 點擊輸入時自動放大畫面導致輸入框變大與按鈕跑遠 -->
+      <div id="customCheerInputRow" class="hidden flex items-center gap-1.5 w-full pt-0.5">
+        <input id="customCheerInput" type="text" maxlength="12" placeholder="輸入 12 字內彈幕…" style="font-size: 16px;" class="flex-1 min-w-0 w-full h-8 px-2.5 rounded-xl bg-[#fffdf8] text-emerald-950 font-bold leading-none focus:outline-none" />
+        <button id="sendCustomCheerBtn" type="button" class="shrink-0 h-8 px-3 rounded-xl btn-crimson-unified text-xs font-black shadow btn-press whitespace-nowrap">發射</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== 彈窗區 ==================== -->
 
@@ -1802,7 +1853,7 @@
 
       <div id="modalHintFields" class="space-y-2.5">
         <div>
-          <input id="inputHint" type="text" placeholder="輸入提示（至少 6 個字）" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" />
+          <input id="inputHint" type="text" placeholder="輸入你的交換禮物提示詞（至少6個字）" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" />
         </div>
         <p id="hintErrorMsg" class="hidden text-xs font-black text-red-600 bg-red-50 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
       </div>
@@ -1895,6 +1946,70 @@
     </div>
   </div>
 
+  <!-- 隱藏照片上傳 input（共用：階段 1 選頭像 & 隨時更換頭像） -->
+  <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- 隨時更換頭像彈窗（點擊右上角自己的頭像／名牌開啟） -->
+  <div id="avatarChangeModal" class="hidden fixed inset-0 z-[66] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="card-ivory w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4 max-h-[86vh] flex flex-col card-pop">
+      <div class="flex items-center justify-between pb-1 border-b border-stone-200">
+        <h3 class="text-lg font-black text-emerald-950">更換我的頭像</h3>
+        <button id="avatarModalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold text-xs">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 bg-stone-100/85 rounded-2xl p-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modalAvatarPreview" class="w-12 h-12 rounded-full overflow-hidden shrink-0 ring-2 ring-[#a61c26] bg-white shadow inline-flex items-center justify-center"></span>
+          <span class="text-xs font-black text-emerald-950 truncate">目前預覽</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="modalUploadAvatarBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/10 hover:bg-emerald-950/15 text-emerald-950 text-[11px] font-black btn-press">📷 照片</button>
+          <button id="modalDoodleAvatarBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-950 text-[11px] font-black btn-press">🎨 手繪</button>
+        </div>
+      </div>
+
+      <div id="modalAvatarGrid" class="flex-1 overflow-y-auto grid grid-cols-4 gap-2.5 p-2"></div>
+
+      <button id="avatarModalSaveBtn" type="button" class="w-full py-3 rounded-2xl bg-[#14532d] text-[#f7e7b4] font-black text-sm shadow-lg btn-press">套用頭像</button>
+    </div>
+  </div>
+
+  <!-- 手繪自訂頭像畫板彈窗（12 種畫筆顏色＋上一步復原） -->
+  <div id="avatarDoodleModal" class="hidden fixed inset-0 z-[68] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-ivory w-full max-w-xs rounded-3xl p-5 space-y-4 text-center card-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-emerald-950">手繪專屬頭像</h3>
+        <button id="doodleCloseBtn" type="button" class="w-7 h-7 rounded-full bg-stone-200 text-stone-700 font-bold text-xs">✕</button>
+      </div>
+
+      <div class="flex justify-center">
+        <canvas id="doodleCanvas" width="220" height="220" class="w-[220px] h-[220px] rounded-full bg-[#fffdf7] border-4 border-[#d4ab4c] shadow-inner touch-none cursor-crosshair"></canvas>
+      </div>
+
+      <!-- 12 種分明畫筆顏色選擇（含白色橡皮擦） -->
+      <div id="doodleColorRow" class="grid grid-cols-6 gap-2 justify-items-center px-1">
+        <button type="button" data-doodle-color="#1b2b23" title="墨黑" class="w-7 h-7 rounded-full bg-[#1b2b23] ring-2 ring-offset-2 ring-[#a61c26] btn-press"></button>
+        <button type="button" data-doodle-color="#c81e2b" title="聖誕紅" class="w-7 h-7 rounded-full bg-[#c81e2b] btn-press"></button>
+        <button type="button" data-doodle-color="#f97316" title="暖橘" class="w-7 h-7 rounded-full bg-[#f97316] btn-press"></button>
+        <button type="button" data-doodle-color="#eab308" title="亮黃" class="w-7 h-7 rounded-full bg-[#eab308] btn-press"></button>
+        <button type="button" data-doodle-color="#15803d" title="深綠" class="w-7 h-7 rounded-full bg-[#15803d] btn-press"></button>
+        <button type="button" data-doodle-color="#14b8a6" title="湖水綠" class="w-7 h-7 rounded-full bg-[#14b8a6] btn-press"></button>
+        <button type="button" data-doodle-color="#2563eb" title="寶藍" class="w-7 h-7 rounded-full bg-[#2563eb] btn-press"></button>
+        <button type="button" data-doodle-color="#7c3aed" title="紫羅蘭" class="w-7 h-7 rounded-full bg-[#7c3aed] btn-press"></button>
+        <button type="button" data-doodle-color="#ec4899" title="桃粉" class="w-7 h-7 rounded-full bg-[#ec4899] btn-press"></button>
+        <button type="button" data-doodle-color="#92400e" title="可可棕" class="w-7 h-7 rounded-full bg-[#92400e] btn-press"></button>
+        <button type="button" data-doodle-color="#64748b" title="岩灰" class="w-7 h-7 rounded-full bg-[#64748b] btn-press"></button>
+        <button type="button" data-doodle-color="#fffdf7" title="白色橡皮擦" class="w-7 h-7 rounded-full bg-[#fffdf7] border-2 border-stone-300 btn-press"></button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="doodleUndoBtn" type="button" disabled class="py-2.5 rounded-xl bg-amber-100 text-amber-950 font-black text-xs btn-press opacity-45 cursor-not-allowed">↩ 上一步</button>
+        <button id="doodleClearBtn" type="button" class="py-2.5 rounded-xl bg-stone-200 text-stone-700 font-bold text-xs btn-press">重畫</button>
+        <button id="doodleSaveBtn" type="button" class="py-2.5 rounded-xl btn-crimson-unified font-black text-xs shadow btn-press">使用這張</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 主程式腳本 ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1908,91 +2023,114 @@
     const ENTRY_PWD = "2026";
     const HOST_PWD = "0000007";
     const DEFAULT_SLOTS = 30;
-    const APP_ID = (typeof __app_id !== "undefined" && __app_id) ? __app_id : "xmas-party-2026";
-    const HAS_ENV_FIREBASE = (typeof __firebase_config !== "undefined" && Boolean(__firebase_config));
-    const STANDALONE_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyD6kiQTS7cKqWY8AvfmshSouRtCR_AJXg8",
-      authDomain: "xmas-2026-6f875.firebaseapp.com",
-      projectId: "xmas-2026-6f875",
-      storageBucket: "xmas-2026-6f875.firebasestorage.app",
-      messagingSenderId: "693437619003",
-      appId: "1:693437619003:web:c3da29ad9b96915022751e",
-      measurementId: "G-BEXYFCK3CZ"
-    };
-    const USER_FIREBASE_CONFIG = HAS_ENV_FIREBASE
-      ? (typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config)
-      : STANDALONE_FIREBASE_CONFIG;
-
-    // ==================== 1.5 最底層超緩慢飄雪白點背景（細緻小雪花＋柔和散景光斑） ====================
-    (function initGentleSnowBackground() {
-      const canvas = document.getElementById("snowCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      let w = 0;
-      let h = 0;
-      let flakes = [];
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const APP_ID = typeof __app_id !== "undefined" ? __app_id : "xmas-party-2026";
+    const HAS_ENV_FIREBASE = typeof __firebase_config !== "undefined" && Boolean(__firebase_config);
+    let USER_FIREBASE_CONFIG = null;
+    try {
+      if (HAS_ENV_FIREBASE) {
+        USER_FIREBASE_CONFIG = typeof __firebase_config === "string"
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
       }
+    } catch (e) {
+      USER_FIREBASE_CONFIG = null;
+    }
 
-      function createFlakes() {
-        const count = Math.min(130, Math.max(68, Math.floor((w * h) / 7500)));
-        flakes = Array.from({ length: count }, (_, idx) => {
-          const isBokeh = idx % 5 === 0;
-          return {
+    // ==================== 1. 最底層細緻飄雪與暖白散景光點動畫 ====================
+    (function initGentleSnowBackground() {
+      try {
+        const canvas = document.getElementById("snowCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let w = 0;
+        let h = 0;
+        let flakes = [];
+        let bokehs = [];
+
+        function resizeSnow() {
+          w = window.innerWidth || 390;
+          h = window.innerHeight || 844;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const flakeCount = Math.min(140, Math.max(75, Math.floor((w * h) / 7200)));
+          flakes = Array.from({ length: flakeCount }, () => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: isBokeh ? (2.6 + Math.random() * 4.2) : (0.55 + Math.random() * 1.15),
-            vy: isBokeh ? (0.08 + Math.random() * 0.14) : (0.14 + Math.random() * 0.24),
-            vx: (Math.random() - 0.5) * 0.12,
-            driftPhase: Math.random() * Math.PI * 2,
-            alpha: isBokeh ? (0.08 + Math.random() * 0.12) : (0.28 + Math.random() * 0.48),
-            isBokeh
-          };
-        });
-      }
+            r: 0.7 + Math.random() * 1.35,
+            vy: 0.22 + Math.random() * 0.45,
+            vx: (Math.random() - 0.5) * 0.28,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.28 + Math.random() * 0.5
+          }));
 
-      function renderSnow() {
-        ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.driftPhase += 0.006;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.driftPhase) * 0.12;
-
-          if (f.y > h + 8) {
-            f.y = -8;
-            f.x = Math.random() * w;
-          }
-          if (f.x > w + 8) f.x = -8;
-          if (f.x < -8) f.x = w + 8;
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = f.isBokeh
-            ? `rgba(254, 249, 232, ${f.alpha.toFixed(2)})`
-            : `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
-          ctx.fill();
+          const bokehCount = Math.min(34, Math.max(18, Math.floor((w * h) / 36000)));
+          bokehs = Array.from({ length: bokehCount }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 4 + Math.random() * 11,
+            vy: 0.06 + Math.random() * 0.14,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.04 + Math.random() * 0.075,
+            warm: Math.random() > 0.45
+          }));
         }
-        requestAnimationFrame(renderSnow);
-      }
 
-      resize();
-      createFlakes();
-      window.addEventListener("resize", () => {
-        resize();
-        createFlakes();
-      });
-      requestAnimationFrame(renderSnow);
+        resizeSnow();
+        window.addEventListener("resize", resizeSnow);
+
+        function tickSnow() {
+          ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < bokehs.length; i++) {
+            const b = bokehs[i];
+            b.y += b.vy;
+            b.phase += 0.008;
+            if (b.y - b.r > h) {
+              b.y = -b.r;
+              b.x = Math.random() * w;
+            }
+            const glowAlpha = b.alpha * (0.7 + 0.3 * Math.sin(b.phase));
+            const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            if (b.warm) {
+              grad.addColorStop(0, `rgba(253, 240, 198, ${glowAlpha.toFixed(3)})`);
+              grad.addColorStop(1, "rgba(253, 240, 198, 0)");
+            } else {
+              grad.addColorStop(0, `rgba(255, 255, 255, ${glowAlpha.toFixed(3)})`);
+              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.phase += 0.015;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.phase) * 0.16;
+            if (f.y - f.r > h) {
+              f.y = -f.r;
+              f.x = Math.random() * w;
+            }
+            if (f.x < -4) f.x = w + 4;
+            if (f.x > w + 4) f.x = -4;
+            ctx.fillStyle = `rgba(255, 252, 245, ${f.alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          requestAnimationFrame(tickSnow);
+        }
+        requestAnimationFrame(tickSnow);
+      } catch (e) {}
     })();
 
-    // ==================== 2. Web Audio API 可愛聖誕音樂盒音效引擎 ====================
+    // ==================== 2. Web Audio API 溫潤聖誕音樂盒與水晶鈴鐺音效引擎 ====================
     const SoundFX = {
       ctx: null,
       muted: false,
@@ -2031,6 +2169,7 @@
         if (btn) btn.textContent = this.muted ? "🔇" : "🔊";
         if (this.muted) {
           this.stopDecisionLoop();
+          this.stopContinuousLottoRoll();
         } else {
           this.playButtonPop();
         }
@@ -2041,7 +2180,8 @@
         this.timers = [];
       },
 
-      playBellNote(freq, offsetSec, durationSec, volume = 0.2, type = "triangle", shimmer = true) {
+      // 溫潤聖誕音樂盒 / 水晶鋼片琴音符合成器（柔順正弦波＋細膩泛音）
+      playBellNote(freq, offsetSec, durationSec, volume = 0.16, type = "sine", shimmer = true) {
         if (this.muted) return;
         this.unlock();
         if (!this.ctx) return;
@@ -2049,11 +2189,12 @@
         const now = this.ctx.currentTime + offsetSec;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = type;
+        osc.type = type === "triangle" ? "triangle" : "sine";
         osc.frequency.setValueAtTime(freq, now);
 
+        const peak = Math.min(0.22, volume);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
         osc.connect(gain);
@@ -2067,8 +2208,8 @@
           over.type = "sine";
           over.frequency.setValueAtTime(freq * 2, now);
           oGain.gain.setValueAtTime(0.0001, now);
-          oGain.gain.linearRampToValueAtTime(volume * 0.3, now + 0.008);
-          oGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(durationSec * 0.72, 0.34));
+          oGain.gain.linearRampToValueAtTime(peak * 0.22, now + 0.01);
+          oGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.08, durationSec * 0.65));
           over.connect(oGain);
           oGain.connect(this.ctx.destination);
           over.start(now);
@@ -2076,84 +2217,67 @@
         }
       },
 
+      // 輕盈水晶按鍵聲
       playButtonPop() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
+        this.playBellNote(783.99, 0.00, 0.09, 0.12, "sine", false);
+        this.playBellNote(1046.50, 0.035, 0.14, 0.11, "sine", true);
       },
 
+      // 柔和泡泡開啟音
       playBubbleOpen() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(380, now);
-        osc.frequency.exponentialRampToValueAtTime(780, now + 0.075);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.11);
+        this.playBellNote(587.33, 0.00, 0.10, 0.12, "sine", false);
+        this.playBellNote(880.00, 0.045, 0.15, 0.13, "sine", true);
       },
 
+      // 溫和低音錯誤提示
       playErrorBoop() {
         if (this.muted) return;
         this.unlock();
-        this.playBellNote(230, 0.00, 0.12, 0.22, "sawtooth", false);
-        this.playBellNote(185, 0.14, 0.18, 0.22, "sawtooth", false);
+        this.playBellNote(246.94, 0.00, 0.14, 0.16, "triangle", false);
+        this.playBellNote(196.00, 0.12, 0.22, 0.16, "triangle", false);
       },
 
       playWarningBoop() {
         if (this.muted) return;
         this.unlock();
-        this.playBellNote(360, 0.00, 0.11, 0.22, "triangle", false);
-        this.playBellNote(290, 0.13, 0.16, 0.22, "triangle", false);
+        this.playBellNote(349.23, 0.00, 0.11, 0.14, "triangle", false);
+        this.playBellNote(293.66, 0.10, 0.16, 0.14, "triangle", false);
       },
 
       playCrispConfirm() {
         if (this.muted) return;
         this.unlock();
-        this.playBellNote(783.99, 0.00, 0.14, 0.2, "sine", true);
-        this.playBellNote(1174.66, 0.09, 0.24, 0.22, "sine", true);
+        this.playBellNote(783.99, 0.00, 0.12, 0.14, "sine", true);
+        this.playBellNote(1174.66, 0.07, 0.26, 0.15, "sine", true);
       },
 
+      // 溫暖聖誕音樂盒進場和弦
       playWelcome() {
         if (this.muted) return;
         this.unlock();
         [
-          { f: 523.25, t: 0.00, d: 0.20 },
-          { f: 659.25, t: 0.09, d: 0.20 },
-          { f: 783.99, t: 0.18, d: 0.22 },
-          { f: 1046.50, t: 0.28, d: 0.42 },
-          { f: 1318.51, t: 0.38, d: 0.55 }
-        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.2, "sine", true));
+          { f: 523.25, t: 0.00, d: 0.28 },
+          { f: 659.25, t: 0.09, d: 0.30 },
+          { f: 783.99, t: 0.18, d: 0.32 },
+          { f: 1046.50, t: 0.28, d: 0.55 },
+          { f: 1318.51, t: 0.40, d: 0.65 }
+        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.14, "sine", true));
       },
 
+      // 輕脆木質轉盤撥片聲
       playWheelTick(pitchBoost = 0) {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(940 + pitchBoost, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.026);
-        gain.gain.setValueAtTime(0.18, now);
+        osc.frequency.setValueAtTime(620 + pitchBoost * 0.9, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.028);
+        gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
@@ -2172,97 +2296,84 @@
           const interval = 42 + Math.pow(progress, 2.5) * 285;
           elapsed += interval;
           if (elapsed > 5650) break;
-          this.timers.push(setTimeout(() => this.playWheelTick((1 - progress) * 240), elapsed));
+          this.timers.push(setTimeout(() => this.playWheelTick((1 - progress) * 200), elapsed));
         }
         this.timers.push(setTimeout(() => this.playWheelWin(), 5800));
       },
 
+      // 轉盤中號星光豎琴音
       playWheelWin() {
         if (this.muted) return;
         this.unlock();
         [
-          { f: 587.33, t: 0.00, d: 0.24 },
-          { f: 739.99, t: 0.07, d: 0.24 },
-          { f: 880.00, t: 0.14, d: 0.28 },
-          { f: 1174.66, t: 0.22, d: 0.52 },
-          { f: 1479.98, t: 0.30, d: 0.62 }
-        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.21, "triangle", true));
+          { f: 523.25, t: 0.00, d: 0.22 },
+          { f: 659.25, t: 0.08, d: 0.24 },
+          { f: 783.99, t: 0.16, d: 0.26 },
+          { f: 1046.50, t: 0.24, d: 0.42 },
+          { f: 1318.51, t: 0.34, d: 0.56 }
+        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.15, "sine", true));
       },
 
       playHintSaved() {
         if (this.muted) return;
         this.unlock();
         [
-          { f: 659.25, t: 0.00, d: 0.16 },
-          { f: 987.77, t: 0.07, d: 0.20 },
-          { f: 1318.51, t: 0.15, d: 0.35 },
-          { f: 1567.98, t: 0.23, d: 0.45 }
-        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.2, "sine", true));
+          { f: 587.33, t: 0.00, d: 0.18 },
+          { f: 783.99, t: 0.08, d: 0.20 },
+          { f: 1174.66, t: 0.16, d: 0.36 }
+        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.14, "sine", true));
       },
 
       playPhaseChange() {
         if (this.muted) return;
         this.unlock();
         [
-          { f: 783.99, t: 0.00, d: 0.22 },
-          { f: 987.77, t: 0.08, d: 0.22 },
-          { f: 1174.66, t: 0.16, d: 0.28 },
-          { f: 1567.98, t: 0.25, d: 0.50 }
-        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.19, "sine", true));
+          { f: 523.25, t: 0.00, d: 0.20 },
+          { f: 659.25, t: 0.10, d: 0.22 },
+          { f: 987.77, t: 0.20, d: 0.38 }
+        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.14, "sine", true));
       },
 
+      // 柔和聖誕小鈴鐺輪值提醒
       playTurnNotify() {
         if (this.muted) return;
         this.unlock();
-        this.playBellNote(783.99, 0.00, 0.22, 0.24, "sine", true);
-        this.playBellNote(1046.50, 0.13, 0.24, 0.26, "sine", true);
-        this.playBellNote(1318.51, 0.26, 0.48, 0.28, "triangle", true);
-        this.playBellNote(2093.00, 0.36, 0.40, 0.15, "sine", false);
+        this.playBellNote(880.00, 0.00, 0.22, 0.16, "sine", true);
+        this.playBellNote(1174.66, 0.12, 0.26, 0.17, "sine", true);
+        this.playBellNote(1567.98, 0.24, 0.45, 0.17, "sine", true);
       },
 
       playCelebrationSparkle() {
         if (this.muted) return;
         this.unlock();
-        const notes = [1046.50, 1318.51, 1567.98, 2093.00, 2637.02];
+        const notes = [1046.50, 1318.51, 1567.98, 2093.00];
         notes.forEach((f, idx) => {
-          this.playBellNote(f, idx * 0.065, 0.32, 0.18, "sine", true);
+          this.playBellNote(f, idx * 0.065, 0.32, 0.13, "sine", true);
         });
       },
 
-      // 參加者按下「停止」時的清脆機械卡榫＋輕快鈴聲
+      // 開獎機輕巧鎖定煞車音
       playStopLatch() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(210, now + 0.075);
-        gain.gain.setValueAtTime(0.26, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
-        this.playBellNote(987.77, 0.04, 0.16, 0.2, "sine", true);
+        this.playBellNote(440.00, 0.00, 0.10, 0.14, "triangle", false);
+        this.playBellNote(880.00, 0.06, 0.20, 0.14, "sine", true);
       },
 
-      // 參加者點擊名牌或趣味小物件時的可愛叮咚音效
+      // 輕盈氣泡／鈴鐺點選音
       playCuteChime() {
         if (this.muted) return;
         this.unlock();
-        this.playBellNote(880.00, 0.00, 0.12, 0.17, "sine", true);
-        this.playBellNote(1318.51, 0.07, 0.20, 0.18, "sine", true);
+        this.playBellNote(880.00, 0.00, 0.10, 0.12, "sine", false);
+        this.playBellNote(1318.51, 0.055, 0.20, 0.13, "sine", true);
       },
 
-      // 參加者點擊門禁聖誕樹時的閃亮星星音樂盒音
+      // 聖誕樹閃耀星光音
       playTreeTwinkle() {
         if (this.muted) return;
         this.unlock();
-        [1046.50, 1318.51, 1567.98, 2093.00].forEach((f, i) => {
-          this.playBellNote(f, i * 0.055, 0.26, 0.16, "sine", true);
+        [1046.50, 1318.51, 1567.98, 1975.53].forEach((f, i) => {
+          this.playBellNote(f, i * 0.085, 0.28, 0.12, "sine", true);
         });
       },
 
@@ -2270,46 +2381,25 @@
         if (this.muted) return;
         this.unlock();
         [
-          { f: 659.25, t: 0.00, d: 0.18, v: 0.2 },
-          { f: 783.99, t: 0.12, d: 0.18, v: 0.2 },
-          { f: 987.77, t: 0.24, d: 0.22, v: 0.22 },
-          { f: 1318.51, t: 0.38, d: 0.55, v: 0.24 }
+          { f: 659.25, t: 0.00, d: 0.18, v: 0.14 },
+          { f: 783.99, t: 0.09, d: 0.20, v: 0.14 },
+          { f: 1046.50, t: 0.18, d: 0.38, v: 0.15 }
         ].forEach(n => this.playBellNote(n.f, n.t, n.d, n.v, "sine", true));
       },
 
       playLottoStart() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.24);
+        this.playBellNote(392.00, 0.00, 0.14, 0.13, "triangle", false);
+        this.playBellNote(587.33, 0.07, 0.18, 0.13, "sine", true);
       },
 
-      playLottoBounce(pitchAdd = 0, vol = 0.15) {
+      // 溫潤彩球彈跳敲擊音
+      playLottoBounce(pitchAdd = 0, vol = 0.10) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        const baseFreq = 340 + Math.random() * 440 + pitchAdd;
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.042);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.062);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.068);
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+        const note = scale[Math.floor(Math.random() * scale.length)] + pitchAdd * 0.15;
+        this.playBellNote(note, 0, 0.075, vol, "sine", false);
       },
 
       startContinuousLottoRoll(delayMs = 0) {
@@ -2324,14 +2414,9 @@
           this.lottoRollInterval = setInterval(() => {
             if (this.muted) return;
             stepCount++;
-            const wavePitch = Math.sin(stepCount * 0.35) * 95;
-            this.playLottoBounce(wavePitch, 0.15);
-            if (stepCount % 6 === 0) {
-              const chimeNotes = [523.25, 659.25, 783.99, 880.00];
-              const note = chimeNotes[(stepCount / 6) % chimeNotes.length];
-              this.playBellNote(note, 0, 0.12, 0.11, "triangle", false);
-            }
-          }, 72);
+            const wavePitch = Math.sin(stepCount * 0.38) * 60;
+            this.playLottoBounce(wavePitch, 0.10);
+          }, 82);
         };
 
         if (delayMs > 0) {
@@ -2349,48 +2434,22 @@
         this.clearTimers();
       },
 
+      // 彩球落袋清脆晶透音
       playBallDrop() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-
-        const popOsc = this.ctx.createOscillator();
-        const popGain = this.ctx.createGain();
-        popOsc.type = "sine";
-        popOsc.frequency.setValueAtTime(340, now);
-        popOsc.frequency.exponentialRampToValueAtTime(1060, now + 0.09);
-        popGain.gain.setValueAtTime(0.28, now);
-        popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-        popOsc.connect(popGain);
-        popGain.connect(this.ctx.destination);
-        popOsc.start(now);
-        popOsc.stop(now + 0.13);
-
-        this.playBellNote(783.99, 0.14, 0.22, 0.24, "triangle", true);
-        this.playBellNote(1046.50, 0.26, 0.45, 0.26, "triangle", true);
+        this.playBellNote(523.25, 0.00, 0.14, 0.15, "sine", true);
+        this.playBellNote(783.99, 0.08, 0.16, 0.16, "sine", true);
+        this.playBellNote(1046.50, 0.16, 0.36, 0.17, "sine", true);
       },
 
+      // 柔和重抽旋轉風鈴音
       playRedrawSwoosh() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(860, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.18);
-        osc.frequency.exponentialRampToValueAtTime(680, now + 0.30);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.36);
-
-        this.playBellNote(659.25, 0.30, 0.14, 0.16, "sine", true);
-        this.playBellNote(880.00, 0.40, 0.20, 0.18, "sine", true);
+        [880.00, 783.99, 659.25, 523.25].forEach((f, idx) => {
+          this.playBellNote(f, idx * 0.055, 0.14, 0.13, "sine", false);
+        });
       },
 
       startDecisionLoop(mode = "alt") {
@@ -2408,26 +2467,25 @@
               return;
             }
             if (side % 2 === 0) {
-              this.playBellNote(523.25, 0, 0.16, 0.16, "triangle", false);
-              this.playBellNote(659.25, 0.05, 0.12, 0.10, "sine", false);
+              this.playBellNote(523.25, 0, 0.18, 0.09, "sine", false);
             } else {
-              this.playBellNote(783.99, 0, 0.16, 0.18, "triangle", true);
+              this.playBellNote(659.25, 0, 0.18, 0.09, "sine", false);
             }
             side++;
           };
           playAltTick();
-          this.decisionLoopInterval = setInterval(playAltTick, 700);
+          this.decisionLoopInterval = setInterval(playAltTick, 780);
         } else {
           const playLockedPulse = () => {
             if (this.muted) {
               this.stopDecisionLoop();
               return;
             }
-            this.playBellNote(659.25, 0, 0.14, 0.15, "sine", false);
-            this.playBellNote(880.00, 0.12, 0.18, 0.17, "triangle", true);
+            this.playBellNote(659.25, 0, 0.22, 0.09, "sine", false);
+            this.playBellNote(987.77, 0.12, 0.26, 0.09, "sine", false);
           };
           playLockedPulse();
-          this.decisionLoopInterval = setInterval(playLockedPulse, 1150);
+          this.decisionLoopInterval = setInterval(playLockedPulse, 1250);
         }
       },
 
@@ -2442,141 +2500,442 @@
       playDecisionLockIn() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const thump = this.ctx.createOscillator();
-        const thumpGain = this.ctx.createGain();
-        thump.type = "triangle";
-        thump.frequency.setValueAtTime(340, now);
-        thump.frequency.exponentialRampToValueAtTime(140, now + 0.08);
-        thumpGain.gain.setValueAtTime(0.28, now);
-        thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-        thump.connect(thumpGain);
-        thumpGain.connect(this.ctx.destination);
-        thump.start(now);
-        thump.stop(now + 0.11);
-
-        this.playBellNote(783.99, 0.03, 0.16, 0.24, "triangle", true);
-        this.playBellNote(1046.50, 0.10, 0.24, 0.26, "triangle", true);
-        this.playBellNote(1567.98, 0.18, 0.36, 0.22, "sine", true);
+        this.playBellNote(523.25, 0.00, 0.16, 0.14, "sine", true);
+        this.playBellNote(783.99, 0.08, 0.18, 0.15, "sine", true);
+        this.playBellNote(1046.50, 0.16, 0.34, 0.16, "sine", true);
       },
 
+      // 優雅溫馨聖誕祝賀音樂盒旋律（抽完決定收下禮物）
       playClaimVictoryMusic() {
         if (this.muted) return;
         this.unlock();
         if (!this.ctx) return;
 
         const melody = [
-          { f: 523.25, t: 0.00, d: 0.18, v: 0.25 },
-          { f: 659.25, t: 0.15, d: 0.18, v: 0.25 },
-          { f: 783.99, t: 0.30, d: 0.18, v: 0.26 },
-          { f: 1046.50, t: 0.46, d: 0.34, v: 0.28 },
-          { f: 880.00, t: 0.78, d: 0.20, v: 0.24 },
-          { f: 783.99, t: 0.96, d: 0.24, v: 0.24 },
-          { f: 659.25, t: 1.18, d: 0.18, v: 0.24 },
-          { f: 783.99, t: 1.35, d: 0.20, v: 0.26 },
-          { f: 1046.50, t: 1.56, d: 0.90, v: 0.30 }
+          { f: 523.25, t: 0.00, d: 0.22, v: 0.15 },
+          { f: 659.25, t: 0.12, d: 0.22, v: 0.15 },
+          { f: 783.99, t: 0.24, d: 0.24, v: 0.16 },
+          { f: 1046.50, t: 0.38, d: 0.42, v: 0.17 },
+          { f: 987.77, t: 0.68, d: 0.24, v: 0.15 },
+          { f: 1046.50, t: 0.86, d: 0.45, v: 0.17 },
+          { f: 1318.51, t: 1.15, d: 0.55, v: 0.18 },
+          { f: 1567.98, t: 1.45, d: 0.72, v: 0.18 }
         ];
-        melody.forEach(n => this.playBellNote(n.f, n.t, n.d, n.v, "triangle", true));
-
-        [1318.51, 1567.98, 2093.00].forEach((f, idx) => {
-          this.playBellNote(f, 1.72 + idx * 0.12, 0.48, 0.14, "sine", false);
-        });
+        melody.forEach(n => this.playBellNote(n.f, n.t, n.d, n.v, "sine", true));
       },
 
+      // 開箱驚喜柔亮音樂盒
       playUnboxSurprise() {
         if (this.muted) return;
         this.unlock();
         [
-          { f: 587.33, t: 0.00, d: 0.14 },
-          { f: 880.00, t: 0.10, d: 0.16 },
-          { f: 1174.66, t: 0.21, d: 0.45 },
-          { f: 1760.00, t: 0.32, d: 0.42 }
-        ].forEach(n => this.playBellNote(n.f, n.t, n.d, 0.22, "triangle", true));
+          { f: 659.25, t: 0.00, d: 0.18, v: 0.14 },
+          { f: 783.99, t: 0.10, d: 0.20, v: 0.15 },
+          { f: 987.77, t: 0.20, d: 0.22, v: 0.15 },
+          { f: 1318.51, t: 0.30, d: 0.48, v: 0.16 }
+        ].forEach(n => this.playBellNote(n.f, n.t, n.d, n.v, "sine", true));
       },
 
       playVoteStamp() {
         if (this.muted) return;
         this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(115, now + 0.09);
-        gain.gain.setValueAtTime(0.26, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.12);
-
-        this.playBellNote(880.00, 0.10, 0.14, 0.2, "sine", true);
-        this.playBellNote(1174.66, 0.18, 0.24, 0.22, "sine", true);
+        this.playBellNote(440.00, 0.00, 0.12, 0.14, "triangle", false);
+        this.playBellNote(880.00, 0.07, 0.24, 0.15, "sine", true);
       },
 
+      // 正式開票華麗聖誕鐘聲慶典
       playRevealFanfare() {
         if (this.muted) return;
         this.unlock();
         if (!this.ctx) return;
 
-        for (let i = 0; i < 14; i++) {
-          const t = i * 0.062;
-          const freq = 195 + i * 28;
-          this.playBellNote(freq, t, 0.055, 0.14 + i * 0.012, "triangle", false);
-        }
+        [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+          this.playBellNote(f, i * 0.09, 0.36, 0.15, "sine", true);
+        });
 
-        const base = 0.95;
+        const jingleBase = 0.65;
         [
-          { f: 523.25, t: base + 0.00, d: 0.16, v: 0.26 },
-          { f: 659.25, t: base + 0.14, d: 0.16, v: 0.26 },
-          { f: 783.99, t: base + 0.28, d: 0.16, v: 0.28 },
-          { f: 1046.50, t: base + 0.44, d: 0.42, v: 0.30 },
-          { f: 880.00, t: base + 0.82, d: 0.16, v: 0.24 },
-          { f: 987.77, t: base + 0.96, d: 0.16, v: 0.26 },
-          { f: 1046.50, t: base + 1.12, d: 0.72, v: 0.32 }
-        ].forEach(n => this.playBellNote(n.f, n.t, n.d, n.v, "triangle", true));
-
-        const jingleBase = 2.82;
-        [
-          { f: 1318.51, t: jingleBase + 0.00, d: 0.15, v: 0.22 },
-          { f: 1318.51, t: jingleBase + 0.17, d: 0.15, v: 0.22 },
-          { f: 1318.51, t: jingleBase + 0.34, d: 0.30, v: 0.24 },
-          { f: 1318.51, t: jingleBase + 0.68, d: 0.15, v: 0.22 },
-          { f: 1318.51, t: jingleBase + 0.85, d: 0.15, v: 0.22 },
-          { f: 1318.51, t: jingleBase + 1.02, d: 0.30, v: 0.24 },
-          { f: 1318.51, t: jingleBase + 1.36, d: 0.16, v: 0.23 },
-          { f: 1567.98, t: jingleBase + 1.53, d: 0.16, v: 0.24 },
-          { f: 1046.50, t: jingleBase + 1.70, d: 0.20, v: 0.24 },
-          { f: 1174.66, t: jingleBase + 1.91, d: 0.16, v: 0.23 },
-          { f: 1318.51, t: jingleBase + 2.08, d: 0.68, v: 0.28 }
+          { f: 1318.51, t: jingleBase + 0.00, d: 0.22, v: 0.16 },
+          { f: 1318.51, t: jingleBase + 0.18, d: 0.22, v: 0.16 },
+          { f: 1318.51, t: jingleBase + 0.36, d: 0.38, v: 0.17 },
+          { f: 1318.51, t: jingleBase + 0.72, d: 0.22, v: 0.16 },
+          { f: 1318.51, t: jingleBase + 0.90, d: 0.22, v: 0.16 },
+          { f: 1318.51, t: jingleBase + 1.08, d: 0.38, v: 0.17 },
+          { f: 1318.51, t: jingleBase + 1.44, d: 0.22, v: 0.16 },
+          { f: 1567.98, t: jingleBase + 1.62, d: 0.24, v: 0.17 },
+          { f: 1046.50, t: jingleBase + 1.80, d: 0.24, v: 0.17 },
+          { f: 1174.66, t: jingleBase + 1.98, d: 0.24, v: 0.17 },
+          { f: 1318.51, t: jingleBase + 2.16, d: 0.65, v: 0.19 }
         ].forEach(n => this.playBellNote(n.f, n.t, n.d, n.v, "sine", true));
       }
     };
 
-    ["touchstart", "pointerdown", "click"].forEach(evt => {
-      document.addEventListener(evt, () => SoundFX.unlock(), { passive: true });
-    });
     const soundToggleBtnEl = document.getElementById("soundToggleBtn");
     if (soundToggleBtnEl) {
       soundToggleBtnEl.addEventListener("click", () => SoundFX.toggleMute());
     }
 
-    // 可愛微笑小人物頭像 SVG（右上角個人紅底名牌專用）
-    const CUTE_PERSON_BADGE_SVG = `
-      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M5.5 20.5C5.5 16.9 8.4 14.5 12 14.5C15.6 14.5 18.5 16.9 18.5 20.5C18.5 21.3 17.8 22 17 22H7C6.2 22 5.5 21.3 5.5 20.5Z" fill="#fffbeb"/>
-        <circle cx="12" cy="9" r="5.5" fill="#fffbeb"/>
-        <circle cx="10.1" cy="8.7" r="0.95" fill="#5c161e"/>
-        <circle cx="13.9" cy="8.7" r="0.95" fill="#5c161e"/>
-        <ellipse cx="8.6" cy="10.1" rx="1.05" ry="0.6" fill="#fda4af"/>
-        <ellipse cx="15.4" cy="10.1" rx="1.05" ry="0.6" fill="#fda4af"/>
-        <path d="M10.7 10.6C11.2 11.3 12.8 11.3 13.3 10.6" stroke="#5c161e" stroke-width="1.05" stroke-linecap="round"/>
-      </svg>
-    `;
+    // 可愛聖誕角色頭像庫（還原 16 款乾淨無框線扁平粉彩大圖插畫，4×4 整齊排列）
+    const CHRISTMAS_AVATARS = {
+      sweet_potato: {
+        label: "番薯聖誕帽",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#fef3c7"/><ellipse cx="18" cy="23.2" rx="11.6" ry="9" fill="#d97706"/><ellipse cx="18" cy="22.6" rx="10.4" ry="7.8" fill="#f59e0b"/><path d="M8.6 14.8C11 7.2 23.6 6.2 27.8 14.2H8.6Z" fill="#dc2626"/><rect x="7.4" y="13.4" width="21.2" height="3.6" rx="1.8" fill="#ffffff"/><circle cx="28.4" cy="12.8" r="2.6" fill="#ffffff"/><circle cx="14.2" cy="21.6" r="1.5" fill="#451a03"/><circle cx="21.8" cy="21.6" r="1.5" fill="#451a03"/><ellipse cx="11.6" cy="24" rx="1.7" ry="0.95" fill="#fb7185" opacity="0.75"/><ellipse cx="24.4" cy="24" rx="1.7" ry="0.95" fill="#fb7185" opacity="0.75"/><path d="M15.6 25C16.8 26.4 19.2 26.4 20.4 25" stroke="#451a03" stroke-width="1.5" stroke-linecap="round"/></svg>`
+      },
+      reindeer: {
+        label: "紅鼻子麋鹿",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#d1fae5"/><path d="M11 12L7.6 5.2M9.4 8.5L5.8 7.8M25 12L28.4 5.2M26.6 8.5L30.2 7.8" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="8" cy="16.2" rx="3.2" ry="2" transform="rotate(-20 8 16.2)" fill="#b45309"/><ellipse cx="28" cy="16.2" rx="3.2" ry="2" transform="rotate(20 28 16.2)" fill="#b45309"/><circle cx="18" cy="21" r="11" fill="#b45309"/><ellipse cx="18" cy="24" rx="6.8" ry="4.8" fill="#fde68a"/><circle cx="13.8" cy="18.8" r="1.5" fill="#1c1917"/><circle cx="22.2" cy="18.8" r="1.5" fill="#1c1917"/><circle cx="18" cy="22.4" r="2.7" fill="#ef4444"/><circle cx="17.1" cy="21.5" r="0.8" fill="#ffffff" opacity="0.85"/></svg>`
+      },
+      gingerbread: {
+        label: "微笑薑餅人",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#e0f2fe"/><circle cx="18" cy="18.4" r="12.6" fill="#d97706"/><path d="M8.2 12.6C11.4 15 14.8 11.2 18 13.6C21.2 11.2 24.6 15 27.8 12.6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="13.6" cy="18" r="1.6" fill="#1c1917"/><circle cx="22.4" cy="18" r="1.6" fill="#1c1917"/><circle cx="13.1" cy="17.4" r="0.5" fill="#ffffff"/><circle cx="21.9" cy="17.4" r="0.5" fill="#ffffff"/><ellipse cx="11" cy="20.6" rx="1.8" ry="1" fill="#fb7185" opacity="0.75"/><ellipse cx="25" cy="20.6" rx="1.8" ry="1" fill="#fb7185" opacity="0.75"/><path d="M14.2 22.6C15.8 24.8 20.2 24.8 21.8 22.6" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/><path d="M13.6 30.6L18 28L22.4 30.6V26.6L18 29.2L13.6 26.6Z" fill="#16a34a"/></svg>`
+      },
+      snowman: {
+        label: "圍巾小雪人",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#bae6fd"/><circle cx="18" cy="21" r="11.4" fill="#ffffff"/><rect x="10" y="9" width="16" height="2.6" rx="1.3" fill="#1e293b"/><rect x="12.5" y="3.8" width="11" height="5.6" rx="1.2" fill="#1e293b"/><rect x="12.5" y="7.5" width="11" height="1.8" fill="#ef4444"/><circle cx="14" cy="18.6" r="1.55" fill="#1e293b"/><circle cx="22" cy="18.6" r="1.55" fill="#1e293b"/><ellipse cx="11.8" cy="21" rx="1.5" ry="0.9" fill="#fda4af"/><ellipse cx="24.2" cy="21" rx="1.5" ry="0.9" fill="#fda4af"/><path d="M17.6 20L24.6 21.4L17.6 22.8Z" fill="#f97316"/><path d="M9.6 29.2C14.2 31.4 21.8 31.4 26.4 29.2" stroke="#ef4444" stroke-width="3.8" stroke-linecap="round"/></svg>`
+      },
+      santa: {
+        label: "聖誕老公公",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#dcfce7"/><circle cx="18" cy="19.6" r="10.8" fill="#fed7aa"/><path d="M7.2 21.2C7.2 28.8 12 32.8 18 32.8C24 32.8 28.8 28.8 28.8 21.2C24.8 23.2 11.2 23.2 7.2 21.2Z" fill="#ffffff"/><path d="M7.8 13.4C10.2 5.4 24.8 4.8 28.2 13.4H7.8Z" fill="#dc2626"/><rect x="6.6" y="12" width="22.8" height="3.8" rx="1.9" fill="#ffffff"/><circle cx="29" cy="11.4" r="2.7" fill="#ffffff"/><circle cx="14" cy="18.2" r="1.45" fill="#1e293b"/><circle cx="22" cy="18.2" r="1.45" fill="#1e293b"/><circle cx="18" cy="20.8" r="1.9" fill="#f87171"/><path d="M13.4 23.4C15.2 22.2 16.8 23.5 18 22.8C19.2 23.5 20.8 22.2 22.6 23.4" stroke="#f1f5f9" stroke-width="1.4" stroke-linecap="round"/></svg>`
+      },
+      penguin: {
+        label: "毛線帽企鵝",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#fef9c3"/><circle cx="18" cy="21" r="11.8" fill="#1e293b"/><ellipse cx="18" cy="23.2" rx="8.6" ry="8" fill="#ffffff"/><path d="M9 13.4C10.5 6.8 25.5 6.8 27 13.4H9Z" fill="#dc2626"/><rect x="8" y="12.2" width="20" height="3.2" rx="1.6" fill="#ffffff"/><circle cx="18" cy="6" r="2.6" fill="#ffffff"/><circle cx="13.8" cy="20.2" r="1.55" fill="#1e293b"/><circle cx="22.2" cy="20.2" r="1.55" fill="#1e293b"/><ellipse cx="11.4" cy="22.4" rx="1.5" ry="0.9" fill="#fda4af"/><ellipse cx="24.6" cy="22.4" rx="1.5" ry="0.9" fill="#fda4af"/><path d="M15.4 22.6H20.6L18 25.6Z" fill="#f97316"/></svg>`
+      },
+      cocoa: {
+        label: "棉花糖可可",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#ede9fe"/><path d="M25.5 16.8H28.4C30.4 16.8 31.6 18.2 31.6 20.4C31.6 22.6 30.4 24 28.4 24H25.5" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><rect x="6.8" y="12.8" width="19.6" height="17.4" rx="4.2" fill="#dc2626"/><ellipse cx="16.6" cy="13.3" rx="8.8" ry="3" fill="#78350f"/><rect x="10.8" y="9.6" width="4.8" height="4.2" rx="1.3" fill="#ffffff"/><rect x="17.2" y="10.2" width="4.8" height="4.2" rx="1.3" fill="#ffffff"/><circle cx="13.2" cy="21.4" r="1.45" fill="#ffffff"/><circle cx="20" cy="21.4" r="1.45" fill="#ffffff"/><path d="M14.8 24.2C15.8 25.5 17.4 25.5 18.4 24.2" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/></svg>`
+      },
+      cat: {
+        label: "蝴蝶結貓咪",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#fbcfe8"/><path d="M8.2 16.8L7.2 7.2L14.6 12.2ZM27.8 16.8L28.8 7.2L21.4 12.2Z" fill="#ffffff"/><path d="M9.6 14.8L9 9.8L13.2 12.6ZM26.4 14.8L27 9.8L22.8 12.6Z" fill="#f9a8d4"/><circle cx="18" cy="20.6" r="11.4" fill="#ffffff"/><circle cx="13.8" cy="19.6" r="1.6" fill="#1e293b"/><circle cx="22.2" cy="19.6" r="1.6" fill="#1e293b"/><ellipse cx="11.2" cy="22" rx="1.7" ry="0.95" fill="#fda4af"/><ellipse cx="24.8" cy="22" rx="1.7" ry="0.95" fill="#fda4af"/><path d="M16 22.8Q18 24.5 20 22.8" stroke="#1e293b" stroke-width="1.45" stroke-linecap="round"/><path d="M13.4 30.8L18 28.2L22.6 30.8V26.8L18 29.4L13.4 26.8Z" fill="#ef4444"/></svg>`
+      },
+      shiba: {
+        label: "聖誕柴犬",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#d1fae5"/><path d="M8.4 15.2L6.8 6.2L14.8 11ZM27.6 15.2L29.2 6.2L21.2 11Z" fill="#d97706"/><circle cx="18" cy="20.6" r="11.6" fill="#f59e0b"/><path d="M7.2 22.6C9.4 17.6 14.2 19.8 18 19.8C21.8 19.8 26.6 17.6 28.8 22.6C28 28.4 23.4 32 18 32C12.6 32 8 28.4 7.2 22.6Z" fill="#ffffff"/><circle cx="13.4" cy="17" r="1.35" fill="#fef3c7"/><circle cx="22.6" cy="17" r="1.35" fill="#fef3c7"/><circle cx="13.8" cy="20.4" r="1.55" fill="#1e293b"/><circle cx="22.2" cy="20.4" r="1.55" fill="#1e293b"/><ellipse cx="18" cy="23" rx="2" ry="1.4" fill="#1e293b"/><path d="M15.6 25.3Q18 27 20.4 25.3" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/></svg>`
+      },
+      bear: {
+        label: "毛帽小熊",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#dbeafe"/><circle cx="9.6" cy="11.4" r="4.5" fill="#92400e"/><circle cx="26.4" cy="11.4" r="4.5" fill="#92400e"/><circle cx="9.6" cy="11.4" r="2.4" fill="#fde68a"/><circle cx="26.4" cy="11.4" r="2.4" fill="#fde68a"/><circle cx="18" cy="20.5" r="11.4" fill="#b45309"/><ellipse cx="18" cy="23.4" rx="5.5" ry="4.2" fill="#fde68a"/><circle cx="13.8" cy="18.8" r="1.55" fill="#1c1917"/><circle cx="22.2" cy="18.8" r="1.55" fill="#1c1917"/><ellipse cx="11.4" cy="21.4" rx="1.6" ry="0.95" fill="#fb7185" opacity="0.65"/><ellipse cx="24.6" cy="21.4" rx="1.6" ry="0.95" fill="#fb7185" opacity="0.65"/><ellipse cx="18" cy="22" rx="2" ry="1.4" fill="#451a03"/><path d="M10 29.6C14.2 31.8 21.8 31.8 26 29.6" stroke="#ef4444" stroke-width="3.6" stroke-linecap="round"/></svg>`
+      },
+      bunny: {
+        label: "雪白兔兔",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#e9d5ff"/><ellipse cx="12.8" cy="10.2" rx="3.6" ry="7.8" transform="rotate(-12 12.8 10.2)" fill="#ffffff"/><ellipse cx="23.2" cy="10.2" rx="3.6" ry="7.8" transform="rotate(12 23.2 10.2)" fill="#ffffff"/><ellipse cx="12.8" cy="10.6" rx="1.7" ry="5" transform="rotate(-12 12.8 10.6)" fill="#fda4af"/><ellipse cx="23.2" cy="10.6" rx="1.7" ry="5" transform="rotate(12 23.2 10.6)" fill="#fda4af"/><circle cx="18" cy="22.2" r="10.6" fill="#ffffff"/><circle cx="14" cy="21" r="1.55" fill="#1e293b"/><circle cx="22" cy="21" r="1.55" fill="#1e293b"/><ellipse cx="11.4" cy="23.4" rx="1.7" ry="0.95" fill="#fda4af"/><ellipse cx="24.6" cy="23.4" rx="1.7" ry="0.95" fill="#fda4af"/><path d="M16.2 24.4Q18 26 19.8 24.4" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round"/></svg>`
+      },
+      fox: {
+        label: "圍巾小狐狸",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#d1fae5"/><path d="M7.8 16.2L6.5 6.2L15 11.4ZM28.2 16.2L29.5 6.2L21 11.4Z" fill="#ea580c"/><path d="M7.6 10L6.9 6.8L10 8.6ZM28.4 10L29.1 6.8L26 8.6Z" fill="#1c1917"/><path d="M6.6 21C6.6 14 11.6 10.4 18 10.4C24.4 10.4 29.4 14 29.4 21C29.4 27.2 23.4 31 18 31.6C12.6 31 6.6 27.2 6.6 21Z" fill="#ea580c"/><path d="M7.2 22.4C10.8 22.4 14.2 25 18 31.6C21.8 25 25.2 22.4 28.8 22.4C27.8 27.6 23.4 31 18 31.6C12.6 31 8.2 27.6 7.2 22.4Z" fill="#ffffff"/><circle cx="13.6" cy="20.2" r="1.55" fill="#1e293b"/><circle cx="22.4" cy="20.2" r="1.55" fill="#1e293b"/><circle cx="18" cy="25.6" r="2" fill="#1e293b"/></svg>`
+      },
+      owl: {
+        label: "聖誕貓頭鷹",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#fef3c7"/><circle cx="18" cy="20.6" r="12" fill="#92400e"/><circle cx="13.2" cy="19.2" r="4.8" fill="#ffffff"/><circle cx="22.8" cy="19.2" r="4.8" fill="#ffffff"/><circle cx="13.6" cy="19.2" r="2.2" fill="#1e293b"/><circle cx="22.4" cy="19.2" r="2.2" fill="#1e293b"/><circle cx="12.8" cy="18.3" r="0.75" fill="#ffffff"/><circle cx="21.6" cy="18.3" r="0.75" fill="#ffffff"/><path d="M15.8 22.8H20.2L18 26.6Z" fill="#f59e0b"/><path d="M9.8 11.4C12.8 5.6 23.2 5.6 26.2 11.4H9.8Z" fill="#dc2626"/><circle cx="26.5" cy="10" r="2.4" fill="#ffffff"/></svg>`
+      },
+      elf: {
+        label: "禮物小精靈",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#ffedd5"/><path d="M7.6 20.6L3 18.2L8.2 16.8ZM28.4 20.6L33 18.2L27.8 16.8Z" fill="#fed7aa"/><circle cx="18" cy="21.4" r="10.4" fill="#fed7aa"/><path d="M7.6 15.4C10.2 5.4 25.8 5.4 28.4 15.4H7.6Z" fill="#16a34a"/><path d="M7.2 15.4L11.2 12.6L14.6 16L18 12.6L21.4 16L24.8 12.6L28.8 15.4" stroke="#facc15" stroke-width="2.3" stroke-linejoin="round"/><circle cx="18" cy="6.2" r="2.5" fill="#facc15"/><circle cx="14.2" cy="20.8" r="1.5" fill="#1e293b"/><circle cx="21.8" cy="20.8" r="1.5" fill="#1e293b"/><ellipse cx="11.4" cy="23.2" rx="1.55" ry="0.9" fill="#fb7185" opacity="0.75"/><ellipse cx="24.6" cy="23.2" rx="1.55" ry="0.9" fill="#fb7185" opacity="0.75"/><path d="M15.4 24.8C16.8 26.2 19.2 26.2 20.6 24.8" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/></svg>`
+      },
+      wreath: {
+        label: "聖誕花環",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#fefce8"/><circle cx="18" cy="18.8" r="11" stroke="#16a34a" stroke-width="6.4"/><circle cx="18" cy="18.8" r="11" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="3.5 4.5"/><circle cx="10.2" cy="13.8" r="2.1" fill="#ef4444"/><circle cx="25.8" cy="13.8" r="2.1" fill="#facc15"/><circle cx="9.6" cy="23.2" r="2.1" fill="#facc15"/><circle cx="26.4" cy="23.2" r="2.1" fill="#ef4444"/><circle cx="18" cy="29.8" r="2.2" fill="#ef4444"/><path d="M12.4 7.2L18 10.6L23.6 7.2V12.8L18 9.8L12.4 12.8Z" fill="#ef4444"/><circle cx="18" cy="9.8" r="2" fill="#facc15"/></svg>`
+      },
+      cake: {
+        label: "草莓蛋糕",
+        svg: `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="18" fill="#fce7f3"/><rect x="6.5" y="16.2" width="23" height="13.8" rx="3.4" fill="#fde047"/><rect x="6.5" y="22.4" width="23" height="3.2" fill="#fb7185"/><path d="M5.8 17.2C8.4 20.4 11.2 20.4 13.8 17.2C16.4 20.4 19.6 20.4 22.2 17.2C24.8 20.4 27.6 20.4 30.2 17.2V14.4C30.2 12.6 28.8 11.6 27 11.6H9C7.2 11.6 5.8 12.6 5.8 14.4V17.2Z" fill="#ffffff"/><path d="M18 4.8C21.4 4.8 22.8 8.2 21.8 11.2C21 12.8 15 12.8 14.2 11.2C13.2 8.2 14.6 4.8 18 4.8Z" fill="#ef4444"/><path d="M16 6L18 3.8L20 6" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round"/></svg>`
+      }
+    };
+    const AVATAR_KEYS = Object.keys(CHRISTMAS_AVATARS);
+    let selectedAvatarId = AVATAR_KEYS[0];
+    let avatarModalDraftId = AVATAR_KEYS[0];
+    let avatarCustomTarget = "reg"; // 'reg' | 'modal'
 
-    // 參加者趣味互動音效：點擊門禁聖誕樹、右上個人名牌與抽中大禮物盒
+    function renderAvatarSvg(avatarId, sizeClass = "w-6 h-6") {
+      if (typeof avatarId === "string" && avatarId.startsWith("data:image/")) {
+        return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-full overflow-hidden shrink-0 shadow-sm bg-white"><img src="${avatarId}" alt="頭像" class="w-full h-full object-cover" /></span>`;
+      }
+      const item = CHRISTMAS_AVATARS[avatarId] || CHRISTMAS_AVATARS[AVATAR_KEYS[0]];
+      return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-full overflow-hidden shrink-0 shadow-sm">${item.svg}</span>`;
+    }
+
+    function updateRegAvatarPreview() {
+      const prevEl = document.getElementById("regAvatarPreview");
+      if (prevEl) prevEl.innerHTML = renderAvatarSvg(selectedAvatarId, "w-10 h-10");
+    }
+
+    function renderAvatarGridInto(containerId, currentId, onPick) {
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+      grid.innerHTML = AVATAR_KEYS.map(key => {
+        const item = CHRISTMAS_AVATARS[key];
+        const active = key === currentId;
+        return `
+          <button type="button" data-pick-avatar="${key}" aria-label="${item.label}"
+            class="flex items-center justify-center rounded-full p-0.5 mx-auto transition btn-press ${active ? 'ring-[3px] ring-[#a61c26] shadow-md scale-105' : 'hover:scale-105'}">
+            <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden block shadow-sm">${item.svg}</span>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-pick-avatar]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SoundFX.unlock();
+          SoundFX.playCuteChime();
+          onPick(btn.dataset.pickAvatar);
+        });
+      });
+    }
+
+    function initAvatarPicker() {
+      updateRegAvatarPreview();
+      renderAvatarGridInto("avatarPickerGrid", selectedAvatarId, (pickedKey) => {
+        selectedAvatarId = pickedKey;
+        initAvatarPicker();
+      });
+    }
+    initAvatarPicker();
+
+    function refreshAvatarModalUI() {
+      const prevEl = document.getElementById("modalAvatarPreview");
+      if (prevEl) prevEl.innerHTML = renderAvatarSvg(avatarModalDraftId, "w-12 h-12");
+      renderAvatarGridInto("modalAvatarGrid", avatarModalDraftId, (pickedKey) => {
+        avatarModalDraftId = pickedKey;
+        refreshAvatarModalUI();
+      });
+    }
+
+    function applyCustomAvatarDataUrl(dataUrl) {
+      if (!dataUrl) return;
+      if (avatarCustomTarget === "modal") {
+        avatarModalDraftId = dataUrl;
+        refreshAvatarModalUI();
+      } else {
+        selectedAvatarId = dataUrl;
+        initAvatarPicker();
+      }
+    }
+
+    const avatarFileInput = document.getElementById("avatarFileInput");
+    function triggerAvatarUpload(targetMode) {
+      SoundFX.unlock();
+      SoundFX.playButtonPop();
+      avatarCustomTarget = targetMode;
+      if (avatarFileInput) {
+        avatarFileInput.value = "";
+        avatarFileInput.click();
+      }
+    }
+
+    if (avatarFileInput) {
+      avatarFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 96;
+            const cvs = document.createElement("canvas");
+            cvs.width = size;
+            cvs.height = size;
+            const ctx = cvs.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            SoundFX.playCrispConfirm();
+            applyCustomAvatarDataUrl(cvs.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 手繪塗鴉自訂頭像畫板（支援滑鼠與手機觸控、12 色畫筆與多步復原 Undo）
+    const doodleModal = document.getElementById("avatarDoodleModal");
+    const doodleCanvas = document.getElementById("doodleCanvas");
+    const doodleCtx = doodleCanvas ? doodleCanvas.getContext("2d", { willReadFrequently: true }) : null;
+    const doodleUndoBtn = document.getElementById("doodleUndoBtn");
+    let isDoodleDrawing = false;
+    let doodleStrokeColor = "#1b2b23";
+    let doodleHistory = [];
+    const MAX_DOODLE_HISTORY = 30;
+
+    function updateDoodleUndoUI() {
+      if (!doodleUndoBtn) return;
+      const canUndo = doodleHistory.length > 1;
+      doodleUndoBtn.disabled = !canUndo;
+      doodleUndoBtn.classList.toggle("opacity-45", !canUndo);
+      doodleUndoBtn.classList.toggle("cursor-not-allowed", !canUndo);
+    }
+
+    function pushDoodleSnapshot() {
+      if (!doodleCtx || !doodleCanvas) return;
+      try {
+        const snap = doodleCtx.getImageData(0, 0, doodleCanvas.width, doodleCanvas.height);
+        doodleHistory.push(snap);
+        if (doodleHistory.length > MAX_DOODLE_HISTORY) {
+          doodleHistory.shift();
+        }
+        updateDoodleUndoUI();
+      } catch (e) {}
+    }
+
+    function clearDoodleCanvas(recordHistory = false) {
+      if (!doodleCtx || !doodleCanvas) return;
+      doodleCtx.fillStyle = "#fffdf7";
+      doodleCtx.fillRect(0, 0, doodleCanvas.width, doodleCanvas.height);
+      if (recordHistory) {
+        pushDoodleSnapshot();
+      } else {
+        doodleHistory = [];
+        pushDoodleSnapshot();
+      }
+    }
+
+    function undoDoodleStep() {
+      if (!doodleCtx || doodleHistory.length <= 1) return;
+      doodleHistory.pop();
+      const prevSnap = doodleHistory[doodleHistory.length - 1];
+      if (prevSnap) {
+        doodleCtx.putImageData(prevSnap, 0, 0);
+      }
+      updateDoodleUndoUI();
+    }
+
+    function openDoodleModal(targetMode) {
+      SoundFX.unlock();
+      SoundFX.playBubbleOpen();
+      avatarCustomTarget = targetMode;
+      clearDoodleCanvas(false);
+      if (doodleModal) doodleModal.classList.remove("hidden");
+    }
+
+    if (doodleCanvas && doodleCtx) {
+      clearDoodleCanvas(false);
+      const getDoodlePos = (evt) => {
+        const rect = doodleCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * doodleCanvas.width,
+          y: ((clientY - rect.top) / rect.height) * doodleCanvas.height
+        };
+      };
+      const startDoodle = (evt) => {
+        evt.preventDefault();
+        isDoodleDrawing = true;
+        const p = getDoodlePos(evt);
+        doodleCtx.beginPath();
+        doodleCtx.moveTo(p.x, p.y);
+        doodleCtx.strokeStyle = doodleStrokeColor;
+        doodleCtx.lineWidth = doodleStrokeColor === "#fffdf7" ? 13 : 7;
+        doodleCtx.lineCap = "round";
+        doodleCtx.lineJoin = "round";
+        doodleCtx.lineTo(p.x + 0.1, p.y + 0.1);
+        doodleCtx.stroke();
+      };
+      const moveDoodle = (evt) => {
+        if (!isDoodleDrawing) return;
+        evt.preventDefault();
+        const p = getDoodlePos(evt);
+        doodleCtx.lineTo(p.x, p.y);
+        doodleCtx.stroke();
+      };
+      const endDoodle = () => {
+        if (!isDoodleDrawing) return;
+        isDoodleDrawing = false;
+        pushDoodleSnapshot();
+      };
+
+      doodleCanvas.addEventListener("mousedown", startDoodle);
+      doodleCanvas.addEventListener("mousemove", moveDoodle);
+      window.addEventListener("mouseup", endDoodle);
+      doodleCanvas.addEventListener("touchstart", startDoodle, { passive: false });
+      doodleCanvas.addEventListener("touchmove", moveDoodle, { passive: false });
+      window.addEventListener("touchend", endDoodle);
+      window.addEventListener("touchcancel", endDoodle);
+    }
+
+    document.querySelectorAll("[data-doodle-color]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+        doodleStrokeColor = btn.dataset.doodleColor;
+        document.querySelectorAll("[data-doodle-color]").forEach(b => {
+          b.classList.remove("ring-2", "ring-offset-2", "ring-[#a61c26]");
+        });
+        btn.classList.add("ring-2", "ring-offset-2", "ring-[#a61c26]");
+      });
+    });
+
+    const regUploadBtn = document.getElementById("regUploadAvatarBtn");
+    if (regUploadBtn) regUploadBtn.addEventListener("click", () => triggerAvatarUpload("reg"));
+    const regDoodleBtn = document.getElementById("regDoodleAvatarBtn");
+    if (regDoodleBtn) regDoodleBtn.addEventListener("click", () => openDoodleModal("reg"));
+    const modalUploadBtn = document.getElementById("modalUploadAvatarBtn");
+    if (modalUploadBtn) modalUploadBtn.addEventListener("click", () => triggerAvatarUpload("modal"));
+    const modalDoodleBtn = document.getElementById("modalDoodleAvatarBtn");
+    if (modalDoodleBtn) modalDoodleBtn.addEventListener("click", () => openDoodleModal("modal"));
+
+    if (doodleUndoBtn) {
+      doodleUndoBtn.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+        undoDoodleStep();
+      });
+    }
+    const doodleClearBtn = document.getElementById("doodleClearBtn");
+    if (doodleClearBtn) doodleClearBtn.addEventListener("click", () => { SoundFX.playButtonPop(); clearDoodleCanvas(true); });
+    const doodleCloseBtn = document.getElementById("doodleCloseBtn");
+    if (doodleCloseBtn) doodleCloseBtn.addEventListener("click", () => { SoundFX.playButtonPop(); doodleModal.classList.add("hidden"); });
+    const doodleSaveBtn = document.getElementById("doodleSaveBtn");
+    if (doodleSaveBtn) {
+      doodleSaveBtn.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playCrispConfirm();
+        if (doodleCanvas) {
+          const small = document.createElement("canvas");
+          small.width = 96;
+          small.height = 96;
+          small.getContext("2d").drawImage(doodleCanvas, 0, 0, 96, 96);
+          applyCustomAvatarDataUrl(small.toDataURL("image/jpeg", 0.78));
+        }
+        doodleModal.classList.add("hidden");
+      });
+    }
+
+    const avatarChangeModal = document.getElementById("avatarChangeModal");
+    const avatarModalCloseBtn = document.getElementById("avatarModalCloseBtn");
+    const avatarModalSaveBtn = document.getElementById("avatarModalSaveBtn");
+    if (avatarModalCloseBtn) {
+      avatarModalCloseBtn.addEventListener("click", () => {
+        SoundFX.playButtonPop();
+        avatarChangeModal.classList.add("hidden");
+      });
+    }
+    if (avatarModalSaveBtn) {
+      avatarModalSaveBtn.addEventListener("click", async () => {
+        SoundFX.unlock();
+        if (!ensureCloudOnline()) return;
+        const chosenAvatar = avatarModalDraftId;
+        selectedAvatarId = chosenAvatar;
+        const ok = await mutateRoom((data) => {
+          const u = data.users[deviceId];
+          if (!u) return false;
+          u.avatarId = chosenAvatar;
+          if (u.ownSlotId && data.slots[u.ownSlotId]) {
+            data.slots[u.ownSlotId].avatarId = chosenAvatar;
+          }
+          return true;
+        });
+        if (ok) {
+          SoundFX.playCrispConfirm();
+          avatarChangeModal.classList.add("hidden");
+          showToast("✨ 頭像已更新！");
+        }
+      });
+    }
+
+    // 參加者趣味互動音效：點擊門禁聖誕樹、右上個人名牌（開啟更換頭像）與抽中大禮物盒
     const gateTreeSvgEl = document.getElementById("gateTreeSvg");
     if (gateTreeSvgEl) {
       gateTreeSvgEl.addEventListener("click", () => {
@@ -2589,6 +2948,12 @@
       myUserBadgeEl.addEventListener("click", () => {
         SoundFX.unlock();
         SoundFX.playCuteChime();
+        const me = state.users[deviceId];
+        if (me && me.ownSlotId && avatarChangeModal) {
+          avatarModalDraftId = me.avatarId || (state.slots[me.ownSlotId] && state.slots[me.ownSlotId].avatarId) || selectedAvatarId;
+          refreshAvatarModalUI();
+          avatarChangeModal.classList.remove("hidden");
+        }
       });
     }
     const wonGiftBoxTapEl = document.getElementById("wonGiftBoxTapArea");
@@ -2604,6 +2969,84 @@
             colors: ["#fde047", "#d4af37", "#dc2626", "#ffffff"]
           });
         }
+      });
+    }
+
+    // ==================== 2.5 全場同步起鬨彈幕飛字系統（純文字匿名，不顯示發送者與頭像） ====================
+    let lastRenderedCheerId = "";
+    function spawnDanmakuPill(cheer) {
+      if (!cheer || !cheer.text) return;
+      const layer = document.getElementById("danmakuLayer");
+      if (!layer) return;
+      const pill = document.createElement("div");
+      const topPct = 14 + Math.floor(Math.random() * 54);
+      pill.className = "danmaku-fly-pill inline-flex items-center px-4 py-1.5 rounded-full bg-[#132920]/90 text-[#fffbeb] text-xs sm:text-sm font-black shadow-[0_8px_22px_rgba(0,0,0,0.5)] border border-[#e5c36a]/55";
+      pill.style.top = `${topPct}%`;
+      pill.innerHTML = `<span>${escapeHtml(cheer.text)}</span>`;
+      layer.appendChild(pill);
+      setTimeout(() => {
+        if (pill.parentNode) pill.parentNode.removeChild(pill);
+      }, 6900);
+    }
+
+    let lastCheerSentTs = 0;
+    async function sendLiveCheer(rawText) {
+      const cleanText = String(rawText || "").trim().slice(0, 14);
+      if (!cleanText) return;
+      const now = Date.now();
+      if (now - lastCheerSentTs < 450) return;
+      lastCheerSentTs = now;
+
+      SoundFX.unlock();
+      SoundFX.playCuteChime();
+      const cheerObj = {
+        id: "c_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        text: cleanText,
+        ts: now
+      };
+      lastRenderedCheerId = cheerObj.id;
+      spawnDanmakuPill(cheerObj);
+
+      if (isLocalMode) {
+        state.latestCheer = cheerObj;
+        saveLocalRoomState();
+      } else if (isCloudOnline && db && roomRef) {
+        setDoc(roomRef, { latestCheer: cheerObj }, { merge: true }).catch(() => {});
+      }
+    }
+
+    document.querySelectorAll("[data-cheer-text]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sendLiveCheer(btn.dataset.cheerText);
+      });
+    });
+
+    const toggleCustomCheerBtn = document.getElementById("toggleCustomCheerBtn");
+    const customCheerInputRow = document.getElementById("customCheerInputRow");
+    const customCheerInput = document.getElementById("customCheerInput");
+    const sendCustomCheerBtn = document.getElementById("sendCustomCheerBtn");
+
+    if (toggleCustomCheerBtn && customCheerInputRow) {
+      toggleCustomCheerBtn.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playBubbleOpen();
+        customCheerInputRow.classList.toggle("hidden");
+        if (!customCheerInputRow.classList.contains("hidden") && customCheerInput) {
+          customCheerInput.focus();
+        }
+      });
+    }
+    if (sendCustomCheerBtn && customCheerInput) {
+      sendCustomCheerBtn.addEventListener("click", () => {
+        const val = customCheerInput.value.trim();
+        if (!val) return;
+        sendLiveCheer(val);
+        customCheerInput.value = "";
+        customCheerInput.blur();
+        customCheerInputRow.classList.add("hidden");
+      });
+      customCheerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendCustomCheerBtn.click();
       });
     }
 
@@ -2868,7 +3311,8 @@
       turnLottoStatus: "idle",
       slots: createInitialSlots(DEFAULT_SLOTS),
       users: {},
-      drawLogs: []
+      drawLogs: [],
+      latestCheer: null
     };
 
     let db = null;
@@ -3097,7 +3541,8 @@
             turnLottoStatus: parsed.turnLottoStatus || "idle",
             slots: mergedSlots,
             users: parsed.users || {},
-            drawLogs: Array.isArray(parsed.drawLogs) ? parsed.drawLogs : []
+            drawLogs: Array.isArray(parsed.drawLogs) ? parsed.drawLogs : [],
+            latestCheer: parsed.latestCheer || null
           };
         }
         // 本機模式同步從備份還原身分，確保重新整理後右上角號碼與名字不消失
@@ -3203,7 +3648,8 @@
               turnLottoStatus: "idle",
               slots: createInitialSlots(DEFAULT_SLOTS),
               users: {},
-              drawLogs: []
+              drawLogs: [],
+              latestCheer: null
             };
             try { await setDoc(roomRef, initData); } catch (e) {}
             state = initData;
@@ -3233,8 +3679,16 @@
               turnLottoStatus: d.turnLottoStatus || "idle",
               slots: mergedSlots,
               users: d.users || {},
-              drawLogs: Array.isArray(d.drawLogs) ? d.drawLogs : []
+              drawLogs: Array.isArray(d.drawLogs) ? d.drawLogs : [],
+              latestCheer: d.latestCheer || null
             };
+
+            if (state.latestCheer && state.latestCheer.id && state.latestCheer.id !== lastRenderedCheerId) {
+              lastRenderedCheerId = state.latestCheer.id;
+              if (Date.now() - (state.latestCheer.ts || 0) < 12000 && !document.getElementById("mainContent").classList.contains("hidden")) {
+                spawnDanmakuPill(state.latestCheer);
+              }
+            }
 
             if ((!state.users[deviceId] || !state.users[deviceId].ownSlotId) && currentAuthUid) {
               const matchedByAuth = Object.entries(state.users).find(([, u]) => u && u.authUid === currentAuthUid && u.ownSlotId);
@@ -3339,7 +3793,8 @@
             turnLottoStatus: raw.turnLottoStatus || "idle",
             slots: baseSlots,
             users: JSON.parse(JSON.stringify(raw.users || {})),
-            drawLogs: Array.isArray(raw.drawLogs) ? [...raw.drawLogs] : []
+            drawLogs: Array.isArray(raw.drawLogs) ? [...raw.drawLogs] : [],
+            latestCheer: raw.latestCheer || null
           };
           const ok = updaterFn(data);
           if (ok === false) return;
@@ -3631,9 +4086,11 @@
 
           chosen.ownerDeviceId = deviceId;
           chosen.giver = rawName;
+          chosen.avatarId = selectedAvatarId;
           data.users[deviceId] = {
             authUid: currentAuthUid || "",
             name: rawName,
+            avatarId: selectedAvatarId,
             ownSlotId: chosen.id,
             pendingSlotId: "",
             rejectedSlotId: "",
@@ -3655,6 +4112,7 @@
             state.users[deviceId] = {
               authUid: currentAuthUid || "",
               name: rawName,
+              avatarId: selectedAvatarId,
               ownSlotId: assignedId,
               pendingSlotId: "",
               rejectedSlotId: "",
@@ -3666,10 +4124,12 @@
           } else {
             state.users[deviceId].ownSlotId = assignedId;
             state.users[deviceId].name = rawName;
+            state.users[deviceId].avatarId = selectedAvatarId;
           }
           if (state.slots[assignedId]) {
             state.slots[assignedId].ownerDeviceId = deviceId;
             state.slots[assignedId].giver = rawName;
+            state.slots[assignedId].avatarId = selectedAvatarId;
           }
           saveUserBackup(deviceId, assignedId, rawName);
 
@@ -3686,14 +4146,13 @@
 
           spinBtn.textContent = `${assignedId} 號`;
           poolTextEl.textContent = `🎉 恭喜抽中 ${assignedId} 號！`;
-          // 鎖定號碼當下立即亮出右上角無框紅底個人名牌（含可愛人物圖示）
+          // 鎖定號碼當下立即亮出右上角無框紅底個人名牌（拿掉號碼球，放大頭像＋名字）
           const liveBadge = document.getElementById("myUserBadge");
           if (liveBadge) {
             liveBadge.style.display = "inline-flex";
-            liveBadge.className = "items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[175px] sm:max-w-[230px] shrink-0 cursor-pointer btn-press";
+            liveBadge.className = "items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[180px] sm:max-w-[235px] shrink-0 cursor-pointer btn-press";
             liveBadge.innerHTML = `
-              <span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-[#e5c36a] text-[#1b2b23] font-black text-[11px] shrink-0 shadow-sm">${fmtNum(assignedId)}</span>
-              ${CUTE_PERSON_BADGE_SVG}
+              ${renderAvatarSvg(selectedAvatarId, "w-8 h-8 sm:w-9 sm:h-9")}
               <span class="text-xs sm:text-sm font-black text-white truncate drop-shadow-sm">${escapeHtml(rawName)}</span>
             `;
           }
@@ -4706,11 +5165,11 @@
       document.body.classList.toggle("spectator-mode", isViewingSpectator);
 
       if (isRegistered) {
+        const myAvatar = me.avatarId || (state.slots[me.ownSlotId] && state.slots[me.ownSlotId].avatarId) || selectedAvatarId;
         badgeEl.style.display = "inline-flex";
-        badgeEl.className = "items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[175px] sm:max-w-[230px] shrink-0 cursor-pointer btn-press";
+        badgeEl.className = "items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-[#a62530] via-[#8f1d27] to-[#73161e] shadow-[0_4px_16px_rgba(0,0,0,0.62)] max-w-[180px] sm:max-w-[235px] shrink-0 cursor-pointer btn-press";
         badgeEl.innerHTML = `
-          <span class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-[#e5c36a] text-[#1b2b23] font-black text-[11px] shrink-0 shadow-sm">${fmtNum(me.ownSlotId)}</span>
-          ${CUTE_PERSON_BADGE_SVG}
+          ${renderAvatarSvg(myAvatar, "w-8 h-8 sm:w-9 sm:h-9")}
           <span class="text-xs sm:text-sm font-black text-white truncate drop-shadow-sm">${escapeHtml(me.name)}</span>
         `;
       } else if (isViewingSpectator) {
@@ -4924,12 +5383,24 @@
       cardsGrid.classList.add("hidden");
       resultBanner.classList.add("hidden");
       leaderboardSec.classList.add("hidden");
-      thankYouBanner.classList.add("hidden");
+      if (thankYouBanner) thankYouBanner.classList.add("hidden");
 
       if (!hasReceivedInitialData) return;
 
       if (effectivePhase !== 2) {
         SoundFX.stopDecisionLoop();
+      }
+
+      // 階段 2 與階段 4（開票前）顯示懸浮起鬨彈幕列，讓大家隨時起鬨「重抽！」「絕對是地雷！」
+      const cheerDockEl = document.getElementById("cheerReactionDock");
+      const footerEl = document.getElementById("fixedMerryFooter");
+      const showCheerDock = (effectivePhase === 2 || (effectivePhase === 4 && !state.revealed)) && allUsersArr.length > 0;
+      if (cheerDockEl) {
+        cheerDockEl.classList.toggle("hidden", !showCheerDock);
+      }
+      if (footerEl) {
+        footerEl.classList.toggle("pb-20", showCheerDock);
+        footerEl.classList.toggle("pb-10", !showCheerDock);
       }
 
       if (effectivePhase === 1) {
@@ -4963,7 +5434,7 @@
         if (state.revealed) {
           resultBanner.classList.remove("hidden");
           leaderboardSec.classList.remove("hidden");
-          thankYouBanner.classList.remove("hidden");
+          if (thankYouBanner) thankYouBanner.classList.remove("hidden");
           renderRevealedResults(allSlots);
         } else if (state.voteRound === "debate") {
           debateSec.classList.remove("hidden");
@@ -5034,12 +5505,15 @@
 
         return `
           <div class="card-ivory rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-base font-black text-emerald-950">${escapeHtml(s.giver || '神秘成員')}</span>
-                ${isMine ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-black text-emerald-900">${personIconSvg}<span>我</span></span>` : ''}
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              ${renderAvatarSvg(s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId), "w-11 h-11 sm:w-12 sm:h-12")}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-base font-black text-emerald-950">${escapeHtml(s.giver || '神秘成員')}</span>
+                  ${isMine ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-black text-emerald-900">${personIconSvg}<span>我</span></span>` : ''}
+                </div>
+                ${hintDisplayHtml}
               </div>
-              ${hintDisplayHtml}
             </div>
             ${isMine ? `<button type="button" data-edit-hint="${s.id}" class="shrink-0 px-3.5 py-2 rounded-xl ${hasHint ? 'bg-emerald-900/10 hover:bg-emerald-900/20 text-emerald-950' : 'btn-gold-unified shadow-md'} text-xs font-black btn-press">${hasHint ? '修改' : '填寫提示'}</button>` : ''}
           </div>
@@ -5337,6 +5811,7 @@
         document.getElementById("drawProgressChips").innerHTML = sortedAllPlayers.map(([uid, u]) => {
           const isDrawingNow = uid === turnUid && !u.wonSlotId;
           const isDone = Boolean(u.wonSlotId);
+          const uAvatar = u.avatarId || (state.slots[u.ownSlotId] && state.slots[u.ownSlotId].avatarId);
           if (isDrawingNow) {
             const label = state.lotteryPaused
               ? "準備中"
@@ -5346,23 +5821,32 @@
                   ? "轉動中"
                   : "抽獎中";
             return `
-              <div class="flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl bg-amber-200/20 text-xs shadow-sm">
-                <span class="font-black text-[#f2dfa6] truncate">${escapeHtml(u.name)}</span>
+              <div class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-amber-200/20 text-xs shadow-sm">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${renderAvatarSvg(uAvatar, "w-5 h-5")}
+                  <span class="font-black text-[#f2dfa6] truncate">${escapeHtml(u.name)}</span>
+                </div>
                 <span class="shrink-0 px-1.5 py-0.5 rounded bg-[#e5c36a] text-[#1b2b23] text-[10px] font-black">${label}</span>
               </div>
             `;
           }
           if (isDone) {
             return `
-              <div class="flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl bg-[#4f8f73]/25 text-xs">
-                <span class="font-bold text-emerald-50 truncate">${escapeHtml(u.name)}</span>
+              <div class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-[#4f8f73]/25 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${renderAvatarSvg(uAvatar, "w-5 h-5")}
+                  <span class="font-bold text-emerald-50 truncate">${escapeHtml(u.name)}</span>
+                </div>
                 <span class="shrink-0 text-[10px] font-black text-[#9ed9be]">✔ 已抽完</span>
               </div>
             `;
           }
           return `
-            <div class="flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl bg-white/[0.08] text-xs">
-              <span class="font-bold text-amber-100/90 truncate">${escapeHtml(u.name)}</span>
+            <div class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl bg-white/[0.08] text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${renderAvatarSvg(uAvatar, "w-5 h-5")}
+                <span class="font-bold text-amber-100/90 truncate">${escapeHtml(u.name)}</span>
+              </div>
               <span class="shrink-0 text-[10px] font-bold text-emerald-100/60">未抽獎</span>
             </div>
           `;
@@ -5387,25 +5871,37 @@
       if (finalists.length === 0) {
         if (subtextEl) subtextEl.textContent = "即將公布入圍名單…";
         listEl.innerHTML = `<div class="surface-emerald-elevated rounded-2xl p-6 text-center text-xs text-emerald-100/75">即將公布入圍名單…</div>`;
-        if (othersEl) othersEl.classList.add("hidden");
+        if (othersEl) {
+          if (nonFinalists.length > 0) {
+            othersEl.classList.remove("hidden");
+            othersEl.innerHTML = renderNonFinalistVotesBlock(nonFinalists);
+          } else {
+            othersEl.classList.add("hidden");
+            othersEl.innerHTML = "";
+          }
+        }
         return;
       }
 
       if (subtextEl) {
-        subtextEl.textContent = `入圍 ${finalists.length} 位候選人輪流說明「我的禮物哪裡爛」！`;
+        subtextEl.textContent = `請以下 ${finalists.length} 位入圍候選人輪流說明「我的禮物哪裡爛」！`;
       }
 
-      listEl.innerHTML = finalists.map((s, idx) => `
+      listEl.innerHTML = finalists.map((s, idx) => {
+        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+        return `
         <div class="luxury-unbox-card rounded-3xl p-5 sm:p-6 space-y-3 card-pop" style="animation-delay: ${idx * 0.1}s;">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
-              <span class="w-11 h-11 rounded-full inline-flex items-center justify-center bg-[#e5c36a] text-[#1b2b23] font-black text-base shrink-0 shadow-md">${fmtNum(s.id)}</span>
+              ${renderAvatarSvg(sAvatar, "w-11 h-11 sm:w-12 sm:h-12")}
               <div class="min-w-0 flex-1 space-y-0.5">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-[#e8d28e]">候選人：${escapeHtml(s.giver || '神秘送禮人')}</span>
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <span class="text-sm sm:text-base font-black text-white">${escapeHtml(s.giver || '神秘送禮人')}</span>
+                  <span class="text-[10px] font-bold text-[#e8d28e]/85 tabular-nums">${s.id}號</span>
+                  ${s.winnerName ? `<span class="text-[10px] font-bold text-emerald-100/90 bg-white/10 px-2 py-0.5 rounded-full">得主：${escapeHtml(s.winnerName)}</span>` : ''}
                 </div>
-                <p class="text-lg sm:text-xl font-black text-white whitespace-normal break-words leading-snug">
-                  ${escapeHtml(s.gift || '神祕禮物')}
+                <p class="text-base sm:text-lg font-black text-[#f7e7b4] whitespace-normal break-words leading-snug">
+                  <span class="text-[10px] font-bold text-emerald-100/75 mr-1">禮物</span>${escapeHtml(s.gift || '神祕禮物')}
                 </p>
               </div>
             </div>
@@ -5415,7 +5911,8 @@
           </div>
           ${s.hint ? `<p class="text-xs text-emerald-100/85 bg-black/20 rounded-xl px-3.5 py-2 whitespace-normal break-words leading-relaxed shadow-inner">提示：「${escapeHtml(s.hint)}」</p>` : ''}
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       if (othersEl) {
         if (nonFinalists.length > 0) {
@@ -5439,20 +5936,23 @@
             <span class="text-[11px] font-bold text-emerald-200/85">共 ${nonFinalists.length} 份</span>
           </div>
           <div class="space-y-2.5">
-            ${nonFinalists.map(s => `
+            ${nonFinalists.map(s => {
+              const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+              return `
               <div class="surface-emerald-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
-                  <span class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-[#fde047]/90 text-emerald-950 font-black text-xs shrink-0 shadow-sm">${fmtNum(s.id)}</span>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm font-black text-white truncate">${escapeHtml(s.gift || '尚未登記禮物')}</p>
-                    <p class="text-[11px] text-emerald-200/80 truncate">送禮人：${escapeHtml(s.giver || '神秘送禮人')}</p>
+                  ${renderAvatarSvg(sAvatar, "w-10 h-10")}
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <p class="text-xs sm:text-sm font-black text-white truncate">${escapeHtml(s.giver || '神秘送禮人')} <span class="text-[10px] font-bold text-emerald-200/75 ml-0.5 tabular-nums">${s.id}號</span></p>
+                    <p class="text-xs sm:text-sm font-bold text-[#f7e7b4] truncate"><span class="text-[10px] font-bold text-emerald-200/70 mr-1">禮物</span>${escapeHtml(s.gift || '尚未登記禮物')}</p>
                   </div>
                 </div>
                 <span class="shrink-0 px-3 py-1 rounded-full bg-black/25 text-[#fde047] text-xs font-black tabular-nums">
                   初選 ${s.primaryVotes || 0} 票
                 </span>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </div>
       `;
@@ -5638,20 +6138,25 @@
           : shouldMaskGift
             ? "text-xs sm:text-sm font-bold text-emerald-900/80"
             : "text-base sm:text-lg font-black text-stone-900";
+        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
 
         return `
           <div class="card-ivory rounded-2xl p-4 sm:p-5 space-y-3 ${isHighlightedVote ? 'ring-2 ring-red-500' : ''}">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3 min-w-0 flex-1">
-                <span class="w-10 h-10 rounded-full inline-flex items-center justify-center ${badgeCircleClass} font-black text-sm shrink-0 shadow-md mt-0.5">${fmtNum(s.id)}</span>
+                <div class="mt-0.5 shrink-0">${renderAvatarSvg(sAvatar, "w-11 h-11 sm:w-12 sm:h-12")}</div>
                 <div class="min-w-0 flex-1 space-y-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs font-bold text-stone-500">送禮人：${escapeHtml(giverDisplay)}</span>
-                    ${isMyOwnGift ? `<span class="text-[10px] font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full shadow-sm">你的禮物</span>` : ''}
-                    ${s.winnerName ? `<span class="text-[11px] font-bold text-emerald-800 bg-emerald-900/10 px-2 py-0.5 rounded-full">得主：${escapeHtml(s.winnerName)}</span>` : ''}
+                  <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <span class="text-sm sm:text-base font-black text-emerald-950">${escapeHtml(giverDisplay)}</span>
+                    <span class="text-[10px] font-bold text-stone-400 tabular-nums">${s.id}號</span>
                   </div>
-                  <p class="${giftTextClass} whitespace-normal break-words leading-snug">
-                    ${escapeHtml(giftDisplay)}
+                  ${(isMyOwnGift || s.winnerName) ? `
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${isMyOwnGift ? `<span class="text-[10px] font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full shadow-sm">你的禮物</span>` : ''}
+                    ${s.winnerName ? `<span class="text-[10px] font-bold text-emerald-800 bg-emerald-900/10 px-2 py-0.5 rounded-full">得主：${escapeHtml(s.winnerName)}</span>` : ''}
+                  </div>` : ''}
+                  <p class="${giftTextClass} whitespace-normal break-words leading-snug pt-0.5">
+                    <span class="text-[10px] font-bold text-stone-400 mr-1 not-italic">禮物</span>${escapeHtml(giftDisplay)}
                   </p>
                 </div>
               </div>
@@ -5718,12 +6223,14 @@
         const voteLabelPrefix = useFinalRound ? "決選 " : "初選 ";
         loserListEl.innerHTML = losers.map(l => `
           <div class="loser-item-anim space-y-2 text-center">
-            <div class="inline-flex items-center justify-center gap-2.5 flex-wrap">
+            <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+              ${renderAvatarSvg(l.avatarId || (state.users[l.ownerDeviceId] && state.users[l.ownerDeviceId].avatarId), "w-11 h-11 sm:w-12 sm:h-12")}
               <span class="text-2xl sm:text-3xl font-black text-white tracking-wide">${escapeHtml(l.giver || '神秘送禮人')}</span>
+              <span class="text-[11px] font-bold text-amber-100/80 tabular-nums">${l.id}號</span>
               <span class="px-3 py-1 rounded-full bg-black/35 text-[#fde047] text-xs font-black shadow-sm">${voteLabelPrefix}${useFinalRound ? (l.votes || 0) : (l.primaryVotes || 0)} 票</span>
             </div>
-            <p class="text-xs sm:text-sm font-medium text-amber-100/85 whitespace-normal break-words px-2 leading-relaxed">
-              禮物：${escapeHtml(l.gift || '神祕禮物')}
+            <p class="text-sm sm:text-base font-bold text-amber-50 whitespace-normal break-words px-2 leading-relaxed">
+              <span class="text-[10px] font-medium text-amber-100/75 mr-1">禮物</span>${escapeHtml(l.gift || '神祕禮物')}
             </p>
           </div>
         `).join("");
@@ -5755,6 +6262,7 @@
         const denom = isFin ? Math.max(1, totalFinalVotes) : Math.max(1, totalPrimaryVotes);
         const barPct = mainScore > 0 ? Math.round((mainScore / denom) * 100) : 0;
         const isTop = maxWinnerVotes > 0 && ((useFinalRound && isFin && mainScore === maxWinnerVotes) || (!useFinalRound && mainScore === maxWinnerVotes));
+        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
 
         const rightBadgeHtml = isFin
           ? `<div class="shrink-0 text-right">
@@ -5767,14 +6275,15 @@
           <div class="surface-emerald-elevated rounded-2xl px-4 py-4 space-y-2.5 ${isTop ? 'ring-1 ring-[#e5c36a]/70' : ''}">
             <div class="flex items-start justify-between gap-2.5">
               <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                <span class="text-xs font-black ${isTop ? 'text-[#e5c36a]' : 'text-emerald-200/60'} w-5 pt-2 shrink-0">${idx + 1}.</span>
-                <span class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[#e5c36a] text-[#1b2b23] font-black text-xs shrink-0 shadow-sm mt-0.5">${fmtNum(s.id)}</span>
+                <span class="text-xs font-black ${isTop ? 'text-[#e5c36a]' : 'text-emerald-200/60'} w-5 pt-2.5 shrink-0">${idx + 1}.</span>
+                <div class="mt-0.5 shrink-0">${renderAvatarSvg(sAvatar, "w-10 h-10")}</div>
                 <div class="min-w-0 flex-1 space-y-1">
-                  <p class="text-sm sm:text-base font-black text-white whitespace-normal break-words leading-snug">${escapeHtml(s.gift || '尚未登記禮物')}</p>
-                  <div class="flex items-center gap-2 flex-wrap text-[11px]">
-                    <span class="text-emerald-100/85">送禮人：${escapeHtml(s.giver || '神秘送禮人')}</span>
-                    ${s.winnerName ? `<span class="px-2 py-0.5 rounded-full bg-white/10 text-[#f2dfa6] font-bold">得主：${escapeHtml(s.winnerName)}</span>` : ''}
+                  <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <span class="text-sm sm:text-base font-black text-white">${escapeHtml(s.giver || '神秘送禮人')}</span>
+                    <span class="text-[10px] font-bold text-emerald-100/70 tabular-nums">${s.id}號</span>
+                    ${s.winnerName ? `<span class="px-2 py-0.5 rounded-full bg-white/10 text-[#f2dfa6] text-[10px] font-bold">得主：${escapeHtml(s.winnerName)}</span>` : ''}
                   </div>
+                  <p class="text-sm font-black text-[#f7e7b4] whitespace-normal break-words leading-snug"><span class="text-[10px] font-bold text-emerald-100/70 mr-1">禮物</span>${escapeHtml(s.gift || '尚未登記禮物')}</p>
                 </div>
               </div>
               ${rightBadgeHtml}
@@ -6285,14 +6794,15 @@
       const listEl = document.getElementById("shortlistCheckList");
       listEl.innerHTML = sortedSlots.map(s => {
         const checked = shortlistSelectedIds.has(s.id);
+        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
         return `
           <label class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-600' : 'bg-white border-stone-200 hover:border-stone-300'}">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <input type="checkbox" data-shortlist-id="${s.id}" ${checked ? "checked" : ""} class="w-4 h-4 accent-emerald-800 shrink-0" />
-              <span class="w-7 h-7 rounded-full inline-flex items-center justify-center bg-[#fde047] text-emerald-950 font-black text-xs shrink-0">${s.id}</span>
+              ${renderAvatarSvg(sAvatar, "w-9 h-9")}
               <div class="min-w-0 flex-1">
-                <p class="text-xs font-black text-emerald-950 truncate">${escapeHtml(s.giver || '神秘送禮人')}</p>
-                <p class="text-[11px] text-stone-500 truncate">${escapeHtml(s.gift || '尚未登記禮物')}</p>
+                <p class="text-xs font-black text-emerald-950 truncate">${escapeHtml(s.giver || '神秘送禮人')} <span class="text-[10px] font-bold text-stone-400 ml-0.5 tabular-nums">${s.id}號</span></p>
+                <p class="text-[11px] text-stone-600 truncate"><span class="text-[10px] text-stone-400 mr-1">禮物</span>${escapeHtml(s.gift || '尚未登記禮物')}</p>
               </div>
             </div>
             <span class="shrink-0 px-2.5 py-1 rounded-full bg-stone-100 text-stone-800 text-xs font-black tabular-nums">
@@ -6565,7 +7075,7 @@
       <p class="sub">2026 久違了・活動永久紀念存檔（匯出日期：${escapeHtml(exportDate)}）</p>
       <h1>番薯聖誕交換禮物大會｜最終戰績</h1>
       <div style="font-size:48px;margin:8px 0;">🧋</div>
-      <div style="color:#fde047;font-weight:800;font-size:14px;letter-spacing:0.18em;">本屆最爛禮物得主（請全場喝飲料）</div>
+      <div style="color:#fde047;font-weight:800;font-size:14px;letter-spacing:0.18em;">本屆最爛禮物得主</div>
       ${loserHtml}
     </div>
     <div class="card">
