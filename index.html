@@ -2015,7 +2015,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, collection, setDoc, deleteDoc,
+      getFirestore, doc, collection, setDoc, updateDoc, deleteDoc,
       onSnapshot, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -2025,7 +2025,12 @@
     const DEFAULT_SLOTS = 30;
     const APP_ID = typeof __app_id !== "undefined" ? __app_id : "xmas-party-2026";
     const HAS_ENV_FIREBASE = typeof __firebase_config !== "undefined" && Boolean(__firebase_config);
-    let USER_FIREBASE_CONFIG = null;
+
+    // 若要下載檔案並獨立部署到 GitHub Pages（如 my-lunch.github.io）供 30 人連線同步，
+    // 請將下方 null 換成您的 Firebase 專案設定物件（apiKey、authDomain、projectId 等）
+    const STANDALONE_FIREBASE_CONFIG = null;
+
+    let USER_FIREBASE_CONFIG = STANDALONE_FIREBASE_CONFIG;
     try {
       if (HAS_ENV_FIREBASE) {
         USER_FIREBASE_CONFIG = typeof __firebase_config === "string"
@@ -2033,7 +2038,7 @@
           : __firebase_config;
       }
     } catch (e) {
-      USER_FIREBASE_CONFIG = null;
+      USER_FIREBASE_CONFIG = STANDALONE_FIREBASE_CONFIG;
     }
 
     // ==================== 1. 最底層細緻飄雪與暖白散景光點動畫 ====================
@@ -2655,6 +2660,13 @@
       return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-full overflow-hidden shrink-0 shadow-sm">${item.svg}</span>`;
     }
 
+    // 統一優先讀取成員單份頭像資料（避免在房間文件重複儲存兩份圖片，確保換頭像全站即時同步）
+    function getSlotAvatar(slot) {
+      if (!slot) return AVATAR_KEYS[0];
+      const owner = slot.ownerDeviceId ? state.users[slot.ownerDeviceId] : null;
+      return (owner && owner.avatarId) || slot.avatarId || AVATAR_KEYS[0];
+    }
+
     function updateRegAvatarPreview() {
       const prevEl = document.getElementById("regAvatarPreview");
       if (prevEl) prevEl.innerHTML = renderAvatarSvg(selectedAvatarId, "w-10 h-10");
@@ -2727,39 +2739,80 @@
       avatarFileInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const size = 96;
+
+        // 改用低記憶體 ObjectURL 讀取手機高畫質原圖，縮圖壓縮為輕巧 72x72 JPEG 後立刻釋放記憶體
+        const drawCompressedAvatar = (imgEl, onDoneCleanup) => {
+          try {
+            const size = 72;
             const cvs = document.createElement("canvas");
             cvs.width = size;
             cvs.height = size;
             const ctx = cvs.getContext("2d");
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, size, size);
+            const minSide = Math.min(imgEl.naturalWidth || imgEl.width, imgEl.naturalHeight || imgEl.height);
+            const sx = ((imgEl.naturalWidth || imgEl.width) - minSide) / 2;
+            const sy = ((imgEl.naturalHeight || imgEl.height) - minSide) / 2;
+            ctx.drawImage(imgEl, sx, sy, minSide, minSide, 0, 0, size, size);
             SoundFX.playCrispConfirm();
-            applyCustomAvatarDataUrl(cvs.toDataURL("image/jpeg", 0.78));
-          };
-          img.src = ev.target.result;
+            applyCustomAvatarDataUrl(cvs.toDataURL("image/jpeg", 0.68));
+          } catch (err) {
+            showToast("圖片處理失敗，請改選其他照片");
+          } finally {
+            if (typeof onDoneCleanup === "function") onDoneCleanup();
+          }
         };
-        reader.readAsDataURL(file);
+
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => drawCompressedAvatar(img, () => URL.revokeObjectURL(objUrl));
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            showToast("無法讀取這張照片，請換一張試試");
+          };
+          img.src = objUrl;
+        } catch (err) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => drawCompressedAvatar(img);
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
       });
     }
 
-    // 手繪塗鴉自訂頭像畫板（支援滑鼠與手機觸控、12 色畫筆與多步復原 Undo）
+    // 綁定照片上傳與手繪按鈕（註冊畫面與更換頭像彈窗共用）
+    const regUploadAvatarBtn = document.getElementById("regUploadAvatarBtn");
+    const modalUploadAvatarBtn = document.getElementById("modalUploadAvatarBtn");
+    const regDoodleAvatarBtn = document.getElementById("regDoodleAvatarBtn");
+    const modalDoodleAvatarBtn = document.getElementById("modalDoodleAvatarBtn");
+
+    if (regUploadAvatarBtn) {
+      regUploadAvatarBtn.addEventListener("click", () => triggerAvatarUpload("reg"));
+    }
+    if (modalUploadAvatarBtn) {
+      modalUploadAvatarBtn.addEventListener("click", () => triggerAvatarUpload("modal"));
+    }
+
+    // 手繪自訂頭像畫板邏輯（12 種畫筆顏色＋最多 30 步「上一步」復原＋觸控/滑鼠支援）
     const doodleModal = document.getElementById("avatarDoodleModal");
     const doodleCanvas = document.getElementById("doodleCanvas");
-    const doodleCtx = doodleCanvas ? doodleCanvas.getContext("2d", { willReadFrequently: true }) : null;
+    const doodleCloseBtn = document.getElementById("doodleCloseBtn");
     const doodleUndoBtn = document.getElementById("doodleUndoBtn");
+    const doodleClearBtn = document.getElementById("doodleClearBtn");
+    const doodleSaveBtn = document.getElementById("doodleSaveBtn");
+    const doodleColorRow = document.getElementById("doodleColorRow");
+
+    let doodleCtx = doodleCanvas ? doodleCanvas.getContext("2d") : null;
+    let doodleColor = "#1b2b23";
     let isDoodleDrawing = false;
-    let doodleStrokeColor = "#1b2b23";
     let doodleHistory = [];
     const MAX_DOODLE_HISTORY = 30;
 
-    function updateDoodleUndoUI() {
+    function updateDoodleUndoBtnState() {
       if (!doodleUndoBtn) return;
       const canUndo = doodleHistory.length > 1;
       doodleUndoBtn.disabled = !canUndo;
@@ -2768,144 +2821,180 @@
     }
 
     function pushDoodleSnapshot() {
-      if (!doodleCtx || !doodleCanvas) return;
+      if (!doodleCanvas || !doodleCtx) return;
       try {
-        const snap = doodleCtx.getImageData(0, 0, doodleCanvas.width, doodleCanvas.height);
-        doodleHistory.push(snap);
+        doodleHistory.push(doodleCtx.getImageData(0, 0, doodleCanvas.width, doodleCanvas.height));
         if (doodleHistory.length > MAX_DOODLE_HISTORY) {
           doodleHistory.shift();
         }
-        updateDoodleUndoUI();
+        updateDoodleUndoBtnState();
       } catch (e) {}
     }
 
-    function clearDoodleCanvas(recordHistory = false) {
-      if (!doodleCtx || !doodleCanvas) return;
+    function fillDoodleWhiteBg() {
+      if (!doodleCanvas || !doodleCtx) return;
       doodleCtx.fillStyle = "#fffdf7";
       doodleCtx.fillRect(0, 0, doodleCanvas.width, doodleCanvas.height);
-      if (recordHistory) {
-        pushDoodleSnapshot();
-      } else {
-        doodleHistory = [];
-        pushDoodleSnapshot();
-      }
     }
 
-    function undoDoodleStep() {
-      if (!doodleCtx || doodleHistory.length <= 1) return;
-      doodleHistory.pop();
-      const prevSnap = doodleHistory[doodleHistory.length - 1];
-      if (prevSnap) {
-        doodleCtx.putImageData(prevSnap, 0, 0);
-      }
-      updateDoodleUndoUI();
+    function resetDoodleCanvasFresh() {
+      if (!doodleCanvas || !doodleCtx) return;
+      fillDoodleWhiteBg();
+      doodleHistory = [];
+      pushDoodleSnapshot();
     }
 
     function openDoodleModal(targetMode) {
       SoundFX.unlock();
       SoundFX.playBubbleOpen();
       avatarCustomTarget = targetMode;
-      clearDoodleCanvas(false);
+      resetDoodleCanvasFresh();
       if (doodleModal) doodleModal.classList.remove("hidden");
     }
 
+    if (regDoodleAvatarBtn) {
+      regDoodleAvatarBtn.addEventListener("click", () => openDoodleModal("reg"));
+    }
+    if (modalDoodleAvatarBtn) {
+      modalDoodleAvatarBtn.addEventListener("click", () => openDoodleModal("modal"));
+    }
+
+    if (doodleColorRow) {
+      doodleColorRow.querySelectorAll("[data-doodle-color]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SoundFX.unlock();
+          SoundFX.playCuteChime();
+          doodleColor = btn.dataset.doodleColor || "#1b2b23";
+          doodleColorRow.querySelectorAll("[data-doodle-color]").forEach(b => {
+            b.classList.remove("ring-2", "ring-offset-2", "ring-[#a61c26]");
+          });
+          btn.classList.add("ring-2", "ring-offset-2", "ring-[#a61c26]");
+        });
+      });
+    }
+
     if (doodleCanvas && doodleCtx) {
-      clearDoodleCanvas(false);
-      const getDoodlePos = (evt) => {
+      const getCanvasPos = (ev) => {
         const rect = doodleCanvas.getBoundingClientRect();
-        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
         return {
           x: ((clientX - rect.left) / rect.width) * doodleCanvas.width,
           y: ((clientY - rect.top) / rect.height) * doodleCanvas.height
         };
       };
-      const startDoodle = (evt) => {
-        evt.preventDefault();
+
+      const startStroke = (ev) => {
+        ev.preventDefault();
         isDoodleDrawing = true;
-        const p = getDoodlePos(evt);
+        const pos = getCanvasPos(ev);
         doodleCtx.beginPath();
-        doodleCtx.moveTo(p.x, p.y);
-        doodleCtx.strokeStyle = doodleStrokeColor;
-        doodleCtx.lineWidth = doodleStrokeColor === "#fffdf7" ? 13 : 7;
+        doodleCtx.moveTo(pos.x, pos.y);
         doodleCtx.lineCap = "round";
         doodleCtx.lineJoin = "round";
-        doodleCtx.lineTo(p.x + 0.1, p.y + 0.1);
+        doodleCtx.strokeStyle = doodleColor;
+        doodleCtx.lineWidth = doodleColor === "#fffdf7" ? 16 : 7;
+        doodleCtx.lineTo(pos.x + 0.1, pos.y + 0.1);
         doodleCtx.stroke();
       };
-      const moveDoodle = (evt) => {
+
+      const moveStroke = (ev) => {
         if (!isDoodleDrawing) return;
-        evt.preventDefault();
-        const p = getDoodlePos(evt);
-        doodleCtx.lineTo(p.x, p.y);
+        ev.preventDefault();
+        const pos = getCanvasPos(ev);
+        doodleCtx.lineTo(pos.x, pos.y);
         doodleCtx.stroke();
       };
-      const endDoodle = () => {
+
+      const endStroke = () => {
         if (!isDoodleDrawing) return;
         isDoodleDrawing = false;
+        doodleCtx.closePath();
         pushDoodleSnapshot();
       };
 
-      doodleCanvas.addEventListener("mousedown", startDoodle);
-      doodleCanvas.addEventListener("mousemove", moveDoodle);
-      window.addEventListener("mouseup", endDoodle);
-      doodleCanvas.addEventListener("touchstart", startDoodle, { passive: false });
-      doodleCanvas.addEventListener("touchmove", moveDoodle, { passive: false });
-      window.addEventListener("touchend", endDoodle);
-      window.addEventListener("touchcancel", endDoodle);
+      doodleCanvas.addEventListener("mousedown", startStroke);
+      doodleCanvas.addEventListener("mousemove", moveStroke);
+      window.addEventListener("mouseup", endStroke);
+      doodleCanvas.addEventListener("touchstart", startStroke, { passive: false });
+      doodleCanvas.addEventListener("touchmove", moveStroke, { passive: false });
+      window.addEventListener("touchend", endStroke);
     }
-
-    document.querySelectorAll("[data-doodle-color]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        SoundFX.unlock();
-        SoundFX.playButtonPop();
-        doodleStrokeColor = btn.dataset.doodleColor;
-        document.querySelectorAll("[data-doodle-color]").forEach(b => {
-          b.classList.remove("ring-2", "ring-offset-2", "ring-[#a61c26]");
-        });
-        btn.classList.add("ring-2", "ring-offset-2", "ring-[#a61c26]");
-      });
-    });
-
-    const regUploadBtn = document.getElementById("regUploadAvatarBtn");
-    if (regUploadBtn) regUploadBtn.addEventListener("click", () => triggerAvatarUpload("reg"));
-    const regDoodleBtn = document.getElementById("regDoodleAvatarBtn");
-    if (regDoodleBtn) regDoodleBtn.addEventListener("click", () => openDoodleModal("reg"));
-    const modalUploadBtn = document.getElementById("modalUploadAvatarBtn");
-    if (modalUploadBtn) modalUploadBtn.addEventListener("click", () => triggerAvatarUpload("modal"));
-    const modalDoodleBtn = document.getElementById("modalDoodleAvatarBtn");
-    if (modalDoodleBtn) modalDoodleBtn.addEventListener("click", () => openDoodleModal("modal"));
 
     if (doodleUndoBtn) {
       doodleUndoBtn.addEventListener("click", () => {
+        if (doodleHistory.length <= 1 || !doodleCtx) return;
         SoundFX.unlock();
         SoundFX.playButtonPop();
-        undoDoodleStep();
+        doodleHistory.pop();
+        const prevImg = doodleHistory[doodleHistory.length - 1];
+        if (prevImg) doodleCtx.putImageData(prevImg, 0, 0);
+        updateDoodleUndoBtnState();
       });
     }
-    const doodleClearBtn = document.getElementById("doodleClearBtn");
-    if (doodleClearBtn) doodleClearBtn.addEventListener("click", () => { SoundFX.playButtonPop(); clearDoodleCanvas(true); });
-    const doodleCloseBtn = document.getElementById("doodleCloseBtn");
-    if (doodleCloseBtn) doodleCloseBtn.addEventListener("click", () => { SoundFX.playButtonPop(); doodleModal.classList.add("hidden"); });
-    const doodleSaveBtn = document.getElementById("doodleSaveBtn");
+
+    if (doodleClearBtn) {
+      doodleClearBtn.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+        fillDoodleWhiteBg();
+        pushDoodleSnapshot();
+      });
+    }
+
+    if (doodleCloseBtn) {
+      doodleCloseBtn.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+        if (doodleModal) doodleModal.classList.add("hidden");
+      });
+    }
+
     if (doodleSaveBtn) {
       doodleSaveBtn.addEventListener("click", () => {
         SoundFX.unlock();
         SoundFX.playCrispConfirm();
         if (doodleCanvas) {
           const small = document.createElement("canvas");
-          small.width = 96;
-          small.height = 96;
-          small.getContext("2d").drawImage(doodleCanvas, 0, 0, 96, 96);
-          applyCustomAvatarDataUrl(small.toDataURL("image/jpeg", 0.78));
+          small.width = 72;
+          small.height = 72;
+          const sctx = small.getContext("2d");
+          sctx.fillStyle = "#fffdf7";
+          sctx.fillRect(0, 0, 72, 72);
+          sctx.drawImage(doodleCanvas, 0, 0, 72, 72);
+          applyCustomAvatarDataUrl(small.toDataURL("image/jpeg", 0.68));
         }
         doodleModal.classList.add("hidden");
+      });
+    }
+
+    // 點擊右上角自己的名牌可隨時開啟更換頭像彈窗
+    const myUserBadgeEl = document.getElementById("myUserBadge");
+    if (myUserBadgeEl) {
+      myUserBadgeEl.addEventListener("click", () => {
+        const me = state.users[deviceId];
+        if (!me || !me.ownSlotId) return;
+        SoundFX.unlock();
+        SoundFX.playBubbleOpen();
+        avatarModalDraftId = me.avatarId || selectedAvatarId || AVATAR_KEYS[0];
+        refreshAvatarModalUI();
+        if (avatarChangeModal) avatarChangeModal.classList.remove("hidden");
+      });
+    }
+
+    // 點擊首頁聖誕樹播放星光音效
+    const gateTreeSvgEl = document.getElementById("gateTreeSvg");
+    if (gateTreeSvgEl) {
+      gateTreeSvgEl.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playTreeTwinkle();
       });
     }
 
     const avatarChangeModal = document.getElementById("avatarChangeModal");
     const avatarModalCloseBtn = document.getElementById("avatarModalCloseBtn");
     const avatarModalSaveBtn = document.getElementById("avatarModalSaveBtn");
+    let isSavingAvatar = false;
     if (avatarModalCloseBtn) {
       avatarModalCloseBtn.addEventListener("click", () => {
         SoundFX.playButtonPop();
@@ -2915,44 +3004,29 @@
     if (avatarModalSaveBtn) {
       avatarModalSaveBtn.addEventListener("click", async () => {
         SoundFX.unlock();
+        if (isSavingAvatar) return;
         if (!ensureCloudOnline()) return;
-        const chosenAvatar = avatarModalDraftId;
-        selectedAvatarId = chosenAvatar;
-        const ok = await mutateRoom((data) => {
-          const u = data.users[deviceId];
-          if (!u) return false;
-          u.avatarId = chosenAvatar;
-          if (u.ownSlotId && data.slots[u.ownSlotId]) {
-            data.slots[u.ownSlotId].avatarId = chosenAvatar;
+        if (!state.users[deviceId]) return;
+        isSavingAvatar = true;
+        try {
+          const chosenAvatar = avatarModalDraftId;
+          selectedAvatarId = chosenAvatar;
+          // 僅針對自己的頭像欄位局部更新，不與其他 30 位同事的寫入互撞
+          const ok = await patchRoomFields(
+            { [`users.${deviceId}.avatarId`]: chosenAvatar },
+            (data) => {
+              if (!data.users[deviceId]) return false;
+              data.users[deviceId].avatarId = chosenAvatar;
+              return true;
+            }
+          );
+          if (ok) {
+            SoundFX.playCrispConfirm();
+            avatarChangeModal.classList.add("hidden");
+            showToast("✨ 頭像已更新！");
           }
-          return true;
-        });
-        if (ok) {
-          SoundFX.playCrispConfirm();
-          avatarChangeModal.classList.add("hidden");
-          showToast("✨ 頭像已更新！");
-        }
-      });
-    }
-
-    // 參加者趣味互動音效：點擊門禁聖誕樹、右上個人名牌（開啟更換頭像）與抽中大禮物盒
-    const gateTreeSvgEl = document.getElementById("gateTreeSvg");
-    if (gateTreeSvgEl) {
-      gateTreeSvgEl.addEventListener("click", () => {
-        SoundFX.unlock();
-        SoundFX.playTreeTwinkle();
-      });
-    }
-    const myUserBadgeEl = document.getElementById("myUserBadge");
-    if (myUserBadgeEl) {
-      myUserBadgeEl.addEventListener("click", () => {
-        SoundFX.unlock();
-        SoundFX.playCuteChime();
-        const me = state.users[deviceId];
-        if (me && me.ownSlotId && avatarChangeModal) {
-          avatarModalDraftId = me.avatarId || (state.slots[me.ownSlotId] && state.slots[me.ownSlotId].avatarId) || selectedAvatarId;
-          refreshAvatarModalUI();
-          avatarChangeModal.classList.remove("hidden");
+        } finally {
+          isSavingAvatar = false;
         }
       });
     }
@@ -3007,11 +3081,9 @@
       lastRenderedCheerId = cheerObj.id;
       spawnDanmakuPill(cheerObj);
 
-      if (isLocalMode) {
-        state.latestCheer = cheerObj;
-        saveLocalRoomState();
-      } else if (isCloudOnline && db && roomRef) {
-        setDoc(roomRef, { latestCheer: cheerObj }, { merge: true }).catch(() => {});
+      // 彈幕寫入獨立頻道 live_cheer，完全不干擾主活動房間交易與全頁重繪
+      if (!isLocalMode && isCloudOnline && db && cheerRef) {
+        setDoc(cheerRef, cheerObj).catch(() => {});
       }
     }
 
@@ -3317,8 +3389,10 @@
 
     let db = null;
     let roomRef = null;
+    let cheerRef = null;
     let presenceColRef = null;
     let unsubRoomSnapshot = null;
+    let unsubCheerSnapshot = null;
     let unsubPresenceSnapshot = null;
     let presenceMap = {};
     let isCloudOnline = false;
@@ -3510,6 +3584,10 @@
         try { unsubRoomSnapshot(); } catch (e) {}
         unsubRoomSnapshot = null;
       }
+      if (unsubCheerSnapshot) {
+        try { unsubCheerSnapshot(); } catch (e) {}
+        unsubCheerSnapshot = null;
+      }
       if (unsubPresenceSnapshot) {
         try { unsubPresenceSnapshot(); } catch (e) {}
         unsubPresenceSnapshot = null;
@@ -3611,11 +3689,27 @@
         // 預覽環境遵循 artifacts 安全規則路徑；獨立部署則自動對接原本專案路徑 xmas_party_2026/main_room
         if (HAS_ENV_FIREBASE) {
           roomRef = doc(db, "artifacts", APP_ID, "public", "data", "xmas_party_2026", "main_room");
+          cheerRef = doc(db, "artifacts", APP_ID, "public", "data", "xmas_party_2026", "live_cheer");
           presenceColRef = collection(db, "artifacts", APP_ID, "public", "data", "xmas_party_2026_presence");
         } else {
           roomRef = doc(db, "xmas_party_2026", "main_room");
+          cheerRef = doc(db, "xmas_party_2026", "live_cheer");
           presenceColRef = collection(db, "xmas_party_2026", "main_room", "presence");
         }
+
+        // 獨立彈幕頻道監聽：僅負責飄出彈幕，不觸發全頁 renderAll()，也不與抽獎／投票搶鎖
+        unsubCheerSnapshot = onSnapshot(cheerRef, (snap) => {
+          if (!snap.exists()) return;
+          const cheer = snap.data();
+          if (cheer && cheer.id && cheer.id !== lastRenderedCheerId) {
+            lastRenderedCheerId = cheer.id;
+            if (Date.now() - (cheer.ts || 0) < 12000 && !document.getElementById("mainContent").classList.contains("hidden")) {
+              spawnDanmakuPill(cheer);
+            }
+          }
+        }, (err) => {
+          console.warn("彈幕頻道監聽略過:", err);
+        });
 
         unsubPresenceSnapshot = onSnapshot(presenceColRef, (snap) => {
           const nextMap = {};
@@ -3680,15 +3774,8 @@
               slots: mergedSlots,
               users: d.users || {},
               drawLogs: Array.isArray(d.drawLogs) ? d.drawLogs : [],
-              latestCheer: d.latestCheer || null
+              latestCheer: null
             };
-
-            if (state.latestCheer && state.latestCheer.id && state.latestCheer.id !== lastRenderedCheerId) {
-              lastRenderedCheerId = state.latestCheer.id;
-              if (Date.now() - (state.latestCheer.ts || 0) < 12000 && !document.getElementById("mainContent").classList.contains("hidden")) {
-                spawnDanmakuPill(state.latestCheer);
-              }
-            }
 
             if ((!state.users[deviceId] || !state.users[deviceId].ownSlotId) && currentAuthUid) {
               const matchedByAuth = Object.entries(state.users).find(([, u]) => u && u.authUid === currentAuthUid && u.ownSlotId);
@@ -3745,6 +3832,41 @@
       }
     }
 
+    // 專屬局部欄位更新：適合「寫提示、開箱登記、換頭像」等個人欄位，30 人同毫秒送出也不會互相碰撞
+    async function patchRoomFields(fieldMap, localUpdaterFn) {
+      if (isLocalMode) {
+        const data = JSON.parse(JSON.stringify(state));
+        const ok = typeof localUpdaterFn === "function" ? localUpdaterFn(data) : true;
+        if (ok === false) return false;
+        state = data;
+        saveLocalRoomState();
+        renderAll();
+        return true;
+      }
+      if (!ensureCloudOnline()) return false;
+
+      const MAX_PATCH_ATTEMPTS = 3;
+      for (let attempt = 1; attempt <= MAX_PATCH_ATTEMPTS; attempt++) {
+        try {
+          await updateDoc(roomRef, fieldMap);
+          return true;
+        } catch (err) {
+          if (err && err.code === "not-found" && typeof localUpdaterFn === "function") {
+            return await mutateRoom(localUpdaterFn);
+          }
+          if (attempt < MAX_PATCH_ATTEMPTS) {
+            await new Promise(r => setTimeout(r, 120 * attempt + Math.floor(Math.random() * 180)));
+          } else {
+            console.error("局部欄位更新失敗:", err);
+            showToast("同步忙碌中，請再試一次");
+            return false;
+          }
+        }
+      }
+      return false;
+    }
+
+    // 高併發交易寫入：內建背景隨機退避自動重試（最多 4 次），大幅降低 30 人同時操作時的撞車機率
     async function mutateRoom(updaterFn) {
       if (isLocalMode) {
         const prevPhase = state.phase;
@@ -3768,45 +3890,54 @@
         return true;
       }
       if (!ensureCloudOnline()) return false;
-      try {
-        let committed = false;
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(roomRef);
-          const count = snap.exists() ? (Number(snap.data().slotCount) || DEFAULT_SLOTS) : DEFAULT_SLOTS;
-          const baseSlots = createInitialSlots(count);
-          const raw = snap.exists() ? snap.data() : {};
-          if (raw.slots) {
-            Object.keys(baseSlots).forEach(k => {
-              if (raw.slots[k]) baseSlots[k] = { ...baseSlots[k], ...raw.slots[k] };
-            });
+
+      const MAX_TX_ATTEMPTS = 4;
+      for (let attempt = 1; attempt <= MAX_TX_ATTEMPTS; attempt++) {
+        try {
+          let committed = false;
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            const count = snap.exists() ? (Number(snap.data().slotCount) || DEFAULT_SLOTS) : DEFAULT_SLOTS;
+            const baseSlots = createInitialSlots(count);
+            const raw = snap.exists() ? snap.data() : {};
+            if (raw.slots) {
+              Object.keys(baseSlots).forEach(k => {
+                if (raw.slots[k]) baseSlots[k] = { ...baseSlots[k], ...raw.slots[k] };
+              });
+            }
+            const data = {
+              slotCount: count,
+              phase: Number(raw.phase) || 1,
+              voteRound: raw.voteRound || "primary",
+              finalistSlotIds: Array.isArray(raw.finalistSlotIds) ? [...raw.finalistSlotIds] : [],
+              revealSource: raw.revealSource || "auto",
+              revealed: !!raw.revealed,
+              lotteryPaused: !!raw.lotteryPaused,
+              autoPauseAfterDraw: raw.autoPauseAfterDraw !== undefined ? !!raw.autoPauseAfterDraw : true,
+              currentTurnDeviceId: raw.currentTurnDeviceId || "",
+              turnLottoStatus: raw.turnLottoStatus || "idle",
+              slots: baseSlots,
+              users: JSON.parse(JSON.stringify(raw.users || {})),
+              drawLogs: Array.isArray(raw.drawLogs) ? [...raw.drawLogs] : []
+            };
+            const ok = updaterFn(data);
+            if (ok === false) return;
+            tx.set(roomRef, data);
+            committed = true;
+          });
+          return committed;
+        } catch (err) {
+          if (attempt < MAX_TX_ATTEMPTS) {
+            const backoffMs = 130 * attempt + Math.floor(Math.random() * 240);
+            await new Promise(r => setTimeout(r, backoffMs));
+          } else {
+            console.error("交易寫入失敗:", err);
+            showToast("同步忙碌中，請再試一次");
+            return false;
           }
-          const data = {
-            slotCount: count,
-            phase: Number(raw.phase) || 1,
-            voteRound: raw.voteRound || "primary",
-            finalistSlotIds: Array.isArray(raw.finalistSlotIds) ? [...raw.finalistSlotIds] : [],
-            revealSource: raw.revealSource || "auto",
-            revealed: !!raw.revealed,
-            lotteryPaused: !!raw.lotteryPaused,
-            autoPauseAfterDraw: raw.autoPauseAfterDraw !== undefined ? !!raw.autoPauseAfterDraw : true,
-            currentTurnDeviceId: raw.currentTurnDeviceId || "",
-            turnLottoStatus: raw.turnLottoStatus || "idle",
-            slots: baseSlots,
-            users: JSON.parse(JSON.stringify(raw.users || {})),
-            drawLogs: Array.isArray(raw.drawLogs) ? [...raw.drawLogs] : [],
-            latestCheer: raw.latestCheer || null
-          };
-          const ok = updaterFn(data);
-          if (ok === false) return;
-          tx.set(roomRef, data);
-          committed = true;
-        });
-        return committed;
-      } catch (err) {
-        console.error("交易寫入失敗:", err);
-        showToast("同步忙碌中，請再試一次");
-        return false;
+        }
       }
+      return false;
     }
 
     // ==================== 8. 入場門禁邏輯 ====================
@@ -4086,7 +4217,6 @@
 
           chosen.ownerDeviceId = deviceId;
           chosen.giver = rawName;
-          chosen.avatarId = selectedAvatarId;
           data.users[deviceId] = {
             authUid: currentAuthUid || "",
             name: rawName,
@@ -4129,7 +4259,6 @@
           if (state.slots[assignedId]) {
             state.slots[assignedId].ownerDeviceId = deviceId;
             state.slots[assignedId].giver = rawName;
-            state.slots[assignedId].avatarId = selectedAvatarId;
           }
           saveUserBackup(deviceId, assignedId, rawName);
 
@@ -4227,23 +4356,36 @@
       if (me && me.ownSlotId) openHintModal(me.ownSlotId, false);
     });
 
-    document.getElementById("phase3LuxuryBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      const me = state.users[deviceId];
-      if (!me || !me.wonSlotId) return;
-      SoundFX.playBubbleOpen();
-      openGiftModal(me.wonSlotId);
+    const phase3LuxuryBtnEl = document.getElementById("phase3LuxuryBtn");
+    if (phase3LuxuryBtnEl) {
+      phase3LuxuryBtnEl.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playBubbleOpen();
+        const me = state.users[deviceId];
+        if (me && me.wonSlotId) openGiftModal(me.wonSlotId);
+      });
+    }
+
+    const modalCloseBtnEl = document.getElementById("modalCloseBtn");
+    if (modalCloseBtnEl) {
+      modalCloseBtnEl.addEventListener("click", () => {
+        SoundFX.unlock();
+        SoundFX.playButtonPop();
+        document.getElementById("editModal").classList.add("hidden");
+      });
+    }
+
+    document.getElementById("inputHint").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("modalSaveBtn").click();
+    });
+    document.getElementById("inputGiftName").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("modalSaveBtn").click();
     });
 
-    document.getElementById("modalCloseBtn").addEventListener("click", () => {
-      SoundFX.unlock();
-      SoundFX.playButtonPop();
-      document.getElementById("editModal").classList.add("hidden");
-    });
-
+    let isSavingEditModal = false;
     document.getElementById("modalSaveBtn").addEventListener("click", async () => {
       SoundFX.unlock();
-      if (!editingTargetSlotId) return;
+      if (isSavingEditModal || !editingTargetSlotId) return;
       if (!ensureCloudOnline()) return;
 
       if (editingMode === "hint") {
@@ -4258,15 +4400,24 @@
         }
         errEl.classList.add("hidden");
         const targetId = editingTargetSlotId;
-        const ok = await mutateRoom((data) => {
-          if (!data.slots[targetId]) return false;
-          data.slots[targetId].hint = hintVal;
-          return true;
-        });
-        if (ok) {
-          SoundFX.playHintSaved();
-          document.getElementById("editModal").classList.add("hidden");
-          showToast(`✨ ${targetId} 號提示已儲存！`);
+        isSavingEditModal = true;
+        try {
+          // 局部欄位更新：30 人同時儲存提示零衝突
+          const ok = await patchRoomFields(
+            { [`slots.${targetId}.hint`]: hintVal },
+            (data) => {
+              if (!data.slots[targetId]) return false;
+              data.slots[targetId].hint = hintVal;
+              return true;
+            }
+          );
+          if (ok) {
+            SoundFX.playHintSaved();
+            document.getElementById("editModal").classList.add("hidden");
+            showToast(`✨ ${targetId} 號提示已儲存！`);
+          }
+        } finally {
+          isSavingEditModal = false;
         }
       } else {
         const giftVal = document.getElementById("inputGiftName").value.trim();
@@ -4280,16 +4431,25 @@
         }
         errEl.classList.add("hidden");
         const targetId = editingTargetSlotId;
-        const ok = await mutateRoom((data) => {
-          const s = data.slots[targetId];
-          if (!s) return false;
-          s.gift = giftVal;
-          return true;
-        });
-        if (ok) {
-          SoundFX.playUnboxSurprise();
-          document.getElementById("editModal").classList.add("hidden");
-          showToast(`🎁 ${targetId} 號禮物已儲存！`);
+        isSavingEditModal = true;
+        try {
+          // 局部欄位更新：30 人同時登記開箱禮物零衝突
+          const ok = await patchRoomFields(
+            { [`slots.${targetId}.gift`]: giftVal },
+            (data) => {
+              const s = data.slots[targetId];
+              if (!s) return false;
+              s.gift = giftVal;
+              return true;
+            }
+          );
+          if (ok) {
+            SoundFX.playUnboxSurprise();
+            document.getElementById("editModal").classList.add("hidden");
+            showToast(`🎁 ${targetId} 號禮物已儲存！`);
+          }
+        } finally {
+          isSavingEditModal = false;
         }
       }
     });
@@ -5506,7 +5666,7 @@
         return `
           <div class="card-ivory rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
-              ${renderAvatarSvg(s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId), "w-11 h-11 sm:w-12 sm:h-12")}
+              ${renderAvatarSvg(getSlotAvatar(s), "w-11 h-11 sm:w-12 sm:h-12")}
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-base font-black text-emerald-950">${escapeHtml(s.giver || '神秘成員')}</span>
@@ -5888,7 +6048,7 @@
       }
 
       listEl.innerHTML = finalists.map((s, idx) => {
-        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+        const sAvatar = getSlotAvatar(s);
         return `
         <div class="luxury-unbox-card rounded-3xl p-5 sm:p-6 space-y-3 card-pop" style="animation-delay: ${idx * 0.1}s;">
           <div class="flex items-center justify-between gap-3">
@@ -5937,7 +6097,7 @@
           </div>
           <div class="space-y-2.5">
             ${nonFinalists.map(s => {
-              const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+              const sAvatar = getSlotAvatar(s);
               return `
               <div class="surface-emerald-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -6138,7 +6298,7 @@
           : shouldMaskGift
             ? "text-xs sm:text-sm font-bold text-emerald-900/80"
             : "text-base sm:text-lg font-black text-stone-900";
-        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+        const sAvatar = getSlotAvatar(s);
 
         return `
           <div class="card-ivory rounded-2xl p-4 sm:p-5 space-y-3 ${isHighlightedVote ? 'ring-2 ring-red-500' : ''}">
@@ -6224,7 +6384,7 @@
         loserListEl.innerHTML = losers.map(l => `
           <div class="loser-item-anim space-y-2 text-center">
             <div class="inline-flex items-center justify-center gap-2 flex-wrap">
-              ${renderAvatarSvg(l.avatarId || (state.users[l.ownerDeviceId] && state.users[l.ownerDeviceId].avatarId), "w-11 h-11 sm:w-12 sm:h-12")}
+              ${renderAvatarSvg(getSlotAvatar(l), "w-11 h-11 sm:w-12 sm:h-12")}
               <span class="text-2xl sm:text-3xl font-black text-white tracking-wide">${escapeHtml(l.giver || '神秘送禮人')}</span>
               <span class="text-[11px] font-bold text-amber-100/80 tabular-nums">${l.id}號</span>
               <span class="px-3 py-1 rounded-full bg-black/35 text-[#fde047] text-xs font-black shadow-sm">${voteLabelPrefix}${useFinalRound ? (l.votes || 0) : (l.primaryVotes || 0)} 票</span>
@@ -6262,7 +6422,7 @@
         const denom = isFin ? Math.max(1, totalFinalVotes) : Math.max(1, totalPrimaryVotes);
         const barPct = mainScore > 0 ? Math.round((mainScore / denom) * 100) : 0;
         const isTop = maxWinnerVotes > 0 && ((useFinalRound && isFin && mainScore === maxWinnerVotes) || (!useFinalRound && mainScore === maxWinnerVotes));
-        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+        const sAvatar = getSlotAvatar(s);
 
         const rightBadgeHtml = isFin
           ? `<div class="shrink-0 text-right">
@@ -6794,7 +6954,7 @@
       const listEl = document.getElementById("shortlistCheckList");
       listEl.innerHTML = sortedSlots.map(s => {
         const checked = shortlistSelectedIds.has(s.id);
-        const sAvatar = s.avatarId || (state.users[s.ownerDeviceId] && state.users[s.ownerDeviceId].avatarId);
+        const sAvatar = getSlotAvatar(s);
         return `
           <label class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-600' : 'bg-white border-stone-200 hover:border-stone-300'}">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
