@@ -5797,7 +5797,7 @@
         if (!isWheelSpinning && !isWheelHoldWin) {
           drawWheelCanvas(availableSlots.map(s => s.id));
           document.getElementById("wheelPoolText").textContent = state.wheelLocked
-            ? `等待主持人開放轉盤（共 ${availableSlots.length} 個號碼）`
+            ? `等待開放轉盤（共 ${availableSlots.length} 個號碼）`
             : `還有 ${availableSlots.length} 個號碼`;
           if (spinBtnEl) {
             if (state.wheelLocked) {
