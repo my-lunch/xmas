@@ -4413,7 +4413,7 @@
 
       if (state.wheelLocked) {
         SoundFX.playWarningBoop();
-        showToast("⏳ 請稍候！等全員拿到 QR Code 並由主持人開放後就能開始轉囉");
+        showToast("⏳ 請稍候！等待全員拿到 QR Code ");
         return;
       }
 
@@ -4421,7 +4421,7 @@
       regNameInput.value = rawName;
       if (!rawName) {
         SoundFX.playWarningBoop();
-        showToast("請先輸入你的姓名或暱稱（僅限中英文）！");
+        showToast("請先輸入你的姓名或暱稱");
         regNameInput.focus();
         return;
       }
@@ -4528,7 +4528,7 @@
 
         const ok = await mutateRoom((data) => {
           if (data.wheelLocked) {
-            duplicateReason = "⏳ 轉盤目前尚未開放抽號，請等主持人開放！";
+            duplicateReason = "⏳ 轉盤目前尚未開放抽號，請等待！";
             return false;
           }
           if (data.users[deviceId] && data.users[deviceId].ownSlotId) {
