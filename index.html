@@ -718,7 +718,7 @@
       }
     }
     .danmaku-fly-pill {
-      position: fixed;
+      position: absolute;
       left: 0;
       z-index: 45;
       pointer-events: none;
@@ -1857,7 +1857,7 @@
 
       <div id="modalHintFields" class="space-y-2.5">
         <div>
-          <input id="inputHint" type="text" placeholder="你的禮物提示（禁止用注音符號ㄅㄆㄇ）" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" /
+          <input id="inputHint" type="text" placeholder="你的禮物提示（禁止用注音符號ㄅㄆㄇ）" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" />
         </div>
         <p id="hintErrorMsg" class="hidden text-xs font-black text-red-600 bg-red-50 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
       </div>
@@ -2015,7 +2015,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, collection, setDoc, updateDoc, deleteDoc,
+      getFirestore, doc, collection, setDoc, updateDoc, deleteDoc, deleteField,
       onSnapshot, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -3020,14 +3020,44 @@
       });
     }
 
-    // ==================== 2.5 全場同步起鬨彈幕飛字系統（純文字匿名，不顯示發送者與頭像） ====================
-    let lastRenderedCheerId = "";
+    // ==================== 2.5 全場同步起鬨彈幕飛字系統（30 人高併發零覆蓋＋無時鐘誤差＋三層自動備援通道） ====================
+    const DANMAKU_LANES = [14, 21, 28, 35, 42, 49, 56, 63];
+    let nextDanmakuLaneIdx = Math.floor(Math.random() * DANMAKU_LANES.length);
+    const seenCheerIds = new Set();
+    let cheersChannelDenied = false;
+    let presenceChannelDenied = false;
+    let activeCheerChannel = "cheers"; // 'cheers' -> 'presence' -> 'main_room'
+    let hasInitCheersSnap = false;
+    let hasInitPresenceCheersSnap = false;
+    let hasInitRoomCheersSnap = false;
+
+    function recomputeCheerChannel() {
+      if (!cheersChannelDenied) activeCheerChannel = "cheers";
+      else if (!presenceChannelDenied) activeCheerChannel = "presence";
+      else activeCheerChannel = "main_room";
+    }
+
+    function rememberCheerId(id) {
+      if (!id) return;
+      seenCheerIds.add(id);
+      if (seenCheerIds.size > 300) {
+        const oldest = seenCheerIds.values().next().value;
+        if (oldest) seenCheerIds.delete(oldest);
+      }
+    }
+
     function spawnDanmakuPill(cheer) {
       if (!cheer || !cheer.text) return;
       const layer = document.getElementById("danmakuLayer");
       if (!layer) return;
+      while (layer.children.length >= 45) {
+        layer.removeChild(layer.firstChild);
+      }
       const pill = document.createElement("div");
-      const topPct = 14 + Math.floor(Math.random() * 54);
+      const rawTop = Number(cheer.topPct);
+      const topPct = (Number.isFinite(rawTop) && rawTop >= 10 && rawTop <= 72)
+        ? rawTop
+        : DANMAKU_LANES[Math.floor(Math.random() * DANMAKU_LANES.length)];
       pill.className = "danmaku-fly-pill inline-flex items-center px-4 py-1.5 rounded-full bg-[#132920]/90 text-[#fffbeb] text-xs sm:text-sm font-black shadow-[0_8px_22px_rgba(0,0,0,0.5)] border border-[#e5c36a]/55";
       pill.style.top = `${topPct}%`;
       pill.innerHTML = `<span>${escapeHtml(cheer.text)}</span>`;
@@ -3037,27 +3067,111 @@
       }, 6900);
     }
 
+    function handleIncomingCheer(cheer) {
+      if (!cheer || !cheer.id || !cheer.text) return;
+      if (seenCheerIds.has(cheer.id)) return;
+      rememberCheerId(cheer.id);
+      const mainEl = document.getElementById("mainContent");
+      if (mainEl && !mainEl.classList.contains("hidden")) {
+        spawnDanmakuPill(cheer);
+      }
+    }
+
+    async function writeCheerToCloud(cheerObj) {
+      if (isLocalMode || !db) return;
+      const cloudPayload = {
+        id: cheerObj.id,
+        text: cheerObj.text,
+        topPct: cheerObj.topPct,
+        sender: deviceId,
+        ts: cheerObj.ts,
+        createdAt: serverTimestamp()
+      };
+
+      // 通道 1：獨立 cheers 子集合（每則彈幕獨立文件，30 人同時發射零覆蓋、零衝突）
+      if (activeCheerChannel === "cheers" && cheersColRef) {
+        try {
+          const docRef = doc(cheersColRef, cheerObj.id);
+          await setDoc(docRef, cloudPayload);
+          setTimeout(() => { deleteDoc(docRef).catch(() => {}); }, 25000);
+          return;
+        } catch (err) {
+          if (err && err.code === "permission-denied") {
+            cheersChannelDenied = true;
+            recomputeCheerChannel();
+          } else {
+            console.warn("cheers 彈幕寫入失敗:", err);
+            return;
+          }
+        }
+      }
+
+      // 通道 2：presence 子集合獨立文件（每則彈幕獨立文件 __cheer__<id>，互不覆蓋）
+      if (activeCheerChannel === "presence" && presenceColRef) {
+        try {
+          const docRef = doc(presenceColRef, "__cheer__" + cheerObj.id);
+          await setDoc(docRef, cloudPayload);
+          setTimeout(() => { deleteDoc(docRef).catch(() => {}); }, 25000);
+          return;
+        } catch (err) {
+          if (err && err.code === "permission-denied") {
+            presenceChannelDenied = true;
+            recomputeCheerChannel();
+          } else {
+            console.warn("presence 彈幕寫入失敗:", err);
+            return;
+          }
+        }
+      }
+
+      // 通道 3：主房間 liveCheers 欄位局部點更新（即使子集合未開權限，30 人仍可各自獨立寫入不互蓋）
+      if (roomRef) {
+        try {
+          await updateDoc(roomRef, {
+            [`liveCheers.${cheerObj.id}`]: {
+              id: cheerObj.id,
+              text: cheerObj.text,
+              topPct: cheerObj.topPct,
+              ts: cheerObj.ts
+            }
+          });
+          setTimeout(() => {
+            updateDoc(roomRef, {
+              [`liveCheers.${cheerObj.id}`]: deleteField()
+            }).catch(() => {});
+          }, 25000);
+        } catch (err) {
+          console.warn("彈幕雲端同步失敗:", err);
+          showToast("彈幕同步失敗，請確認網路連線");
+        }
+      }
+    }
+
     let lastCheerSentTs = 0;
     async function sendLiveCheer(rawText) {
       const cleanText = String(rawText || "").trim().slice(0, 14);
       if (!cleanText) return;
       const now = Date.now();
-      if (now - lastCheerSentTs < 450) return;
+      if (now - lastCheerSentTs < 400) return;
       lastCheerSentTs = now;
 
       SoundFX.unlock();
       SoundFX.playCuteChime();
+
+      const laneTopPct = DANMAKU_LANES[nextDanmakuLaneIdx % DANMAKU_LANES.length];
+      nextDanmakuLaneIdx = (nextDanmakuLaneIdx + 1) % DANMAKU_LANES.length;
+
       const cheerObj = {
-        id: "c_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        id: "c_" + now + "_" + Math.random().toString(36).slice(2, 8),
         text: cleanText,
+        topPct: laneTopPct,
         ts: now
       };
-      lastRenderedCheerId = cheerObj.id;
+      rememberCheerId(cheerObj.id);
       spawnDanmakuPill(cheerObj);
 
-      // 彈幕寫入獨立頻道 live_cheer，完全不干擾主活動房間交易與全頁重繪
-      if (!isLocalMode && isCloudOnline && db && cheerRef) {
-        setDoc(cheerRef, cheerObj).catch(() => {});
+      if (!isLocalMode && db) {
+        writeCheerToCloud(cheerObj);
       }
     }
 
@@ -3415,11 +3529,13 @@
 
     let db = null;
     let roomRef = null;
-    let cheerRef = null;
+    let cheersColRef = null;
     let presenceColRef = null;
     let unsubRoomSnapshot = null;
-    let unsubCheerSnapshot = null;
+    let unsubCheersSnapshot = null;
     let unsubPresenceSnapshot = null;
+    let lastRenderedRoomSig = "";
+    let lastRenderedCloudOnline = null;
     let presenceMap = {};
     let isCloudOnline = false;
     let isLocalMode = false;
@@ -3469,7 +3585,7 @@
     let lastPresenceWriteTs = 0;
     let presenceRenderTimer = null;
     async function updateMyPresence(isOnlineNow = true, force = false) {
-      if (isLocalMode || !db || !presenceColRef || !deviceId) return;
+      if (isLocalMode || !db || !presenceColRef || !deviceId || presenceChannelDenied) return;
       const myPresenceDoc = doc(presenceColRef, deviceId);
       if (!isOnlineNow) {
         try { await deleteDoc(myPresenceDoc); } catch (e) {}
@@ -3656,9 +3772,9 @@
         try { unsubRoomSnapshot(); } catch (e) {}
         unsubRoomSnapshot = null;
       }
-      if (unsubCheerSnapshot) {
-        try { unsubCheerSnapshot(); } catch (e) {}
-        unsubCheerSnapshot = null;
+      if (unsubCheersSnapshot) {
+        try { unsubCheersSnapshot(); } catch (e) {}
+        unsubCheersSnapshot = null;
       }
       if (unsubPresenceSnapshot) {
         try { unsubPresenceSnapshot(); } catch (e) {}
@@ -3776,43 +3892,108 @@
         if (HAS_ENV_FIREBASE) {
           roomRef = doc(db, "artifacts", APP_ID, "public", "data", "xmas_party_2026", "main_room");
           presenceColRef = collection(db, "artifacts", APP_ID, "public", "data", "xmas_party_2026_presence");
+          cheersColRef = collection(db, "artifacts", APP_ID, "public", "data", "xmas_party_2026_cheers");
         } else {
           roomRef = doc(db, "xmas_party_2026", "main_room");
           presenceColRef = collection(db, "xmas_party_2026", "main_room", "presence");
+          cheersColRef = collection(db, "xmas_party_2026", "main_room", "cheers");
         }
-        // 將起鬨彈幕存於既有的 presence 子集合中（獨立文件 __live_cheer__），
-        // 免修改任何 Firebase 安全規則即可全場即時同步，且完全不干擾 main_room 交易！
-        cheerRef = doc(presenceColRef, "__live_cheer__");
 
+        // 安全防護：若連線緩慢，4 秒後解鎖即時彈幕播放旗標
+        setTimeout(() => {
+          hasInitCheersSnap = true;
+          hasInitPresenceCheersSnap = true;
+          hasInitRoomCheersSnap = true;
+        }, 4000);
+
+        // 彈幕通道 1：獨立 cheers 子集合即時監聽（30 人同時發射不互蓋、完全不受裝置時鐘誤差影響）
+        unsubCheersSnapshot = onSnapshot(cheersColRef, (snap) => {
+          if (!hasInitCheersSnap) {
+            snap.forEach(d => {
+              const val = d.data();
+              rememberCheerId((val && val.id) || d.id);
+              const createdMs = val && val.createdAt && typeof val.createdAt.toMillis === "function"
+                ? val.createdAt.toMillis()
+                : 0;
+              if (createdMs > 0 && (Date.now() + serverTimeOffsetMs - createdMs) > 60000) {
+                deleteDoc(d.ref).catch(() => {});
+              }
+            });
+            if (!snap.metadata.fromCache) {
+              hasInitCheersSnap = true;
+            }
+            return;
+          }
+          snap.docChanges().forEach(change => {
+            if (change.type === "added") {
+              const val = change.doc.data();
+              if (val) handleIncomingCheer(val);
+            }
+          });
+        }, (err) => {
+          if (err && err.code === "permission-denied") {
+            console.warn("cheers 子集合權限不足，自動切換至備援彈幕通道");
+            cheersChannelDenied = true;
+            recomputeCheerChannel();
+          }
+        });
+
+        // 在線人數監聽 ＋ 彈幕通道 2（presence 子集合獨立 __cheer__* 文件）
         unsubPresenceSnapshot = onSnapshot(presenceColRef, (snap) => {
           const nextMap = {};
           snap.forEach(d => {
-            const val = d.data();
-            if (d.id === "__live_cheer__") {
-              if (val && val.id && val.id !== lastRenderedCheerId) {
-                const ageMs = Math.abs(Date.now() - (Number(val.ts) || 0));
-                lastRenderedCheerId = val.id;
-                if (ageMs <= 15000 && !document.getElementById("mainContent").classList.contains("hidden")) {
-                  spawnDanmakuPill(val);
+            if (d.id === "__live_cheer__" || d.id.startsWith("__cheer__")) {
+              if (!hasInitPresenceCheersSnap) {
+                const val = d.data();
+                rememberCheerId((val && val.id) || d.id.replace(/^__cheer__/, ""));
+                const createdMs = val && val.createdAt && typeof val.createdAt.toMillis === "function"
+                  ? val.createdAt.toMillis()
+                  : 0;
+                if (d.id.startsWith("__cheer__") && createdMs > 0 && (Date.now() + serverTimeOffsetMs - createdMs) > 60000) {
+                  deleteDoc(d.ref).catch(() => {});
                 }
               }
               return;
             }
+            const val = d.data();
             nextMap[d.id] = val;
             if (d.id === deviceId && val && val.lastSeen && typeof val.lastSeen.toMillis === "function") {
               serverTimeOffsetMs = val.lastSeen.toMillis() - Date.now();
             }
           });
+
+          if (!hasInitPresenceCheersSnap) {
+            if (!snap.metadata.fromCache) {
+              hasInitPresenceCheersSnap = true;
+            }
+          } else {
+            snap.docChanges().forEach(change => {
+              if (change.type === "added" || change.type === "modified") {
+                const d = change.doc;
+                if (d.id === "__live_cheer__" || d.id.startsWith("__cheer__")) {
+                  const val = d.data();
+                  if (val) handleIncomingCheer(val);
+                }
+              }
+            });
+          }
+
           presenceMap = nextMap;
           scheduleOnlinePresenceRender();
         }, (err) => {
           console.warn("在線人數監聽權限異常，已自動略過:", err);
+          if (err && err.code === "permission-denied") {
+            presenceChannelDenied = true;
+            recomputeCheerChannel();
+          }
         });
 
         let didInitialPresence = false;
         unsubRoomSnapshot = onSnapshot(roomRef, { includeMetadataChanges: true }, async (snap) => {
           clearTimeout(slowConnectTimer);
           isCloudOnline = !snap.metadata.fromCache || navigator.onLine;
+          let shouldRenderUI = !hasReceivedInitialData || (lastRenderedCloudOnline !== isCloudOnline);
+
           if (!snap.exists()) {
             const initData = {
               slotCount: DEFAULT_SLOTS,
@@ -3831,8 +4012,28 @@
             };
             try { await setDoc(roomRef, initData); } catch (e) {}
             state = { ...initData, latestCheer: null };
+            hasInitRoomCheersSnap = true;
+            shouldRenderUI = true;
           } else {
             const d = snap.data();
+
+            // 彈幕通道 3（備援）：即時接收 main_room.liveCheers，完全不干擾主畫面重繪
+            const incomingRoomCheers = (d && d.liveCheers && typeof d.liveCheers === "object")
+              ? Object.values(d.liveCheers)
+              : [];
+            if (!hasInitRoomCheersSnap) {
+              incomingRoomCheers.forEach(c => {
+                if (c && c.id) rememberCheerId(c.id);
+              });
+              if (!snap.metadata.fromCache) {
+                hasInitRoomCheersSnap = true;
+              }
+            } else {
+              incomingRoomCheers.forEach(c => {
+                if (c && c.id) handleIncomingCheer(c);
+              });
+            }
+
             const count = Number(d.slotCount) || DEFAULT_SLOTS;
             const mergedSlots = createInitialSlots(count);
             if (d.slots) {
@@ -3844,7 +4045,7 @@
             const prevRevealed = state.revealed;
             const prevRound = state.voteRound;
 
-            state = {
+            const nextCoreState = {
               slotCount: count,
               phase: Number(d.phase) || 1,
               voteRound: d.voteRound || "primary",
@@ -3857,7 +4058,16 @@
               turnLottoStatus: d.turnLottoStatus || "idle",
               slots: mergedSlots,
               users: d.users || {},
-              drawLogs: Array.isArray(d.drawLogs) ? d.drawLogs : [],
+              drawLogs: Array.isArray(d.drawLogs) ? d.drawLogs : []
+            };
+            const nextSig = JSON.stringify(nextCoreState);
+            if (nextSig !== lastRenderedRoomSig) {
+              lastRenderedRoomSig = nextSig;
+              shouldRenderUI = true;
+            }
+
+            state = {
+              ...nextCoreState,
               latestCheer: null
             };
 
@@ -3894,13 +4104,16 @@
           }
 
           hasReceivedInitialData = true;
+          lastRenderedCloudOnline = isCloudOnline;
           updateCloudLockUI();
           if (!didInitialPresence) {
             didInitialPresence = true;
             updateMyPresence(true, true);
           }
-          scheduleOnlinePresenceRender();
-          renderAll();
+          if (shouldRenderUI) {
+            scheduleOnlinePresenceRender();
+            renderAll();
+          }
         }, (err) => {
           console.error("Firestore 監聽錯誤:", err);
           if (err && err.code === "permission-denied" && !hasReceivedInitialData) {
@@ -3941,7 +4154,7 @@
         return true;
       }
       if (!ensureCloudOnline()) return false;
-      const maxAttempts = 4;
+      const maxAttempts = 8;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
           await updateDoc(roomRef, dotPatchObj);
@@ -3955,7 +4168,7 @@
             return await mutateRoom(localUpdater || (() => true));
           }
           if (attempt < maxAttempts - 1) {
-            const waitMs = 150 * Math.pow(1.8, attempt) + Math.floor(Math.random() * 140);
+            const waitMs = Math.min(1800, 140 * Math.pow(1.6, attempt)) + Math.floor(Math.random() * 160);
             await new Promise(r => setTimeout(r, waitMs));
             continue;
           }
@@ -3989,7 +4202,7 @@
       }
       if (!ensureCloudOnline()) return false;
 
-      const maxAttempts = 10;
+      const maxAttempts = 15;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
           let committed = false;
@@ -4003,6 +4216,14 @@
                 if (raw.slots[k]) baseSlots[k] = { ...baseSlots[k], ...raw.slots[k] };
               });
             }
+            const rawLiveCheers = (raw.liveCheers && typeof raw.liveCheers === "object") ? raw.liveCheers : {};
+            const prunedCheers = {};
+            Object.values(rawLiveCheers)
+              .filter(c => c && c.id && c.text)
+              .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0))
+              .slice(0, 15)
+              .forEach(c => { prunedCheers[c.id] = c; });
+
             const data = {
               slotCount: count,
               phase: Number(raw.phase) || 1,
@@ -4016,7 +4237,8 @@
               turnLottoStatus: raw.turnLottoStatus || "idle",
               slots: baseSlots,
               users: JSON.parse(JSON.stringify(raw.users || {})),
-              drawLogs: Array.isArray(raw.drawLogs) ? [...raw.drawLogs] : []
+              drawLogs: Array.isArray(raw.drawLogs) ? [...raw.drawLogs] : [],
+              liveCheers: prunedCheers
             };
             const ok = updaterFn(data);
             if (ok === false) return;
@@ -4028,7 +4250,7 @@
           const code = err && err.code ? String(err.code) : "";
           const retryable = code === "aborted" || code === "failed-precondition" || code === "unavailable" || code === "deadline-exceeded" || code === "";
           if (retryable && attempt < maxAttempts - 1) {
-            const waitMs = 120 * Math.pow(1.65, attempt) + Math.floor(Math.random() * 180);
+            const waitMs = Math.min(2200, 110 * Math.pow(1.5, attempt)) + Math.floor(Math.random() * 200);
             await new Promise(r => setTimeout(r, waitMs));
             continue;
           }
@@ -6844,7 +7066,7 @@
           });
 
           if (ok) {
-            if (!isLocalMode && presenceColRef) {
+            if (!isLocalMode && presenceColRef && !presenceChannelDenied) {
               try { await deleteDoc(doc(presenceColRef, targetUid)); } catch (e) {}
             }
             if (kickSelect) kickSelect.value = "";
@@ -7386,6 +7608,7 @@
             data.slots = createInitialSlots(count);
             data.users = {};
             data.drawLogs = [];
+            data.liveCheers = {};
             return true;
           });
           if (ok) {
