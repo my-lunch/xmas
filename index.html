@@ -1157,13 +1157,21 @@
     <div class="host-panel-stages rounded-3xl p-5 space-y-3.5">
       <p class="text-base font-black text-[#f2dfa6] tracking-wider px-0.5">活動階段切換</p>
 
-      <!-- 階段 1 -->
-      <button type="button" data-set-phase="1" class="phase-switch-btn w-full py-3.5 px-4 rounded-2xl bg-white/[0.11] shadow-[0_6px_16px_rgba(0,0,0,0.22)] text-left transition flex items-center justify-between gap-3 btn-press">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <span class="phase-big-num w-10 text-2xl font-black tabular-nums text-[#e5c36a] text-center shrink-0">1</span>
-          <span class="text-sm font-black truncate">轉盤抽號與寫提示</span>
+      <!-- 階段 1（含全場轉盤鎖定／開放關卡） -->
+      <div class="rounded-2xl bg-white/[0.09] shadow-[0_6px_16px_rgba(0,0,0,0.22)] p-2.5 space-y-2.5">
+        <button type="button" data-set-phase="1" class="phase-switch-btn w-full py-3 px-3.5 rounded-xl bg-white/[0.1] text-left transition flex items-center justify-between gap-3 btn-press">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="phase-big-num w-10 text-2xl font-black tabular-nums text-[#e5c36a] text-center shrink-0">1</span>
+            <span class="text-sm font-black truncate">轉盤抽號與寫提示</span>
+          </div>
+          <span id="hostWheelLockTag" class="text-[11px] opacity-85 shrink-0">🔒 未開放</span>
+        </button>
+        <div class="px-1 pb-0.5">
+          <button id="hostToggleWheelLockBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#5ea384] hover:bg-[#6eb394] text-[#14261f] text-xs font-black shadow btn-press">
+            ▶ 開放大家轉盤抽號
+          </button>
         </div>
-      </button>
+      </div>
 
       <!-- 階段 2（含接力指定 ＋ 暫停／放行控場） -->
       <div class="rounded-2xl bg-white/[0.09] shadow-[0_6px_16px_rgba(0,0,0,0.22)] p-2.5 space-y-2.5">
@@ -1370,6 +1378,12 @@
 
       <div class="max-w-xs mx-auto">
         <input id="regNameInput" type="text" maxlength="12" placeholder="輸入你的姓名或暱稱" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white text-center shadow-inner" />
+      </div>
+
+      <!-- 轉盤尚未開放前的等待關卡提示 -->
+      <div id="wheelLockNotice" class="hidden max-w-xs mx-auto rounded-2xl bg-amber-100/90 border border-amber-400/70 px-4 py-3 text-xs font-black text-amber-950 leading-relaxed shadow-sm">
+        ⏳ 等待全員拿到 QR Code 到齊中…<br/>
+        <span class="font-bold text-amber-900">可以先選頭像、填姓名，等主持人開放就能開始轉！</span>
       </div>
 
       <!-- 嚴格正圓形美式紅框跑馬燈轉盤 -->
@@ -3517,6 +3531,7 @@
       finalistSlotIds: [],
       revealSource: "auto",
       revealed: false,
+      wheelLocked: true,
       lotteryPaused: false,
       autoPauseAfterDraw: true,
       currentTurnDeviceId: "",
@@ -3735,6 +3750,7 @@
         "hostKickUserBtn",
         "hostSetTurnBtn",
         "hostRandomTurnBtn",
+        "hostToggleWheelLockBtn",
         "hostToggleLottoPauseBtn",
         "hostStartDebateBtn",
         "hostStartFinalVoteBtn",
@@ -3801,6 +3817,7 @@
             finalistSlotIds: Array.isArray(parsed.finalistSlotIds) ? parsed.finalistSlotIds : [],
             revealSource: parsed.revealSource || "auto",
             revealed: !!parsed.revealed,
+            wheelLocked: parsed.wheelLocked !== undefined ? !!parsed.wheelLocked : true,
             lotteryPaused: !!parsed.lotteryPaused,
             autoPauseAfterDraw: parsed.autoPauseAfterDraw !== undefined ? !!parsed.autoPauseAfterDraw : true,
             currentTurnDeviceId: parsed.currentTurnDeviceId || "",
@@ -4002,6 +4019,7 @@
               finalistSlotIds: [],
               revealSource: "auto",
               revealed: false,
+              wheelLocked: true,
               lotteryPaused: false,
               autoPauseAfterDraw: true,
               currentTurnDeviceId: "",
@@ -4044,6 +4062,7 @@
             const prevPhase = state.phase;
             const prevRevealed = state.revealed;
             const prevRound = state.voteRound;
+            const prevWheelLocked = state.wheelLocked;
 
             const nextCoreState = {
               slotCount: count,
@@ -4052,6 +4071,7 @@
               finalistSlotIds: Array.isArray(d.finalistSlotIds) ? d.finalistSlotIds : [],
               revealSource: d.revealSource || "auto",
               revealed: !!d.revealed,
+              wheelLocked: d.wheelLocked !== undefined ? !!d.wheelLocked : true,
               lotteryPaused: !!d.lotteryPaused,
               autoPauseAfterDraw: d.autoPauseAfterDraw !== undefined ? !!d.autoPauseAfterDraw : true,
               currentTurnDeviceId: d.currentTurnDeviceId || "",
@@ -4099,6 +4119,9 @@
                 launchRevealConfetti();
               } else if (prevPhase !== state.phase || prevRound !== state.voteRound) {
                 SoundFX.playPhaseChange();
+              } else if (prevWheelLocked && !state.wheelLocked && (!state.users[deviceId] || !state.users[deviceId].ownSlotId)) {
+                SoundFX.playTurnNotify();
+                showToast("🎉 轉盤已開放！快點「開始轉」抽號碼！");
               }
             }
           }
@@ -4231,6 +4254,7 @@
               finalistSlotIds: Array.isArray(raw.finalistSlotIds) ? [...raw.finalistSlotIds] : [],
               revealSource: raw.revealSource || "auto",
               revealed: !!raw.revealed,
+              wheelLocked: raw.wheelLocked !== undefined ? !!raw.wheelLocked : true,
               lotteryPaused: !!raw.lotteryPaused,
               autoPauseAfterDraw: raw.autoPauseAfterDraw !== undefined ? !!raw.autoPauseAfterDraw : true,
               currentTurnDeviceId: raw.currentTurnDeviceId || "",
@@ -4387,6 +4411,12 @@
       if (isWheelSpinning || isWheelHoldWin) return;
       if (!ensureCloudOnline()) return;
 
+      if (state.wheelLocked) {
+        SoundFX.playWarningBoop();
+        showToast("⏳ 請稍候！等全員拿到 QR Code 並由主持人開放後就能開始轉囉");
+        return;
+      }
+
       const rawName = sanitizeParticipantName(regNameInput.value).trim();
       regNameInput.value = rawName;
       if (!rawName) {
@@ -4497,6 +4527,10 @@
         let duplicateReason = "";
 
         const ok = await mutateRoom((data) => {
+          if (data.wheelLocked) {
+            duplicateReason = "⏳ 轉盤目前尚未開放抽號，請等主持人開放！";
+            return false;
+          }
           if (data.users[deviceId] && data.users[deviceId].ownSlotId) {
             assignedId = data.users[deviceId].ownSlotId;
             duplicateReason = `你已經領過 ${assignedId} 號囉！`;
@@ -4618,7 +4652,7 @@
           }
           renderAll();
         }
-      }, 5850);
+      }, 5850 + Math.floor(Math.random() * 550));
     });
 
     // ==================== 11. 階段 1 禮物提示 & 階段 3 開箱登記／修改彈窗 ====================
@@ -5755,9 +5789,25 @@
       } else if (isWheelSpinning || isWheelHoldWin || hasChosenJoin) {
         wheelCard.classList.remove("hidden");
         const availableSlots = allSlots.filter(s => !s.ownerDeviceId);
+        const wheelNoticeEl = document.getElementById("wheelLockNotice");
+        const spinBtnEl = document.getElementById("spinWheelBtn");
+        if (wheelNoticeEl) {
+          wheelNoticeEl.classList.toggle("hidden", !state.wheelLocked);
+        }
         if (!isWheelSpinning && !isWheelHoldWin) {
           drawWheelCanvas(availableSlots.map(s => s.id));
-          document.getElementById("wheelPoolText").textContent = `還有 ${availableSlots.length} 個號碼`;
+          document.getElementById("wheelPoolText").textContent = state.wheelLocked
+            ? `等待主持人開放轉盤（共 ${availableSlots.length} 個號碼）`
+            : `還有 ${availableSlots.length} 個號碼`;
+          if (spinBtnEl) {
+            if (state.wheelLocked) {
+              spinBtnEl.textContent = "等待開放";
+              spinBtnEl.classList.add("opacity-60", "cursor-not-allowed");
+            } else {
+              spinBtnEl.textContent = "開始轉";
+              spinBtnEl.classList.remove("opacity-60", "cursor-not-allowed");
+            }
+          }
         }
         const assignedSlots = allSlots
           .filter(s => s.ownerDeviceId)
@@ -6735,8 +6785,23 @@
       const selectEl = document.getElementById("hostTurnSelect");
       const labelEl = document.getElementById("hostCurrentTurnLabel");
       const kickSelectEl = document.getElementById("hostKickUserSelect");
+      const wheelLockBtnEl = document.getElementById("hostToggleWheelLockBtn");
+      const wheelLockTagEl = document.getElementById("hostWheelLockTag");
       const pauseBtnEl = document.getElementById("hostToggleLottoPauseBtn");
       const autoPauseCb = document.getElementById("hostAutoPauseCheckbox");
+
+      if (wheelLockTagEl) {
+        wheelLockTagEl.textContent = state.wheelLocked ? "🔒 未開放" : "🟢 已開放";
+      }
+      if (wheelLockBtnEl) {
+        if (state.wheelLocked) {
+          wheelLockBtnEl.textContent = "▶ 開放大家轉盤抽號";
+          wheelLockBtnEl.className = "w-full py-2.5 px-3 rounded-xl bg-[#5ea384] hover:bg-[#6eb394] text-[#14261f] text-xs font-black shadow btn-press";
+        } else {
+          wheelLockBtnEl.textContent = "🔒 鎖定轉盤（暫停抽號）";
+          wheelLockBtnEl.className = "w-full py-2.5 px-3 rounded-xl btn-gold-unified text-xs font-black shadow btn-press";
+        }
+      }
 
       const registeredUsers = Object.entries(state.users)
         .filter(([, u]) => u && u.ownSlotId)
@@ -6812,6 +6877,24 @@
         }
       }
     }
+
+    // 階段 1：鎖定／開放全場轉盤抽號
+    document.getElementById("hostToggleWheelLockBtn").addEventListener("click", async () => {
+      SoundFX.unlock();
+      if (!ensureCloudOnline()) return;
+      const nextLocked = !state.wheelLocked;
+      const ok = await patchRoomFields(
+        { wheelLocked: nextLocked },
+        (data) => {
+          data.wheelLocked = nextLocked;
+          return true;
+        }
+      );
+      if (ok) {
+        SoundFX.playCrispConfirm();
+        showToast(nextLocked ? "🔒 已鎖定轉盤（大家暫時不能抽）" : "🎉 已開放全場轉盤抽號！");
+      }
+    });
 
     // 暫停／放行抽獎切換
     document.getElementById("hostToggleLottoPauseBtn").addEventListener("click", async () => {
@@ -7601,6 +7684,7 @@
             data.finalistSlotIds = [];
             data.revealSource = "auto";
             data.revealed = false;
+            data.wheelLocked = true;
             data.lotteryPaused = false;
             data.autoPauseAfterDraw = true;
             data.currentTurnDeviceId = "";
