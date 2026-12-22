@@ -1141,14 +1141,17 @@
         <p id="slotConsistencyInfo" class="text-[11px] text-amber-100/80">共 30 份・已加入 0 人</p>
       </div>
 
-      <!-- 成員管理（剔除重複） -->
-      <div class="bg-white/[0.11] px-4 py-3.5 rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.22)] space-y-2">
-        <label for="hostKickUserSelect" class="block text-xs sm:text-sm font-bold text-[#f2dfa6]">成員管理</label>
-        <div class="flex items-center gap-2">
-          <select id="hostKickUserSelect" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fffdf8] text-emerald-950 text-xs font-bold shadow-inner focus:outline-none">
-            <option value="">尚無成員</option>
-          </select>
-          <button id="hostKickUserBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#a62530] hover:bg-[#b82d39] text-[#fdf6e3] text-xs font-black shadow btn-press">剔除</button>
+      <!-- 成員管理（後台修改姓名／提示／禮物／剔除重複） -->
+      <div class="bg-white/[0.11] px-4 py-3.5 rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.22)] space-y-2.5">
+        <label for="hostKickUserSelect" class="block text-xs sm:text-sm font-bold text-[#f2dfa6]">成員管理（後台自行修改）</label>
+        <select id="hostKickUserSelect" class="w-full px-3 py-2 rounded-xl bg-[#fffdf8] text-emerald-950 text-xs font-bold shadow-inner focus:outline-none">
+          <option value="">尚無成員</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="hostEditNameBtn" type="button" class="py-2 rounded-xl btn-gold-unified text-xs font-black shadow btn-press">✏️ 改姓名</button>
+          <button id="hostEditHintBtn" type="button" class="py-2 rounded-xl bg-[#5ea384] hover:bg-[#6eb394] text-[#14261f] text-xs font-black shadow btn-press">💡 改提示</button>
+          <button id="hostEditGiftBtn" type="button" class="py-2 rounded-xl bg-white/20 hover:bg-white/30 text-[#f2dfa6] text-xs font-black shadow btn-press">🎁 改收到禮物／人</button>
+          <button id="hostKickUserBtn" type="button" class="py-2 rounded-xl bg-[#a62530] hover:bg-[#b82d39] text-[#fdf6e3] text-xs font-black shadow btn-press">🗑️ 剔除成員</button>
         </div>
       </div>
     </div>
@@ -1377,13 +1380,13 @@
       </div>
 
       <div class="max-w-xs mx-auto">
-        <input id="regNameInput" type="text" maxlength="12" placeholder="輸入你的姓名或暱稱（輸入後無法更改）" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white text-center shadow-inner" />
+        <input id="regNameInput" type="text" maxlength="12" placeholder="輸入你的姓名或暱稱" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white text-center shadow-inner" />
       </div>
 
       <!-- 轉盤尚未開放前的等待關卡提示 -->
       <div id="wheelLockNotice" class="hidden max-w-xs mx-auto rounded-2xl bg-amber-100/90 border border-amber-400/70 px-4 py-3 text-xs font-black text-amber-950 leading-relaxed shadow-sm">
         ⏳ 等待全員拿到 QR Code 到齊中…<br/>
-        <span class="font-bold text-amber-900">可以先選頭像、填姓名，等待開放就能開始轉！</span>
+        <span class="font-bold text-amber-900">可以先選頭像、填姓名，等主持人開放就能開始轉！</span>
       </div>
 
       <!-- 嚴格正圓形美式紅框跑馬燈轉盤 -->
@@ -1869,6 +1872,14 @@
         <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-stone-200/80 text-stone-700 font-bold">✕</button>
       </div>
 
+      <div id="modalNameFields" class="hidden space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">修改成員姓名／暱稱</label>
+          <input id="inputMemberName" type="text" maxlength="12" placeholder="輸入新的姓名或暱稱" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" />
+        </div>
+        <p id="nameErrorMsg" class="hidden text-xs font-black text-red-600 bg-red-50 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+      </div>
+
       <div id="modalHintFields" class="space-y-2.5">
         <div>
           <input id="inputHint" type="text" placeholder="你的禮物提示（禁止用注音符號ㄅㄆㄇ）" class="w-full px-4 py-3.5 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" />
@@ -1877,12 +1888,20 @@
       </div>
 
       <div id="modalGiftFields" class="hidden space-y-3.5">
+        <div id="modalHostGiverInfo" class="hidden p-3 rounded-2xl bg-amber-50 text-xs text-amber-950 font-black whitespace-normal break-words leading-relaxed shadow-inner"></div>
         <div class="p-3.5 rounded-2xl bg-emerald-50 text-xs text-emerald-900 font-bold whitespace-normal break-words leading-relaxed shadow-inner">
           禮物提示：<span id="modalHintPreview"></span>
         </div>
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1.5">收到的禮物</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">收到的禮物名稱</label>
           <input id="inputGiftName" type="text" placeholder="例：德麗DLS雪力旺" class="w-full px-4 py-4 rounded-2xl border border-amber-400 focus:border-emerald-800 focus:outline-none text-base sm:text-lg font-black bg-white shadow-inner" />
+        </div>
+        <div id="modalHostWinnerWrap" class="hidden space-y-2 pt-1">
+          <label for="inputGiftWinnerSelect" class="block text-xs font-bold text-stone-600">收到這份禮物的人</label>
+          <select id="inputGiftWinnerSelect" class="w-full px-3.5 py-3 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-sm font-bold bg-white shadow-inner">
+            <option value="">（尚未指定／清除）</option>
+          </select>
+          <input id="inputGiftWinnerCustom" type="text" maxlength="12" placeholder="自訂輸入收到禮物的人名字" class="hidden w-full px-4 py-3 rounded-2xl border border-stone-300 focus:border-emerald-800 focus:outline-none text-base font-bold bg-white shadow-inner" />
         </div>
         <p id="giftErrorMsg" class="hidden text-xs font-black text-red-600 bg-red-50 rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
       </div>
@@ -3568,6 +3587,8 @@
     let lastBallAutoStopTimer = null;
     let currentPendingSlotId = "";
     let editingMode = "hint";
+    let editingIsHost = false;
+    let editingTargetUid = "";
     let editingTargetSlotId = null;
     let lastNotifiedTurnKey = "";
     let serverTimeOffsetMs = 0;
@@ -3748,6 +3769,9 @@
         "revealToggleBtn",
         "applySlotCountBtn",
         "hostKickUserBtn",
+        "hostEditNameBtn",
+        "hostEditHintBtn",
+        "hostEditGiftBtn",
         "hostSetTurnBtn",
         "hostRandomTurnBtn",
         "hostToggleWheelLockBtn",
@@ -4413,7 +4437,7 @@
 
       if (state.wheelLocked) {
         SoundFX.playWarningBoop();
-        showToast("⏳ 請稍候！等待全員拿到 QR Code ");
+        showToast("⏳ 請稍候！等全員拿到 QR Code 並由主持人開放後就能開始轉囉");
         return;
       }
 
@@ -4421,7 +4445,7 @@
       regNameInput.value = rawName;
       if (!rawName) {
         SoundFX.playWarningBoop();
-        showToast("請先輸入你的姓名或暱稱");
+        showToast("請先輸入你的姓名或暱稱（僅限中英文）！");
         regNameInput.focus();
         return;
       }
@@ -4528,7 +4552,7 @@
 
         const ok = await mutateRoom((data) => {
           if (data.wheelLocked) {
-            duplicateReason = "⏳ 轉盤目前尚未開放抽號，請等待！";
+            duplicateReason = "⏳ 轉盤目前尚未開放抽號，請等主持人開放！";
             return false;
           }
           if (data.users[deviceId] && data.users[deviceId].ownSlotId) {
@@ -4655,21 +4679,46 @@
       }, 5850 + Math.floor(Math.random() * 550));
     });
 
-    // ==================== 11. 階段 1 禮物提示 & 階段 3 開箱登記／修改彈窗 ====================
-    function openHintModal(slotId, isJustDrawn = false) {
+    // ==================== 11. 階段 1 禮物提示 & 階段 3 開箱登記／修改彈窗（含後台修改） ====================
+    function openNameModal(targetUid) {
+      const targetUser = state.users[targetUid];
+      if (!targetUser || !targetUser.ownSlotId) return;
+      editingMode = "name";
+      editingIsHost = true;
+      editingTargetUid = targetUid;
+      editingTargetSlotId = targetUser.ownSlotId;
+
+      document.getElementById("modalTitle").innerHTML = `後台修改 <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${targetUser.ownSlotId}</span> 號姓名`;
+      document.getElementById("modalNameFields").classList.remove("hidden");
+      document.getElementById("modalHintFields").classList.add("hidden");
+      document.getElementById("modalGiftFields").classList.add("hidden");
+      document.getElementById("nameErrorMsg").classList.add("hidden");
+      document.getElementById("inputMemberName").value = targetUser.name || "";
+      document.getElementById("editModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("inputMemberName").focus(), 120);
+    }
+
+    function openHintModal(slotId, isJustDrawn = false, isHostEdit = false) {
       const slot = state.slots[slotId];
       if (!slot) return;
-      document.getElementById("wheelRegisterCard").classList.add("hidden");
+      if (!isHostEdit) {
+        document.getElementById("wheelRegisterCard").classList.add("hidden");
+      }
       editingMode = "hint";
+      editingIsHost = Boolean(isHostEdit);
+      editingTargetUid = slot.ownerDeviceId || "";
       editingTargetSlotId = slotId;
 
       const titleEl = document.getElementById("modalTitle");
-      if (isJustDrawn) {
+      if (isHostEdit) {
+        titleEl.innerHTML = `後台修改 <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${slotId}</span> 號（${escapeHtml(slot.giver || "成員")}）提示`;
+      } else if (isJustDrawn) {
         titleEl.innerHTML = `恭喜抽中 <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${slotId}</span> 號`;
       } else {
         titleEl.innerHTML = `你的禮物號碼 <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${slotId}</span> 號`;
       }
 
+      document.getElementById("modalNameFields").classList.add("hidden");
       document.getElementById("modalHintFields").classList.remove("hidden");
       document.getElementById("modalGiftFields").classList.add("hidden");
       document.getElementById("hintErrorMsg").classList.add("hidden");
@@ -4678,29 +4727,99 @@
       setTimeout(() => document.getElementById("inputHint").focus(), 120);
     }
 
-    function openGiftModal(slotId) {
+    function openGiftModal(slotId, isHostEdit = false) {
       const slot = state.slots[slotId];
       if (!slot) return;
 
       editingMode = "gift";
+      editingIsHost = Boolean(isHostEdit);
+      editingTargetUid = slot.ownerDeviceId || "";
       editingTargetSlotId = slotId;
 
       const isEditing = Boolean(slot.gift && slot.gift.trim());
-      document.getElementById("modalTitle").innerHTML = `${isEditing ? "修改" : "登記"} <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${slotId}</span> 號禮物`;
+      if (isHostEdit) {
+        document.getElementById("modalTitle").innerHTML = `後台修改 <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${slotId}</span> 號禮物`;
+      } else {
+        document.getElementById("modalTitle").innerHTML = `${isEditing ? "修改" : "登記"} <span class="text-2xl font-black text-[#b91c1c] mx-0.5">${slotId}</span> 號禮物`;
+      }
+      document.getElementById("modalNameFields").classList.add("hidden");
       document.getElementById("modalHintFields").classList.add("hidden");
       document.getElementById("modalGiftFields").classList.remove("hidden");
       document.getElementById("giftErrorMsg").classList.add("hidden");
       document.getElementById("modalHintPreview").textContent = slot.hint || "神祕禮物";
       document.getElementById("inputGiftName").value = slot.gift || "";
+
+      const giverInfoEl = document.getElementById("modalHostGiverInfo");
+      if (giverInfoEl) {
+        if (isHostEdit) {
+          giverInfoEl.textContent = `🎁 送出這份禮物的人（送禮人）：${slot.giver || "神秘送禮人"}（編號 ${slotId} 號）`;
+          giverInfoEl.classList.remove("hidden");
+        } else {
+          giverInfoEl.classList.add("hidden");
+        }
+      }
+
+      const winnerWrap = document.getElementById("modalHostWinnerWrap");
+      const winnerSel = document.getElementById("inputGiftWinnerSelect");
+      const winnerCustom = document.getElementById("inputGiftWinnerCustom");
+      if (winnerWrap && winnerSel && winnerCustom) {
+        if (isHostEdit) {
+          winnerWrap.classList.remove("hidden");
+          const members = Object.entries(state.users)
+            .filter(([, u]) => u && u.ownSlotId)
+            .sort((a, b) => (a[1].name || "").localeCompare(b[1].name || "", "zh-Hant"));
+          winnerSel.innerHTML = [
+            `<option value="">（尚未指定／清除）</option>`,
+            ...members.map(([uid, u]) => {
+              const tags = [];
+              if (uid === slot.ownerDeviceId) tags.push("送禮人本人");
+              else if (u.wonSlotId && u.wonSlotId !== slotId) tags.push(`目前收到 ${u.wonSlotId} 號`);
+              const suffix = tags.length ? `（${tags.join("・")}）` : "";
+              return `<option value="${escapeHtml(uid)}">${escapeHtml(u.name || "未命名")}${suffix}</option>`;
+            }),
+            `<option value="__custom__">✍️ 自訂輸入名字…</option>`
+          ].join("");
+
+          if (slot.winnerDeviceId && state.users[slot.winnerDeviceId]) {
+            winnerSel.value = slot.winnerDeviceId;
+            winnerCustom.value = "";
+            winnerCustom.classList.add("hidden");
+          } else if (slot.winnerName && slot.winnerName.trim()) {
+            winnerSel.value = "__custom__";
+            winnerCustom.value = slot.winnerName.trim();
+            winnerCustom.classList.remove("hidden");
+          } else {
+            winnerSel.value = "";
+            winnerCustom.value = "";
+            winnerCustom.classList.add("hidden");
+          }
+        } else {
+          winnerWrap.classList.add("hidden");
+        }
+      }
+
       document.getElementById("editModal").classList.remove("hidden");
       setTimeout(() => document.getElementById("inputGiftName").focus(), 120);
+    }
+
+    const winnerSelEl = document.getElementById("inputGiftWinnerSelect");
+    const winnerCustomEl = document.getElementById("inputGiftWinnerCustom");
+    if (winnerSelEl && winnerCustomEl) {
+      winnerSelEl.addEventListener("change", () => {
+        if (winnerSelEl.value === "__custom__") {
+          winnerCustomEl.classList.remove("hidden");
+          winnerCustomEl.focus();
+        } else {
+          winnerCustomEl.classList.add("hidden");
+        }
+      });
     }
 
     document.getElementById("editMyHintBtn").addEventListener("click", () => {
       SoundFX.unlock();
       SoundFX.playBubbleOpen();
       const me = state.users[deviceId];
-      if (me && me.ownSlotId) openHintModal(me.ownSlotId, false);
+      if (me && me.ownSlotId) openHintModal(me.ownSlotId, false, false);
     });
 
     document.getElementById("phase3LuxuryBtn").addEventListener("click", () => {
@@ -4708,7 +4827,7 @@
       const me = state.users[deviceId];
       if (!me || !me.wonSlotId) return;
       SoundFX.playBubbleOpen();
-      openGiftModal(me.wonSlotId);
+      openGiftModal(me.wonSlotId, false);
     });
 
     document.getElementById("modalCloseBtn").addEventListener("click", () => {
@@ -4724,10 +4843,49 @@
       if (!ensureCloudOnline()) return;
 
       const saveBtn = document.getElementById("modalSaveBtn");
-      if (editingMode === "hint") {
+      if (editingMode === "name") {
+        const newName = document.getElementById("inputMemberName").value.trim();
+        const errEl = document.getElementById("nameErrorMsg");
+        if (!newName) {
+          SoundFX.playWarningBoop();
+          errEl.textContent = "⚠️ 請輸入新的姓名或暱稱！";
+          errEl.classList.remove("hidden");
+          document.getElementById("inputMemberName").focus();
+          return;
+        }
+        errEl.classList.add("hidden");
+        const targetUid = editingTargetUid;
+        const targetSlotId = editingTargetSlotId;
+        isSavingModal = true;
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "儲存中…"; }
+        try {
+          const ok = await mutateRoom((data) => {
+            const u = data.users[targetUid];
+            if (!u) return false;
+            u.name = newName;
+            if (targetSlotId && data.slots[targetSlotId]) {
+              data.slots[targetSlotId].giver = newName;
+            }
+            Object.values(data.slots).forEach((s) => {
+              if (s && s.winnerDeviceId === targetUid) {
+                s.winnerName = newName;
+              }
+            });
+            return true;
+          });
+          if (ok) {
+            SoundFX.playCrispConfirm();
+            document.getElementById("editModal").classList.add("hidden");
+            showToast(`✅ 已將 ${targetSlotId} 號姓名改為「${newName}」！`);
+          }
+        } finally {
+          isSavingModal = false;
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "儲存"; }
+        }
+      } else if (editingMode === "hint") {
         const hintVal = document.getElementById("inputHint").value.trim();
         const errEl = document.getElementById("hintErrorMsg");
-        if (hintVal.length < 6) {
+        if (!editingIsHost && hintVal.length < 6) {
           SoundFX.playWarningBoop();
           errEl.textContent = `⚠️ 請至少輸入 6 個字（目前 ${hintVal.length} 字）`;
           errEl.classList.remove("hidden");
@@ -4759,7 +4917,7 @@
       } else {
         const giftVal = document.getElementById("inputGiftName").value.trim();
         const errEl = document.getElementById("giftErrorMsg");
-        if (!giftVal) {
+        if (!editingIsHost && !giftVal) {
           SoundFX.playWarningBoop();
           errEl.textContent = "⚠️ 請輸入收到的禮物內容！";
           errEl.classList.remove("hidden");
@@ -4771,19 +4929,59 @@
         isSavingModal = true;
         if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "儲存中…"; }
         try {
-          const ok = await patchRoomFields(
-            { [`slots.${targetId}.gift`]: giftVal },
-            (data) => {
+          let ok = false;
+          if (editingIsHost) {
+            const selVal = document.getElementById("inputGiftWinnerSelect")?.value || "";
+            const customWinnerName = (document.getElementById("inputGiftWinnerCustom")?.value || "").trim();
+            ok = await mutateRoom((data) => {
               const s = data.slots[targetId];
               if (!s) return false;
               s.gift = giftVal;
+
+              if (selVal === "__custom__") {
+                s.winnerDeviceId = "";
+                s.winnerName = customWinnerName;
+                s.drawn = Boolean(customWinnerName);
+                s.lockedByDeviceId = "";
+              } else if (selVal && data.users[selVal]) {
+                const chosenUser = data.users[selVal];
+                s.winnerDeviceId = selVal;
+                s.winnerName = chosenUser.name || "";
+                s.drawn = true;
+                s.lockedByDeviceId = "";
+                chosenUser.wonSlotId = targetId;
+                chosenUser.pendingSlotId = "";
+              } else {
+                s.winnerDeviceId = "";
+                s.winnerName = "";
+                s.drawn = false;
+                s.lockedByDeviceId = "";
+              }
+
+              // 僅更新原本指向這份禮物的舊收禮人狀態，絕不清空其他份禮物的資料
+              Object.entries(data.users).forEach(([uid, u]) => {
+                if (u && u.wonSlotId === targetId && uid !== s.winnerDeviceId) {
+                  const otherWon = Object.values(data.slots).find(os => os && os.id !== targetId && os.winnerDeviceId === uid);
+                  u.wonSlotId = otherWon ? otherWon.id : "";
+                }
+              });
               return true;
-            }
-          );
+            });
+          } else {
+            ok = await patchRoomFields(
+              { [`slots.${targetId}.gift`]: giftVal },
+              (data) => {
+                const s = data.slots[targetId];
+                if (!s) return false;
+                s.gift = giftVal;
+                return true;
+              }
+            );
+          }
           if (ok) {
             SoundFX.playUnboxSurprise();
             document.getElementById("editModal").classList.add("hidden");
-            showToast(`🎁 ${targetId} 號禮物已儲存！`);
+            showToast(editingIsHost ? `🎁 ${targetId} 號禮物與收禮人已更新！` : `🎁 ${targetId} 號禮物已儲存！`);
           }
         } finally {
           isSavingModal = false;
@@ -5662,7 +5860,7 @@
         }
       }
       const isRegistered = Boolean(me && me.ownSlotId);
-      const effectivePhase = (!isRegistered && !isSpectatorMode) ? 1 : state.phase;
+      const effectivePhase = (!isRegistered && !isSpectatorMode && !isHostUnlocked) ? 1 : state.phase;
 
       if (hasReceivedInitialData) {
         document.getElementById("initialLoadingCard").classList.add("hidden");
@@ -5797,7 +5995,7 @@
         if (!isWheelSpinning && !isWheelHoldWin) {
           drawWheelCanvas(availableSlots.map(s => s.id));
           document.getElementById("wheelPoolText").textContent = state.wheelLocked
-            ? `等待開放轉盤（共 ${availableSlots.length} 個號碼）`
+            ? `等待主持人開放轉盤（共 ${availableSlots.length} 個號碼）`
             : `還有 ${availableSlots.length} 個號碼`;
           if (spinBtnEl) {
             if (state.wheelLocked) {
@@ -6008,7 +6206,7 @@
         const isMine = s.ownerDeviceId === deviceId;
 
         let hintDisplayHtml = "";
-        if (isMine) {
+        if (isMine || isHostUnlocked) {
           hintDisplayHtml = hasHint
             ? `<p class="text-sm sm:text-base font-bold text-stone-800 whitespace-normal break-words leading-relaxed">「${escapeHtml(s.hint)}」</p>`
             : `<p class="text-xs sm:text-sm font-bold text-stone-400 italic">尚未填寫提示…</p>`;
@@ -6018,6 +6216,9 @@
             : `<p class="text-xs font-medium text-stone-400 italic">尚未填寫提示…</p>`;
         }
 
+        const canEditThisHint = isMine || isHostUnlocked;
+        const editBtnText = isMine ? (hasHint ? "修改" : "填寫提示") : (hasHint ? "後台改提示" : "後台填提示");
+
         return `
           <div class="card-ivory rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -6026,11 +6227,12 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-base font-black text-emerald-950">${escapeHtml(s.giver || '神秘成員')}</span>
                 ${isMine ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-black text-emerald-900">${personIconSvg}<span>我</span></span>` : ''}
+                ${isHostUnlocked ? `<span class="text-[10px] font-black text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded-full">${escapeHtml(s.id)} 號</span>` : ''}
               </div>
               ${hintDisplayHtml}
               </div>
             </div>
-            ${isMine ? `<button type="button" data-edit-hint="${s.id}" class="shrink-0 px-3.5 py-2 rounded-xl ${hasHint ? 'bg-emerald-900/10 hover:bg-emerald-900/20 text-emerald-950' : 'btn-gold-unified shadow-md'} text-xs font-black btn-press">${hasHint ? '修改' : '填寫提示'}</button>` : ''}
+            ${canEditThisHint ? `<button type="button" data-edit-hint="${s.id}" data-host-edit="${isHostUnlocked && !isMine ? '1' : '0'}" class="shrink-0 px-3.5 py-2 rounded-xl ${hasHint ? 'bg-emerald-900/10 hover:bg-emerald-900/20 text-emerald-950' : 'btn-gold-unified shadow-md'} text-xs font-black btn-press">${editBtnText}</button>` : ''}
           </div>
         `;
       }).join("");
@@ -6039,7 +6241,7 @@
         btn.addEventListener("click", () => {
           SoundFX.unlock();
           SoundFX.playBubbleOpen();
-          openHintModal(btn.dataset.editHint, false);
+          openHintModal(btn.dataset.editHint, false, btn.dataset.hostEdit === "1");
         });
       });
     }
@@ -6550,7 +6752,7 @@
         const isHighlightedVote = state.voteRound === "primary" ? isPrimaryPicked : isFinalPicked;
         const giverDisplay = s.giver || "神秘送禮人";
 
-        const shouldMaskGift = hideOthersGiftInPhase3 && hasGift && !isMyWonGift;
+        const shouldMaskGift = hideOthersGiftInPhase3 && hasGift && !isMyWonGift && !isHostUnlocked;
         const giftDisplay = !hasGift
           ? "尚未登記禮物"
           : shouldMaskGift
@@ -6565,13 +6767,13 @@
         if (state.phase === 3 && isMyWonGift) {
           if (hasGift) {
             actionHtml = `
-              <button type="button" data-open-gift="${s.id}" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-900/15 hover:bg-emerald-900/25 text-emerald-950 text-xs font-black btn-press">
+              <button type="button" data-open-gift="${s.id}" data-host-edit="0" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-900/15 hover:bg-emerald-900/25 text-emerald-950 text-xs font-black btn-press">
                 修改
               </button>
             `;
           } else {
             actionHtml = `
-              <button type="button" data-open-gift="${s.id}" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#254f3e] text-[#f2dfa6] text-xs font-black shadow-md btn-press">
+              <button type="button" data-open-gift="${s.id}" data-host-edit="0" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#254f3e] text-[#f2dfa6] text-xs font-black shadow-md btn-press">
                 填寫禮物
               </button>
             `;
@@ -6630,6 +6832,13 @@
             ? "text-xs sm:text-sm font-bold text-emerald-900/80"
             : "text-base sm:text-lg font-black text-stone-900";
 
+        const hostQuickEditBar = isHostUnlocked ? `
+          <div class="flex items-center justify-end gap-2 pt-1 border-t border-stone-200/70">
+            <button type="button" data-host-edit-hint="${s.id}" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-black btn-press">✏️ 後台改提示</button>
+            <button type="button" data-open-gift="${s.id}" data-host-edit="1" class="px-2.5 py-1 rounded-lg bg-emerald-900/15 hover:bg-emerald-900/25 text-emerald-950 text-[11px] font-black btn-press">🎁 後台改禮物／收禮人</button>
+          </div>
+        ` : "";
+
         return `
           <div class="card-ivory rounded-2xl p-4 sm:p-5 space-y-3 ${isHighlightedVote ? 'ring-2 ring-red-500' : ''}">
             <div class="flex items-start justify-between gap-3">
@@ -6637,6 +6846,7 @@
                 ${renderAvatarSvg(getSlotAvatar(s), isMyWonGift ? "w-12 h-12 mt-0.5 ring-[2.5px] ring-[#941f29] ring-offset-2 ring-offset-[#fdfbf7]" : "w-12 h-12 mt-0.5")}
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-center gap-2 flex-wrap">
+                    ${isHostUnlocked ? `<span class="text-[10px] font-black text-amber-900 bg-amber-200/80 px-1.5 py-0.5 rounded-full">${escapeHtml(s.id)} 號</span>` : ''}
                     <span class="text-xs font-bold text-stone-500">送禮人：${escapeHtml(giverDisplay)}</span>
                     ${isMyOwnGift ? `<span class="text-[10px] font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full shadow-sm">你的禮物</span>` : ''}
                     ${s.winnerName ? `<span class="text-[11px] font-bold text-emerald-800 bg-emerald-900/10 px-2 py-0.5 rounded-full">得主：${escapeHtml(s.winnerName)}</span>` : ''}
@@ -6649,6 +6859,7 @@
               ${actionHtml}
             </div>
             ${s.hint ? `<p class="text-xs text-stone-500 bg-stone-200/60 rounded-xl px-3.5 py-2 whitespace-normal break-words leading-relaxed shadow-inner">提示：「${escapeHtml(s.hint)}」</p>` : ''}
+            ${hostQuickEditBar}
           </div>
         `;
       }).join("");
@@ -6663,7 +6874,15 @@
         btn.addEventListener("click", () => {
           SoundFX.unlock();
           SoundFX.playBubbleOpen();
-          openGiftModal(btn.dataset.openGift);
+          openGiftModal(btn.dataset.openGift, btn.dataset.hostEdit === "1");
+        });
+      });
+
+      container.querySelectorAll("[data-host-edit-hint]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SoundFX.unlock();
+          SoundFX.playBubbleOpen();
+          openHintModal(btn.dataset.hostEditHint, false, true);
         });
       });
 
@@ -6764,6 +6983,7 @@
                 <div class="min-w-0 flex-1 space-y-1">
                   <p class="text-sm sm:text-base font-black text-white whitespace-normal break-words leading-snug">${escapeHtml(s.gift || '尚未登記禮物')}</p>
                   <div class="flex items-center gap-2 flex-wrap text-[11px]">
+                    ${isHostUnlocked ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-300/20 text-[#f2dfa6] font-black">${escapeHtml(s.id)} 號</span>` : ''}
                     <span class="text-emerald-100/85">送禮人：${escapeHtml(s.giver || '神秘送禮人')}</span>
                     ${s.winnerName ? `<span class="px-2 py-0.5 rounded-full bg-white/10 text-[#f2dfa6] font-bold">得主：${escapeHtml(s.winnerName)}</span>` : ''}
                   </div>
@@ -6775,9 +6995,22 @@
             <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
               <div class="progress-bar-fill h-full rounded-full ${isTop ? 'bg-gradient-to-r from-[#e5c36a] to-[#b5303b]' : isFin ? 'bg-[#d4ab4c]' : 'bg-[#639e84]'}" style="width: ${barPct}%;"></div>
             </div>
+            ${isHostUnlocked ? `
+              <div class="flex justify-end pt-0.5">
+                <button type="button" data-lb-edit-gift="${s.id}" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[#f2dfa6] text-[11px] font-black btn-press">🎁 後台改禮物／收禮人</button>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join("");
+
+      lbList.querySelectorAll("[data-lb-edit-gift]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SoundFX.unlock();
+          SoundFX.playBubbleOpen();
+          openGiftModal(btn.dataset.lbEditGift, true);
+        });
+      });
     }
 
     // ==================== 15. 控制區邏輯、暫停／放行與活動紀錄匯出 ====================
@@ -6862,14 +7095,18 @@
           kickSelectEl.innerHTML = `<option value="">尚無成員</option>`;
         } else {
           kickSelectEl.innerHTML = registeredUsers.map(([uid, u]) => {
-            const slot = state.slots[u.ownSlotId];
-            const hasHint = Boolean(slot && slot.hint && slot.hint.trim());
-            const statusTag = u.wonSlotId
-              ? `已抽 ${u.wonSlotId} 號`
-              : hasHint
-                ? "已寫提示"
-                : "未寫提示";
-            return `<option value="${escapeHtml(uid)}">${escapeHtml(u.ownSlotId)} 號 · ${escapeHtml(u.name)}（${statusTag}）</option>`;
+            const ownSlot = state.slots[u.ownSlotId];
+            const wonSlot = u.wonSlotId ? state.slots[u.wonSlotId] : null;
+            const hasHint = Boolean(ownSlot && ownSlot.hint && ownSlot.hint.trim());
+            const hasWonGift = Boolean(wonSlot && wonSlot.gift && wonSlot.gift.trim());
+            const statusParts = [];
+            statusParts.push(hasHint ? "有提示" : "缺提示");
+            if (u.wonSlotId) {
+              statusParts.push(`收到${u.wonSlotId}號${hasWonGift ? "·已登" : "·未登"}`);
+            } else {
+              statusParts.push("未抽禮物");
+            }
+            return `<option value="${escapeHtml(uid)}">${escapeHtml(u.ownSlotId)} 號 · ${escapeHtml(u.name)}（${statusParts.join("／")}）</option>`;
           }).join("");
           if (prevKickVal && registeredUsers.some(([uid]) => uid === prevKickVal)) {
             kickSelectEl.value = prevKickVal;
@@ -6877,6 +7114,56 @@
         }
       }
     }
+
+    // 後台成員管理：直接修改任一成員的「姓名」、「送出的提示」、「收到的禮物與收禮人」
+    document.getElementById("hostEditNameBtn").addEventListener("click", () => {
+      SoundFX.unlock();
+      if (!ensureCloudOnline()) return;
+      const sel = document.getElementById("hostKickUserSelect");
+      const targetUid = sel ? sel.value : "";
+      if (!targetUid || !state.users[targetUid]) {
+        SoundFX.playWarningBoop();
+        showToast("請先選擇要修改的成員！");
+        return;
+      }
+      SoundFX.playBubbleOpen();
+      openNameModal(targetUid);
+    });
+
+    document.getElementById("hostEditHintBtn").addEventListener("click", () => {
+      SoundFX.unlock();
+      if (!ensureCloudOnline()) return;
+      const sel = document.getElementById("hostKickUserSelect");
+      const targetUid = sel ? sel.value : "";
+      const targetUser = targetUid ? state.users[targetUid] : null;
+      if (!targetUser || !targetUser.ownSlotId) {
+        SoundFX.playWarningBoop();
+        showToast("請先選擇要修改提示的成員！");
+        return;
+      }
+      SoundFX.playBubbleOpen();
+      openHintModal(targetUser.ownSlotId, false, true);
+    });
+
+    document.getElementById("hostEditGiftBtn").addEventListener("click", () => {
+      SoundFX.unlock();
+      if (!ensureCloudOnline()) return;
+      const sel = document.getElementById("hostKickUserSelect");
+      const targetUid = sel ? sel.value : "";
+      const targetUser = targetUid ? state.users[targetUid] : null;
+      if (!targetUser || !targetUser.ownSlotId) {
+        SoundFX.playWarningBoop();
+        showToast("請先選擇要修改的成員！");
+        return;
+      }
+      if (!targetUser.wonSlotId || !state.slots[targetUser.wonSlotId]) {
+        SoundFX.playWarningBoop();
+        showToast(`「${targetUser.name}」目前還沒有收到禮物！請到階段 3／4 點該份禮物卡片上的「後台改禮物／收禮人」來指定。`);
+        return;
+      }
+      SoundFX.playBubbleOpen();
+      openGiftModal(targetUser.wonSlotId, true);
+    });
 
     // 階段 1：鎖定／開放全場轉盤抽號
     document.getElementById("hostToggleWheelLockBtn").addEventListener("click", async () => {
@@ -7004,8 +7291,8 @@
         SoundFX.playCrispConfirm();
         document.getElementById("pwdModal").classList.add("hidden");
         document.getElementById("hostPanel").classList.remove("hidden");
-        renderHostRelayControls();
-        showToast("控制台已解鎖！");
+        renderAll();
+        showToast("控制台已解鎖！現在可在後台修改任何人的姓名、提示與禮物");
       } else {
         SoundFX.playErrorBoop();
         document.getElementById("pwdErrorMsg").classList.remove("hidden");
@@ -7088,11 +7375,13 @@
             if (u.pendingSlotId && data.slots[u.pendingSlotId] && data.slots[u.pendingSlotId].lockedByDeviceId === targetUid) {
               data.slots[u.pendingSlotId].lockedByDeviceId = "";
             }
-            if (u.wonSlotId && data.slots[u.wonSlotId] && data.slots[u.wonSlotId].winnerDeviceId === targetUid) {
-              data.slots[u.wonSlotId].drawn = false;
-              data.slots[u.wonSlotId].winnerDeviceId = "";
-              data.slots[u.wonSlotId].winnerName = "";
-            }
+            Object.values(data.slots).forEach((s) => {
+              if (s && s.winnerDeviceId === targetUid) {
+                s.drawn = false;
+                s.winnerDeviceId = "";
+                s.winnerName = "";
+              }
+            });
 
             if (Array.isArray(u.primaryVotes)) {
               u.primaryVotes.forEach(sid => {
